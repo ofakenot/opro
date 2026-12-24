@@ -217,7 +217,7 @@ function route(){
   if(k!=='ayuda'||S.view!=='cuenta') stopPoll();
   if(otra&&!(k==='ayuda'&&S.view==='flow')) entrar($('#t-'+k));
   window.scrollTo(0,0);
-  if(location.hash==='#instalar'&&!S.inst&&!standalone()){ S.inst=true; hojaInstalar(); }   // dirección del código QR
+  if(location.hash==='#instalar'&&!S.inst&&!standalone()){ S.inst=true; if(isIOS()&&!enApp()) globoInstalar(); else hojaInstalar(); }   // dirección del código QR
 }
 function go(tab){ if(location.hash==='#'+tab) route(); else location.hash=tab; }
 function renderBadge(){ if(TB) TB.badge('alertas',S.alerts.length); }
@@ -1442,6 +1442,15 @@ async function installApp(){
 const IC_PUNTOS='<svg class="ios" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 const IC_COMPARTIR='<svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M8.2 7 12 3.2 15.8 7M8 10.5H6v10h12v-10h-2"/></svg>';
 const IC_AGREGAR='<svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>';
+/* iPhone: la app queda lista para usar y una sola línea señala el botón del navegador que agrega el ícono */
+function globoInstalar(){
+  const u=navigator.userAgent, puntos=/Version\/(2[6-9]|[3-9]\d)/.test(u)&&!navigator.brave&&!/CriOS|FxiOS|EdgiOS/.test(u);   // Safari 26 guarda Compartir en los tres puntos
+  const g=document.createElement('div'); g.id='globo';
+  g.innerHTML=`<button class="tx" type="button"><b>${t('Guardala en tu iPhone')}</b><span>${puntos?IC_PUNTOS+'<i>›</i>':''}${IC_COMPARTIR}<i>›</i>${IC_AGREGAR}${t('Agregar a inicio')}</span></button>`+
+    `<button class="x" type="button" aria-label="${t('Cerrar')}">${icon('x')}</button>`;
+  document.body.appendChild(g);
+  $('.x',g).onclick=()=>g.remove(); $('.tx',g).onclick=hojaInstalar;
+}
 function hojaInstalar(){
   const ios=isIOS(), paso=(x,ic)=>`<li><span>${x}</span>${ic||''}</li>`;
   openSheet(`<div class="terms"><div class="eyebrow">Rescate Paraguay</div><h2>${t('Instalar la app')}</h2>`+

@@ -586,6 +586,12 @@ img{-webkit-user-drag:none;pointer-events:none}
 .pdf span{display:block;font-size:14px;color:var(--ink2)}
 .gd .hd{display:flex;align-items:center;gap:10px}
 .gd .hd h3{flex:1}
+/* aviso para agregar el ícono (sólo al entrar por el código QR en iPhone) */
+#globo{position:fixed;z-index:40;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(336px,calc(100% - 36px));display:flex;align-items:center;gap:6px;padding:12px 8px 12px 18px;
+  border-radius:22px;background:rgba(24,34,52,.94);box-shadow:0 0 0 1px rgba(255,255,255,.16),0 18px 40px -12px #000}
+#globo button{background:none;border:0;color:var(--ink);font-family:inherit;cursor:pointer} #globo .tx{flex:1;padding:0;text-align:left}
+#globo b{display:block;font-size:16px;font-weight:600} #globo span{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:15px;color:#c9d2e0} #globo i{font-style:normal;opacity:.6}
+#globo .ios{width:22px;height:22px;color:#8fb8ff;flex:none} #globo .x{position:static;width:44px;height:44px;display:grid;place-items:center;flex:none} #globo .x svg{width:18px;height:18px}
 .howto li{padding-left:0} .howto .ios{width:28px;height:28px;margin-left:auto;flex:none;color:#8fb8ff}
 
 /* los dos botones de la portada: sin el recuadro del icono, el alto lo da el texto */
