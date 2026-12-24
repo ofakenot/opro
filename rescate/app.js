@@ -1709,7 +1709,13 @@ renderAcct();
 initTabs();
 initGoogle();
 /* sin zoom: iOS ignora user-scalable=no */
-['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1&&e.cancelable) e.preventDefault(); },{passive:false});
+document.addEventListener('wheel',e=>{ if(e.ctrlKey) e.preventDefault(); },{passive:false});
+/* sin seleccionar, copiar ni arrastrar textos y fotos; en los campos se sigue pudiendo pegar */
+['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{
+  const n=e.target.nodeType===1?e.target:e.target.parentElement;
+  if(!n||!n.closest('input,textarea,select')) e.preventDefault(); }));
 let lastTouch=0; document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTouch<300&&!e.target.closest('#map,input,textarea,select')) e.preventDefault(); lastTouch=n; },{passive:false});
 loadAlerts(); loadDMH();
 setInterval(loadAlerts,5*60e3); setInterval(loadDMH,10*60e3);
