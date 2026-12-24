@@ -1,7 +1,7 @@
 {
   "name": "Rescate Paraguay",
   "short_name": "Rescate PY",
-  "description": "Registrá tu pedido y lo derivamos al organismo responsable. No reemplaza al 911.",
+  "description": "Registrá tu pedido de ayuda desde el celular. No es un servicio del gobierno ni reemplaza al 911.",
   "lang": "es-PY",
   "start_url": "./#ayuda",
   "scope": "./",
