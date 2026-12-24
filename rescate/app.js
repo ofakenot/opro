@@ -1028,11 +1028,11 @@ function openTerms(){
     D.TERMS.map(([h,x])=>`<h3>${esc(t(h))}</h3><p>${esc(t(x))}</p>`).join('')+
     `<p class="small" style="margin-top:14px">${t('Última actualización:')} ${esc(D.TERMS_DATE)}</p></div>`);
 }
-const IG='https://instagram.com/resgate.py', MAIL='resgatepy@opro.ac';
+const IG='https://instagram.com/rescate.py', MAIL='resgatepy@opro.ac';
 const footer=()=>`<footer class="foot"><div class="fbar"></div>`+
   `<p class="disc">${esc(t(D.DISCLAIMER))}</p>`+
   `<div class="flinks"><button class="lnk" data-terms>${t('Términos y privacidad')}</button>`+
-  `<a class="lnk" href="${IG}" target="_blank" rel="noopener">@resgate.py</a>`+
+  `<a class="lnk" href="${IG}" target="_blank" rel="noopener">@rescate.py</a>`+
   `<a class="lnk" href="mailto:${MAIL}">${MAIL}</a></div>`+
   `<span>${t('Una iniciativa tecnológica de OPRO')} · ${t('No reemplaza al 911.')}</span></footer>`;
 function bindFooter(el){ $$('[data-terms]',el).forEach(b=>b.onclick=openTerms); }
@@ -1055,7 +1055,7 @@ function openMenu(){
       `</div>`+
       `<div class="eyebrow" style="padding-top:18px">${t('Contacto')}</div>`+
       `<div class="card list minor">`+
-        `<a class="li" href="${IG}" target="_blank" rel="noopener"><span class="tx"><span class="nm">Instagram</span><span class="sb">@resgate.py</span></span>${icon('chevron','chev')}</a>`+
+        `<a class="li" href="${IG}" target="_blank" rel="noopener"><span class="tx"><span class="nm">Instagram</span><span class="sb">@rescate.py</span></span>${icon('chevron','chev')}</a>`+
         `<a class="li" href="mailto:${MAIL}"><span class="tx"><span class="nm">${t('Escribinos')}</span><span class="sb">${MAIL}</span></span>${icon('chevron','chev')}</a>`+
       `</div>`+
       `<p class="disc" style="margin-top:18px">${esc(t(D.DISCLAIMER))}</p>`+
