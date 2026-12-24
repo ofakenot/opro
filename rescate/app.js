@@ -217,6 +217,7 @@ function route(){
   if(k!=='ayuda'||S.view!=='cuenta') stopPoll();
   if(otra&&!(k==='ayuda'&&S.view==='flow')) entrar($('#t-'+k));
   window.scrollTo(0,0);
+  if(location.hash==='#instalar'&&!S.inst&&!standalone()){ S.inst=true; hojaInstalar(); }   // dirección del código QR
 }
 function go(tab){ if(location.hash==='#'+tab) route(); else location.hash=tab; }
 function renderBadge(){ if(TB) TB.badge('alertas',S.alerts.length); }
@@ -1435,17 +1436,29 @@ function installCard(){
 function bindInstall(el){ $$('[data-install]',el).forEach(b=>b.onclick=installApp); }
 async function installApp(){
   if(S.bip){ S.bip.prompt(); try{ await S.bip.userChoice; }catch(_){} S.bip=null; return; }
-  const ios=isIOS();
+  hojaInstalar();
+}
+/* Ningún teléfono deja que una página se instale sola: en Android alcanza un botón, en iPhone hay que hacerlo a mano. */
+const IC_PUNTOS='<svg class="ios" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const IC_COMPARTIR='<svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M8.2 7 12 3.2 15.8 7M8 10.5H6v10h12v-10h-2"/></svg>';
+const IC_AGREGAR='<svg class="ios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>';
+function hojaInstalar(){
+  const ios=isIOS(), paso=(x,ic)=>`<li><span>${x}</span>${ic||''}</li>`;
   openSheet(`<div class="terms"><div class="eyebrow">Rescate Paraguay</div><h2>${t('Instalar la app')}</h2>`+
     (ios
-      ?`<ol class="howto"><li><span>${t('Abrí esta página en Safari y tocá Compartir.')}</span></li>`+
-        `<li><span>${t('Elegí Agregar a pantalla de inicio.')}</span></li>`+
-        `<li><span>${t('Tocá Agregar. La app aparece con el logo de Rescate.')}</span></li></ol>`+
+      ?(enApp()?`<p class="small">${t('Desde esta aplicación no se puede instalar. Copiá el enlace y abrilo en Safari.')}</p><button class="btn sm" id="icopia" type="button">${t('Copiar el enlace')}</button>`:'')+
+        `<ol class="howto">${paso(t('Tocá los tres puntos, abajo a la derecha. Si no aparecen, pasá al siguiente.'),IC_PUNTOS)}`+
+        paso(t('Tocá Compartir.'),IC_COMPARTIR)+paso(t('Bajá y elegí Agregar a pantalla de inicio.'),IC_AGREGAR)+
+        paso(t('Tocá Agregar. La app aparece con el logo de Rescate.'))+`</ol>`+
         `<p class="small">${t('Con la app instalada recibís las alertas del tiempo (iOS 16.4 o más nuevo).')}</p>`
-      :`<ol class="howto"><li><span>${t('Abrí el menú del navegador (los tres puntos).')}</span></li>`+
-        `<li><span>${t('Tocá Instalar app o Agregar a pantalla principal.')}</span></li>`+
-        `<li><span>${t('Confirmá. La app queda en tu pantalla de inicio.')}</span></li></ol>`)+
+      :`<button class="btn" id="ibip" type="button"${S.bip?'':' hidden'}>${t('Instalar ahora')}</button>`+
+        `<ol class="howto" id="imano"${S.bip?' hidden':''}>${paso(t('Abrí el menú del navegador (los tres puntos).'))}`+
+        paso(t('Tocá Instalar app o Agregar a pantalla principal.'))+paso(t('Confirmá. La app queda en tu pantalla de inicio.'))+`</ol>`)+
     `</div>`);
+  const ib=$('#ibip'), ic=$('#icopia');
+  if(ib) ib.onclick=()=>{ if(S.bip) installApp(); };
+  if(ic) ic.onclick=()=>{ const u=location.origin+location.pathname+'#instalar', mal=()=>{ ic.textContent=u; };
+    navigator.clipboard?navigator.clipboard.writeText(u).then(()=>{ ic.textContent=t('Enlace copiado'); },mal):mal(); };
 }
 
 /* ============================================================
@@ -1694,7 +1707,8 @@ net();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',e=>{ if(!e.data) return; if(e.data.type==='synced') markSent(e.data.ids); if(e.data.type==='flush') flush(); });
 }
-window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); S.bip=e; $$('.inst').forEach(x=>x.hidden=false); });
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); S.bip=e; $$('.inst').forEach(x=>x.hidden=false);
+  const ib=$('#ibip'); if(ib){ ib.hidden=false; $('#imano').hidden=true; } });
 window.addEventListener('appinstalled',()=>{ S.bip=null; $$('.inst').forEach(x=>x.hidden=true); });
 { // si la sesión guardada ya no es la de esa cuenta de Google, hay que volver a entrar
   const u=API.user(), au=store.get('auth',null);

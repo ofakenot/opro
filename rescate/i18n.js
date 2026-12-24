@@ -460,6 +460,11 @@ const PT = {
 
 /* ---- relativos ---- */
 'recién':'agorinha','hace':'há','min':'min','h':'h','día':'dia','días':'dias',
+  'Tocá los tres puntos, abajo a la derecha. Si no aparecen, pasá al siguiente.': 'Toque nos três pontos, embaixo à direita. Se não aparecerem, vá para o próximo passo.',
+  'Tocá Compartir.': 'Toque em Compartilhar.',
+  'Bajá y elegí Agregar a pantalla de inicio.': 'Role para baixo e escolha Adicionar à Tela de Início.',
+  'Instalar ahora': 'Instalar agora',
+  'Desde esta aplicación no se puede instalar. Copiá el enlace y abrilo en Safari.': 'Não dá para instalar por este aplicativo. Copie o link e abra no Safari.',
   'Abrí esta página en Safari y tocá Compartir.': 'Abra esta página no Safari e toque em Compartilhar.',
   'Bajo decreto de emergencia': 'Sob decreto de emergência',
   'Elegí Agregar a pantalla de inicio.': 'Escolha Adicionar à Tela de Início.',
@@ -927,6 +932,11 @@ const EN = {
 'Repelente y protector solar':'Insect repellent and sunscreen','Comida y correa para tus animales':'Food and a lead for your animals',
 
 'recién':'just now','hace':'','min':'min ago','h':'h ago','día':'day ago','días':'days ago',
+  'Tocá los tres puntos, abajo a la derecha. Si no aparecen, pasá al siguiente.': 'Tap the three dots at the bottom right. If you do not see them, go to the next step.',
+  'Tocá Compartir.': 'Tap Share.',
+  'Bajá y elegí Agregar a pantalla de inicio.': 'Scroll down and choose Add to Home Screen.',
+  'Instalar ahora': 'Install now',
+  'Desde esta aplicación no se puede instalar. Copiá el enlace y abrilo en Safari.': 'You cannot install from this app. Copy the link and open it in Safari.',
   'Abrí esta página en Safari y tocá Compartir.': 'Open this page in Safari and tap Share.',
   'Bajo decreto de emergencia': 'Under emergency decree',
   'Elegí Agregar a pantalla de inicio.': 'Choose Add to Home Screen.',
