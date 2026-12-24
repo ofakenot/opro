@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" data-sesion="sospy.panel">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rescate Paraguay · Panel</title>
+<link rel="icon" href="icons/logo.png">
+<meta name="robots" content="noindex">
+<style>
+:root{ --ink:#1d1d1f; --ink2:#5d5d63; --ink3:#8a8a8f; --red:#e3101b; --blue:#0b45d9; --green:#1b9e3e; --orange:#c76a00;
+  --hair:rgba(0,0,0,.08); --glass:rgba(255,255,255,.72); --gsh:0 1px 2px rgba(0,0,0,.05),0 8px 24px -14px rgba(0,0,0,.3); }
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{background:#f2f3f7;color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:40px}
+button,input,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(18px);border-bottom:.5px solid var(--hair)}
+header .in{max-width:1100px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px}
+header img{height:28px}
+header b{font-size:17px;letter-spacing:-.02em}
+header .sp{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2)}
+main{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-size:28px;letter-spacing:-.03em;margin-bottom:4px}
+.sub{font-size:14px;color:var(--ink2)}
+.card{background:var(--glass);border-radius:18px;box-shadow:var(--gsh);padding:16px 18px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi b{display:block;font-size:30px;letter-spacing:-.03em}
+.kpi span{font-size:13px;color:var(--ink2)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{padding:9px 16px;border-radius:980px;background:#fff;box-shadow:var(--gsh);font-size:15px;font-weight:600}
+.tabs button.on{background:var(--blue);color:#fff;box-shadow:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+select,input[type=search]{padding:10px 14px;border-radius:12px;background:#fff;box-shadow:var(--gsh);font-size:15px;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);padding:8px 10px;white-space:nowrap}
+td{padding:11px 10px;border-top:.5px solid var(--hair);vertical-align:top}
+tr.r:hover{background:rgba(11,69,217,.04);cursor:pointer}
+.pill{display:inline-block;padding:3px 10px;border-radius:980px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.p1{background:rgba(227,16,27,.12);color:var(--red)}
+.p2{background:rgba(199,106,0,.14);color:var(--orange)}
+.p3{background:rgba(11,69,217,.1);color:var(--blue)}
+.ok{background:rgba(27,158,62,.14);color:var(--green)}
+.mut{color:var(--ink3)}
+.wrap{overflow-x:auto}
+.det{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.det .box{background:#fff;width:100%;max-width:620px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px}
+.det h2{font-size:22px;letter-spacing:-.02em;margin-bottom:2px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:.5px solid var(--hair);font-size:15px}
+.row span:first-child{color:var(--ink2)}
+.row span:last-child{text-align:right;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:980px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
+.btn.g{background:var(--green)} .btn.r{background:var(--red)} .btn.o{background:#fff;color:var(--blue);box-shadow:var(--gsh)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+h2.g{font-size:19px;letter-spacing:-.02em;margin:22px 2px 10px}
+h2.g span{color:var(--ink3);font-weight:500}
+.tabs button.on.ped{background:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.per{display:block;width:100%;text-align:left;background:#fff;border-radius:18px;box-shadow:var(--gsh);padding:16px 18px;cursor:pointer;font-size:14.5px;line-height:1.45}
+.per:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.per .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.per .top b{font-size:17px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.per .top small,.per .k{color:var(--ink2);font-size:13px}
+.per dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.per dt{color:var(--ink2)} .per dd{overflow-wrap:anywhere}
+.per .lead{font-weight:600;margin-bottom:8px}
+.box h3{font-size:14px;color:var(--ink2);font-weight:600;margin:20px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(11,69,217,.08);color:#0a3bb8;border-radius:980px;padding:4px 11px;font-size:13.5px;font-weight:500}
+.per .gente{color:var(--ink2);margin-bottom:10px}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.pie small{color:var(--ink2);font-size:13px;text-align:right}
+.det .box{position:relative}
+.box section{border-top:.5px solid var(--hair);margin-top:18px;padding-top:16px}
+.box section h3{margin:0 0 10px;color:var(--ink);font-size:16px}
+.box dl{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:8px 16px;font-size:15px;line-height:1.45}
+.box dt{color:var(--ink2)} .box dd{font-weight:500;overflow-wrap:break-word;min-width:0}
+.box .lead{font-size:17px;font-weight:600;line-height:1.35;margin-bottom:10px}
+.box .sub{line-height:1.9;padding-right:40px} .box h2{padding-right:44px}
+.nota{font-size:13.5px;color:var(--ink2);line-height:1.45} dl+.nota,section+.nota{margin-top:10px}
+.cx{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;font-size:17px;color:var(--ink2)}
+.lin{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 0;text-align:left;font-size:15px}
+.lin b{color:var(--blue);font-weight:600;white-space:nowrap}
+a.btn{text-decoration:none}
+.warn{background:rgba(199,106,0,.12);color:#8a4a00;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:10px;line-height:1.45}
+.empty{padding:26px;text-align:center;color:var(--ink3)}
+.login{max-width:420px;margin:12vh auto;text-align:center}
+.login img{height:54px;margin-bottom:14px}
+.login input{width:100%;padding:13px 16px;border-radius:14px;background:#fff;box-shadow:var(--gsh);font-size:16px}
+.note{font-size:13.5px;color:var(--ink2);margin-top:14px;line-height:1.5}
+code{background:rgba(0,0,0,.06);padding:2px 6px;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+@media(min-width:700px){ .det{align-items:center;padding:24px} .det .box{border-radius:22px} }
+/* estilo OPRO, igual que la app */
+:root{color-scheme:dark;--ink:#f2f4f7;--ink2:#a3adb9;--ink3:#87919e;--red:#ff7a7a;--blue:#6ba1fa;--green:#6fd897;--orange:#e8b04a;--hair:rgba(242,244,247,.12);
+  --glass:radial-gradient(120% 90% at 0% 0%,rgba(52,104,170,.18),rgba(52,104,170,0) 60%),#0c1118;--gsh:0 0 0 1px rgba(255,255,255,.12)}
+*{font-family:Arial,Helvetica,"Liberation Sans",sans-serif}
+body{background:#05070b linear-gradient(180deg,#0a1626 0%,#08111c 160px,#05070b 460px) no-repeat}
+h1,h2,h2.g,.det h2{font-weight:400;letter-spacing:-.02em} h1{font-size:32px}
+header{background:rgba(5,7,11,.8)} header b{font-weight:400;letter-spacing:.04em}
+.kpi b{font-weight:400;font-size:34px}
+.tabs button,select,input[type=search],.login input,.btn.o{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);border-radius:10px}
+.per{background:var(--glass);border-radius:16px} .det .box{background:#0c1118;box-shadow:0 0 0 1px rgba(255,255,255,.14)} .det{background:rgba(0,0,0,.65)}
+select option{background:#0f131a} .btn,.tabs button{border-radius:10px} .btn,.tabs button.on{background:#3b7bea;color:#fff;box-shadow:none} .btn.g{background:#1d7f45} .btn.r,.tabs button.on.ped{background:#c8202b}
+.btn.o{color:var(--ink)}
+.p1{background:rgba(255,122,122,.15)} .p2{background:rgba(232,176,74,.15)} .p3,.chips span{background:rgba(79,142,247,.17);color:#9cc1ff} .ok{background:rgba(95,208,138,.15)}
+.warn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#c9d0da} code{background:rgba(255,255,255,.1)}
+</style>
+</head>
+<body>
+<header><div class="in"><img src="icons/logo.png" alt=""><b>Panel · Rescate Paraguay</b><span class="sp" id="who"></span></div></header>
+<main id="app"><div class="login"><p class="sub">Cargando…</p></div></main>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="ficha.js"></script>
+<script src="api.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
