@@ -25,7 +25,8 @@ const CIUDADES=[['Asunción',-57.636,-25.282],['Ciudad del Este',-54.611,-25.510
   ['Salto del Guairá',-54.307,-24.062],['Villarrica',-56.435,-25.749],['Coronel Oviedo',-56.440,-25.446],['Fuerte Olimpo',-57.874,-21.042],
   ['San Pedro',-57.083,-24.092],['San Juan Bautista',-57.146,-26.669],['Mariscal Estigarribia',-60.614,-22.031],['Bahía Negra',-58.169,-20.228],
   ['Caazapá',-56.368,-26.196],['Pozo Colorado',-58.797,-23.493],['Caacupé',-57.141,-25.386],['Paraguarí',-57.150,-25.621],
-  ['Curuguaty',-55.693,-24.472],['Villa Hayes',-57.524,-25.094],['Puerto Casado',-57.940,-22.289],['Ayolas',-56.900,-27.390]];
+  ['Curuguaty',-55.693,-24.472],['Villa Hayes',-57.524,-25.094],['Puerto Casado',-57.940,-22.289],['Ayolas',-56.900,-27.390],
+  ['Alberdi',-58.145,-26.187],['Humaitá',-58.505,-27.068],['Rosario',-57.145,-24.450,'san-pedro'],['Villeta',-57.583,-25.508,'central'],['San Bernardino',-57.296,-25.310,'cordillera']];
 const CLEAR=[0,0,0,0];
 
 const lon2x=(lo,S)=>(lo+180)/360*S;
@@ -414,6 +415,10 @@ function SOSMap(root, opts){
     if(ptrs.size===0){
       if(was&&e.type==='pointerup'&&moved<=5){   // toque: prueba los círculos a mano
         const r=root.getBoundingClientRect(), h=hitTest(e.clientX-r.left,e.clientY-r.top);
+        if(FIXED&&opts.onCity){   // la ciudad más cercana al dedo; tocar el nombre siempre gana
+          let b=-1, bd=70; cty.forEach((c,i)=>{ const q=c.e.getBoundingClientRect(); if(q.width&&e.clientX>=q.left-4&&e.clientX<=q.right+4&&e.clientY>=q.top-6&&e.clientY<=q.bottom+6){ bd=-1; b=i; return; }
+            const d=Math.hypot(lon2x(c.lo,S)-ox-(e.clientX-r.left),lat2y(c.la,S)-oy-(e.clientY-r.top))+(c.e.style.display==='none'?14:0); if(d<bd){ bd=d; b=i; } });
+          if(b>=0) return void opts.onCity(b); }
         if(h) openPop(h.d.key); else closePop();
       }
       panning=false; root.classList.remove('drag'); }
@@ -464,5 +469,6 @@ function SOSMap(root, opts){
     }
   };
 }
+SOSMap.CIUDADES=CIUDADES;
 self.SOSMap=SOSMap;
 })();

@@ -65,7 +65,7 @@ async function sync(full){
 const vals=c=>Object.values(S.data[c]||{});
 /* un voluntario no puede tocar pedidos/, sólo su vista en publico/: vale el cambio más nuevo */
 function pedidos(){ return vals('pedidos').map(p=>{ const u=(S.data.publico||{})[p._id];
-  return u&&String(u.actualizado)>String(p.actualizado)?Object.assign({},p,{estado:u.estado,actualizado:u.actualizado,
+  return u&&String(u.actualizado)>String(p.actualizado)?Object.assign({},p,{estado:u.estado==='en_atencion'&&u.por==='libre'?'recibido':u.estado,voy:u.estado==='en_atencion'&&u.por==='voy',actualizado:u.actualizado,
     dudoso:u.estado==='ayudado'&&u.por==='voluntario'}):p; }); }   // dudoso: lo dijo el voluntario, falta que la persona confirme
 const quienesContactaron=id=>[...new Set(vals('accesos').filter(a=>a.caso===id).map(a=>a.uid))].map(u=>(S.data.voluntarios||{})[u]).filter(Boolean);
 const casosDe=uid=>[...new Set(vals('accesos').filter(a=>a.uid===uid).map(a=>a.caso))];
@@ -127,7 +127,7 @@ function cardPedido(p){
     `<p class="lead">${esc((p.sitLabels||[p.sitLabel]).filter(Boolean).join(', '))}</p>`+
     `<p class="gente">${plural(p.ppl||1,'persona','personas')}${(p.vuln||[]).length?' · '+esc(F.lista(D.VULN,p.vuln)):''}</p>`+
     chips((p.needs||[]).map(n=>F.lista(D.NEEDS,[n])))+
-    `<div class="pie">${estadoPill(p.estado,p.dudoso)}<small>${c.length?'Lo contactó '+esc(c.map(v=>F.nombre(v.nombre)).join(', ')):p.coords||p.cuentaEliminada?'':'Sin GPS'}</small></div></button>`;
+    `<div class="pie">${estadoPill(p.estado,p.dudoso)}<small>${p.voy?'Un voluntario avisó que va · '+esc(ago(p.actualizado))+'<br>':''}${c.length?'Lo contactó '+esc(c.map(v=>F.nombre(v.nombre)).join(', ')):p.coords||p.cuentaEliminada?'':'Sin GPS'}</small></div></button>`;
 }
 function cardVol(v){
   const n=casosDe(v._id).length;

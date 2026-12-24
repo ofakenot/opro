@@ -99,6 +99,10 @@ async function req(method,url,body){
   return j;
 }
 const getDoc=async p=>{ const d=await req('GET',`${BASE}/${p}`); return d?obj(d.fields):null; };
+/* un voluntario no puede volver a poner "recibido" (lo impiden las reglas): cuando avisa que no puede ir
+   queda por:'libre', que se lee como un pedido sin nadie a cargo */
+const libre=d=>d&&d.estado==='en_atencion'&&d.por==='libre'?Object.assign({},d,{estado:'recibido'}):d;
+const VOY_MS=2*3600e3;   // pasado ese tiempo sin novedades, otro voluntario puede tomarlo
 const commit=writes=>req('POST',`${BASE}:commit`,{writes});
 const W={
   create:(p,data)=>({update:{name:`${ROOT}/${p}`,fields:fields(data)},currentDocument:{exists:false}}),
@@ -240,7 +244,7 @@ const FN={
     return Object.assign({token:key},d);
   },
   async case_status({id,tel,token:key}){
-    return getDoc(`estados/${key||await stateKey(id,tel)}`);
+    return libre(await getDoc(`estados/${key||await stateKey(id,tel)}`));
   },
   /* La persona cierra su pedido. El aviso de un voluntario sólo lo saca de la lista:
      falta que la persona lo confirme. */
@@ -265,7 +269,28 @@ const FN={
   },
   async region_cases({dep}){
     const list=await run('','publico',[eq('dep',dep)],80);
-    return list.filter(x=>x.estado!=='ayudado').sort((x,y)=>String(y.ts).localeCompare(String(x.ts))).slice(0,40);
+    return list.map(libre).filter(x=>x.estado!=='ayudado').sort((x,y)=>String(y.ts).localeCompare(String(x.ts))).slice(0,40);
+  },
+  /* "Yo voy": el primero que lo toma se lo queda. publico/ y estados/ cambian juntos y sólo si nadie
+     tocó el pedido desde que se leyó (updateTime); el teléfono no se pide si ya lo tomó otro. */
+  async take_case({id}){
+    const a=await token(), t=now(), lleno=()=>Object.assign(new Error('tomado'),{status:409});
+    const d=await req('GET',`${BASE}/publico/${id}`); if(!d) throw Object.assign(new Error("no está"),{status:404});
+    const pub=obj(d.fields);
+    if(pub.estado==='ayudado'||(pub.estado==='en_atencion'&&(pub.por==='organismo'||(pub.por==='voy'&&Date.now()-Date.parse(pub.actualizado)<VOY_MS)))) throw lleno();
+    try{ await commit([W.create(`accesos/${a.uid}_${id}`,{uid:a.uid,caso:id,ts:t})]); }catch(e){ if(![403,409].includes(e.status)) throw e; }
+    const c=await getDoc(`contacto/${id}`);
+    if(!c||!c.tel) throw Object.assign(new Error('sin contacto'),{status:404});
+    const e={estado:'en_atencion',actualizado:t,por:'voy'}, w=W.patch(`publico/${id}`,e); w.currentDocument={updateTime:d.updateTime};
+    try{ await commit([w,W.patch(`estados/${await stateKey(id,c.tel)}`,e)]); }
+    catch(x){ if([400,409].includes(x.status)) throw lleno(); throw x; }
+    return {tel:c.tel};
+  },
+  async release_case({id,tel}){
+    const pub=await getDoc(`publico/${id}`); if(!pub||pub.estado!=='en_atencion'||pub.por!=='voy') return {ok:true};
+    const e={estado:'en_atencion',actualizado:now(),por:'libre'};
+    await commit([W.patch(`publico/${id}`,e),W.patch(`estados/${await stateKey(id,tel)}`,e)]);
+    return {ok:true};
   },
   async volunteer_contact({id}){
     /* primero queda registrado quién pide el teléfono; sin ese registro las reglas no lo entregan */
@@ -275,7 +300,7 @@ const FN={
     if(!d||!d.tel) throw Object.assign(new Error('sin contacto'),{status:404});
     const key=await stateKey(id,d.tel), pub=await getDoc(`publico/${id}`).catch(()=>null);
     const w=[];
-    if(pub&&pub.estado==='recibido'){
+    if(pub&&libre(pub).estado==='recibido'){
       w.push(W.patch(`publico/${id}`,{estado:'en_atencion',actualizado:t,por:'voluntario'}));
       w.push(W.patch(`estados/${key}`,{estado:'en_atencion',actualizado:t,por:'voluntario'}));
     }

@@ -154,11 +154,71 @@ const GUIDE = [
     'Atá o guardá lo que pueda volar del patio: chapas, sillas, tachos.',
     'Si se vuela el techo, refugiate en el baño o en la pieza más chica y cerrada.'] },
   { k:'despues', t:'Después', ic:'check-circle', items:[
-    'No tomes agua de la canilla hasta que ESSAP avise que es segura. Hervila un minuto.',
+    'No tomes agua de la canilla hasta que ESSAP avise que es segura. Hervila 5 minutos.',
     'Sacudí zapatos, ropa y frazadas antes de usarlos: el agua desplaza alacranes y víboras.',
     'Antes de reconectar la luz, que un electricista revise. No enciendas nada mojado.',
     'Tirá la comida que tocó el agua de la inundación, aunque parezca sana.',
     'Sacá fotos de los daños antes de limpiar. Te las pueden pedir para la asistencia.'] }
+];
+
+/* "Qué hago ahora?": pasos tomados de fuentes oficiales o de la Cruz Roja (consultadas el 24 de dic. de 2026).
+   No agregar un consejo sin su fuente: la gente los sigue en peligro. */
+const AHORA_F = {
+  ready:['Ready.gov (EE. UU.)','https://www.ready.gov/floods'],
+  ifrc:['Federación Internacional de la Cruz Roja','https://www.ifrc.org/sites/default/files/2026-06/PAPE_2.0_ES_INUNDACIONES_Key_messages.pdf'],
+  nws:['Servicio Meteorológico de EE. UU.','https://www.weather.gov/safety/flood-during'],
+  cdc:['CDC, volver a la casa inundada','https://www.cdc.gov/floods/es/safety/directrices-de-seguridad-como-volver-a-entrar-a-su-casa-inundada.html'],
+  cdce:['CDC, peligros eléctricos','https://cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html'],
+  mspv:['Ministerio de Salud de Paraguay, en Última Hora','https://www.ultimahora.com/salud-explica-que-hacer-ante-mordedura-de-serpiente'],
+  mspa:['Ministerio de Salud de Paraguay, en La Nación','https://www.lanacion.com.py/pais/2026/12/21/agua-segura-y-alimentos-bien-conservados-claves-para-prevenir-enfermedades-durante-las-inundaciones/']
+};
+const AHORA = [
+  { k:'casa', t:'Está entrando agua a mi casa', f:['ready','ifrc','nws','cdc'], pasos:[
+    {h:'Llevá a todos a la parte más alta',p:'Primero los niños, las personas mayores y quien no puede moverse solo. Dejá las cosas.'},
+    {h:'Cortá la luz sólo si llegás en seco',p:'Si para llegar al tablero tenés que pisar agua, no lo toques. Avisá a la ANDE.',tel:'160'},
+    {h:'No toques nada eléctrico mojado',p:'No entres a una pieza donde el agua tapa los enchufes. Si oís zumbidos o ves chispas, salí de ahí.'},
+    {h:'Salí si el camino está libre',p:'Si te dicen que evacúes, salí ya. No cruces agua que corre: 15 cm te pueden voltear.'},
+    {h:'Si ya no podés salir, subí',p:'Andá al piso más alto. No te metas en un entretecho cerrado: el agua te puede encerrar. Subí al techo sólo si hace falta y desde ahí hacé señas.'}] },
+  { k:'rodeado', t:'Estoy rodeado de agua y no puedo salir', f:['ready','ifrc','nws'], pasos:[
+    {h:'Llamá al 911 ahora',p:'Decí dónde estás, cuántos son y si hay niños, heridos o personas que no pueden caminar.'},
+    {h:'Subí al lugar más alto',p:'El piso de arriba o un terreno alto. No te metas en un entretecho cerrado. Al techo, sólo si hace falta.'},
+    {h:'No cruces caminando ni nadando',p:'Con 15 cm de agua que corre ya te podés caer, y no se ven los pozos ni los cables.'},
+    {h:'Hacé señas para que te vean',p:'Usá una linterna, una tela clara o un silbato. Quedate donde te puedan encontrar.'}] },
+  { k:'auto', t:'Estoy en el auto y hay agua', pregunta:'Cómo está el auto?', f:['ready','ifrc','nws'], ramas:[
+    {t:'Todavía no entré al agua',pasos:[
+      {h:'Da la vuelta',p:'No manejes por un camino inundado ni pases una barrera. 30 cm de agua pueden hacer flotar un auto.'},
+      {h:'Buscá otro camino, por lo alto',p:'Evitá los pasos bajos y los puentes tapados por el agua: no se ve qué tan hondo es.'}]},
+    {t:'Se paró y el agua está quieta',pasos:[
+      {h:'No intentes arrancarlo de nuevo',p:'Dejá el auto. Mirá antes de bajar: si hay un cable caído cerca, no bajes y llamá al 911.'},
+      {h:'Bajá y andá a un lugar alto',p:'Salgan todos juntos y no vuelvan a buscar cosas.'}]},
+    {t:'El agua corre fuerte alrededor',pasos:[
+      {h:'Quedate adentro y llamá al 911',p:'Si el auto está atrapado en agua que corre rápido, no bajes: la corriente te puede llevar.'},
+      {h:'Si el agua sube adentro, subí al techo',p:'Salgan por la ventana y quédense arriba del auto. Hacé señas para que te vean.'}]},
+    {t:'Se está hundiendo',pasos:[
+      {h:'Abrí las ventanas ya',p:'Desabrochen los cinturones y salgan todos por la ventana.'},
+      {h:'Afuera, buscá un lugar alto',p:'Alejate del auto y llamá al 911 apenas puedas.'}]}] },
+  { k:'cable', t:'Hay un cable caído o alguien recibió una descarga', f:['cdce','ready'], pasos:[
+    {h:'Alejate y no toques nada',p:'No toques el cable ni entres al agua que está cerca. Que no se acerque nadie.'},
+    {h:'Avisá a la ANDE',p:'Decí la calle y una referencia. Si hay una persona herida, llamá primero al 911.',tel:'160'},
+    {h:'Si alguien recibió una descarga, no lo toques',p:'Puede seguir en contacto con la corriente. Llamá al 911 y cortá la luz sólo si podés hacerlo en seco.'},
+    {h:'Si estás en un auto que toca un cable',p:'No bajes. Si arranca, alejate del cable manejando. Si se para, quedate adentro, que nadie se acerque y llamá al 911.'}] },
+  { k:'vibora', t:'A alguien le mordió una víbora', f:['mspv'], pasos:[
+    {h:'Aléjense de la víbora',p:'No intentes agarrarla ni matarla, aunque parezca muerta.'},
+    {h:'Que la persona se quede quieta',p:'Que mueva lo menos posible el brazo o la pierna. Sacale anillos, pulseras y calzado ajustado.'},
+    {h:'No hagas torniquete ni cortes',p:'Tampoco chupes la herida ni pongas remedios caseros.'},
+    {h:'Andá ya al centro de salud más cercano',p:'Aunque no tenga síntomas. Si el agua no te deja llegar, pedí una ambulancia o llamá al 911.',tel:'141'}] },
+  { k:'agua', t:'No tengo agua segura para tomar', f:['mspa'], pasos:[
+    {h:'No tomes agua de la inundación',p:'Si hay agua embotellada, usá esa para tomar y cocinar.'},
+    {h:'Si podés, herví el agua 5 minutos',p:'También la de la canilla, si sale turbia. Guardala en un recipiente limpio y tapado.'},
+    {h:'Si no podés hervir, usá lavandina',p:'Mirá la concentración en la etiqueta. De 2 a 2,5 %: 4 gotas por litro. De 4 %: 2 gotas por litro. Mezclá y esperá 30 minutos.'},
+    {h:'Bebés',p:'Seguí con el pecho. Si toma fórmula, preparala con agua segura y hacé una porción nueva cada vez.'}] },
+  { k:'volver', t:'El agua bajó y quiero volver a casa', f:['cdc','ifrc','ready','mspa'], pasos:[
+    {h:'Esperá a que digan que es seguro',p:'Volvé sólo cuando las autoridades lo permitan, y de día.'},
+    {h:'Si hay olor a gas, salí enseguida',p:'No enciendas luces ni nada que haga chispa. Avisá a los bomberos desde afuera.',tel:'132'},
+    {h:'No conectes la luz todavía',p:'Que un electricista revise primero. No toques el tablero si estás pisando agua.'},
+    {h:'Cuidado con las víboras',p:'Usá botas y guantes. Mové los escombros con un palo antes de tocarlos con la mano.'},
+    {h:'Tirá la comida que tocó el agua',p:'Y no tomes agua de la canilla hasta que avisen que es segura: hervila 5 minutos.'},
+    {h:'Ventilá, lavá y secá',p:'Abrí puertas y ventanas. No uses un generador adentro de la casa: el humo puede matar.'}] }
 ];
 
 const KIT = ['Agua potable, 4 litros por persona por día','Comida que no necesite cocinar',
@@ -225,5 +285,5 @@ const TERMS = [
 ];
 
 self.SOS = { CONTACTS, CGROUPS, DISCLAIMER, COUNTRIES, FOREIGN_DOCS, DOC_NAMES, TERMS, TERMS_DATE, KIT_IMG:null, slug, DEPS, DECREE, CITIES, SECTORS, SITS, VULN, DONDE, AGUA, DESDE, EDAD,
-  VISTO, NEEDS, RECURSOS, HAZARDS, LEVELS, GUIDE, KIT };
+  VISTO, NEEDS, RECURSOS, HAZARDS, LEVELS, GUIDE, KIT, AHORA, AHORA_F };
 })();

@@ -193,7 +193,7 @@ const FI={  // íconos rellenos de la tab bar (mismo estilo del componente)
   guia:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 5.2c0-.9.7-1.6 1.6-1.6 2.6 0 4.7.6 6.15 1.8v14.9c-1.5-1-3.5-1.5-6.15-1.5-.9 0-1.6-.7-1.6-1.6V5.2Zm9.25.2c1.45-1.2 3.55-1.8 6.15-1.8.9 0 1.6.7 1.6 1.6v12c0 .9-.7 1.6-1.6 1.6-2.65 0-4.65.5-6.15 1.5V5.4Z"/></svg>'
 };
 const TABS=[['ayuda','Ayuda'],['mapa','Mapa'],['911','911'],['alertas','Clima'],['donar','Donar']];
-const PAGS=['seguridad','guia'];   // se abren desde el inicio y el menú; en la barra queda marcada Ayuda
+const PAGS=['seguridad','guia','ahora'];   // se abren desde el inicio y el menú; en la barra queda marcada Ayuda
 let TB=null;
 function initTabs(){
   TB=LiquidGlassTabBar($('#tabs'),{ items:TABS.map(([id,label])=>({id,label:t(label),icon:FI[id==='911'?'e911':id]})),
@@ -211,6 +211,7 @@ function route(){
   if(k==='alertas') renderAlertas();
   if(k==='ayuda') renderAyuda();
   if(k==='guia') renderGuia();
+  if(k==='ahora'){ if(otra) S.ah=null; renderAhora(); }
   if(k==='donar') renderDonar($('#t-donar'));
   if(k==='911') render911();
   if(k==='seguridad') renderSeguridad();
@@ -230,12 +231,14 @@ function renderMapa(){
     el.innerHTML=
       `<div class="head"><h1>${t('Mapa')}</h1></div>`+
       `<div id="map" class="sat fixed" role="img" aria-label="${t('Mapa de avisos por departamento')}"></div>`+
+      `<label class="fl pick"><span>${t('Tocá tu ciudad en el mapa o elegila acá')}</span><select class="field" id="mciu"><option value="">${t('Elegí una ciudad')}</option>${SOSMap.CIUDADES.map((c,i)=>[c[0],i]).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,i])=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></label>`+
       `<h2 class="sub">${t('Regiones con aviso')}</h2>`+
       `<div class="card list" id="reglist"></div>`+
       `<button class="lnk" id="quietBtn" style="padding:0 4px"></button>`+
       `<div class="card list quiet" id="quiet" hidden></div>`;
     el.dataset.ready='1';
-    S.map=SOSMap($('#map'),{ icon, esc, t, fixed:true, onRegion:openRegion });
+    S.map=SOSMap($('#map'),{ icon, esc, t, fixed:true, onRegion:openRegion, onCity:openCiudad });
+    $('#mciu').onchange=e=>{ const v=e.target.value; e.target.value=''; if(v!=='') openCiudad(+v); };
     S.map.setAlerts(byRegion());
     $('#quietBtn').onclick=()=>{ const q=$('#quiet'); q.hidden=!q.hidden; renderRegions(); };
   }else if(S.map) S.map.relayout();
@@ -256,6 +259,42 @@ function renderRegions(){
   qb.innerHTML=(q.hidden?`${t('Ver las')} ${quiet.length} ${t('regiones sin aviso')}`:t('Ocultar regiones sin aviso'))+icon('chevron');
   q.innerHTML=quiet.map(d=>`<div class="li"><i class="dot" style="background:#4a5563"></i><span class="tx"><span class="nm">${esc(d.n)}</span></span><span class="lv muted">${t('Sin aviso')}</span></div>`).join('');
   $$('.li[data-k]',rl).forEach(b=>b.onclick=()=>openRegion(b.dataset.k));
+}
+/* ciudad tocada: tiempo ahora, avisos de su departamento y el río más cercano con medición */
+const RIO_DE={'Asunción':/^Asunción$/,'Villa Hayes':/^Asunción$/,'Ciudad del Este':/^Ciudad del Este$/,'Encarnación':/^Encarnación$/,'Concepción':/^Concepción$/,
+  'Pilar':/^Pilar$/,'Salto del Guairá':/^Salto del Guairá$/,'Fuerte Olimpo':/^Fuerte Olimpo$/,'San Pedro':/^Puerto Antequera$/,'Bahía Negra':/^Bahía Negra$/,
+  'Puerto Casado':/^Vallemi$/,'Ayolas':/^Ayolas$/,'San Juan Bautista':/^Villa Florida/,'Caazapá':/^Yuty/,'Caacupé':/San Bernardino/,'San Bernardino':/San Bernardino/,
+  'Alberdi':/^Alberdi$/,'Villeta':/^Villeta$/,'Rosario':/^Rosario$/,'Humaitá':/^Humaitá$/};
+function rioDe(ciudad){   // la medición más nueva; si tiene más de 7 días no se muestra
+  const re=RIO_DE[ciudad]; if(!re) return {no:true}; if(!S.rios||!S.rios.grupos) return null;
+  const ms=f=>{ const m=/^(\d+)-(\d+)-(\d+)$/.exec(f||''); return m?Date.UTC(+m[3],m[2]-1,+m[1]):0; };
+  const l=S.rios.grupos.flatMap(g=>g.estaciones.map(e=>Object.assign({rio:g.rio,ms:ms(e.fecha)},e))).filter(e=>re.test(e.nombre)).sort((a,b)=>b.ms-a.ms);
+  return l[0]&&Date.now()-l[0].ms<7*864e5?l[0]:{viejo:true};
+}
+const tiempoC={};
+async function tiempoDe(i){
+  const c=SOSMap.CIUDADES[i], g=tiempoC[i]; if(g&&Date.now()-g.ms<15*60e3) return g;
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[2]}&longitude=${c[1]}&current=temperature_2m,apparent_temperature,precipitation,wind_gusts_10m&hourly=precipitation,precipitation_probability,wind_gusts_10m&forecast_hours=24&timezone=America%2FAsuncion`);
+  if(!r.ok) throw 0; const j=await r.json(), h=j.hourly, sum=h.precipitation.reduce((a,b)=>a+(b||0),0);
+  return tiempoC[i]={ms:Date.now(),hora:j.current.time.slice(11,16),temp:Math.round(j.current.temperature_2m),sens:Math.round(j.current.apparent_temperature),
+    lluvia:Math.round(sum),prob:Math.max(...h.precipitation_probability.map(x=>x||0)),raf:Math.round(Math.max(...h.wind_gusts_10m.map(x=>x||0)))};
+}
+function openCiudad(i){
+  const [n,lo,la]=SOSMap.CIUDADES[i], k=SOSMap.CIUDADES[i][3]||S.map.depAt(lo,la), r=byRegion()[k], e=rioDe(n);
+  const nd=x=>`<p class="small">${x}</p>`;
+  const close=openSheet(`<div class="ciu"><div class="eyebrow">${esc(depName(k))}</div><h2>${esc(n)}</h2>`+
+    `<h3>${t('El tiempo')}</h3><div id="ctp">${nd(t('Cargando…'))}</div>`+
+    `<h3>${t('Avisos')}</h3>`+(r?`<div class="card list">${r.items.map(alertRow).join('')}</div>`:nd(t(!S.alertsSrc||S.alertsSrc==='none'?'No pudimos cargar los avisos.':'Sin avisos vigentes para este departamento.')))+
+    `<h3>${t('Nivel del río')}</h3>`+(!e?nd(t('No pudimos cargar el nivel de los ríos.')):e.no?nd(t('No hay una estación de medición cerca de esta ciudad.')):e.viejo?nd(t('La estación cercana no tiene una medición reciente.')):
+      `<div class="card list rio"><div class="est"><div class="en">${esc(e.rio)}<small>${t('Estación')} ${esc(e.nombre)} · ${esc(e.fecha)}</small></div><div class="ev"><b>${esc(e.nivel)}</b>`+
+      `<span class="var ${esc(e.dir||'igual')}">${icon(e.dir||'igual')}${esc(e.var||'')}</span></div></div></div>`)+
+    `<p class="fuente">${t('Avisos y ríos: Dirección de Meteorología e Hidrología. Tiempo: pronóstico de Open-Meteo.')}</p>`+
+    `<button class="btn ghost" id="cAhora">${t('Qué hago ahora?')}</button><button class="btn" id="cPedir" style="margin-top:10px">${t('Pedir ayuda en esta zona')}</button></div>`);
+  $('#cAhora').onclick=()=>{ close(); go('ahora'); }; $('#cPedir').onclick=()=>{ close(); gate('pedido',{dep:k}); };
+  const box=$('#ctp');
+  tiempoDe(i).then(w=>{ box.innerHTML=`<div class="ctd"><div><b>${w.temp}°</b><small>${t('Ahora')} · ${t('Sensación')} ${w.sens}°</small></div><div><b>${w.lluvia} mm</b><small>${t('Lluvia en 24 horas')} · ${w.prob} %</small></div>`+
+    `<div><b>${w.raf} km/h</b><small>${t('Ráfagas en 24 horas')}</small></div></div>`; })
+   .catch(()=>{ box.innerHTML=nd(t(navigator.onLine?'No pudimos cargar el tiempo ahora.':'Necesitás conexión para ver el tiempo.')); });
 }
 function openRegion(k){
   const r=byRegion()[k]; if(!r) return;
@@ -545,6 +584,7 @@ function renderAyuda(){
       `<button class="big pedir" data-f="pedido"><b>${t('Pedir ayuda')}</b><span>${t('Inundación, casa dañada, sin luz o agua')}</span></button>`+
       `<button class="big ayudar" data-f="ayudar"><b>${t('Ayudar a alguien')}</b><span>${t('Pedidos de ayuda en tu región')}</span></button>`+
     `</div>`+
+    `<a class="card act ahora" href="#ahora"><span class="tx"><b>${t('Qué hago ahora?')}</b><span>${t('Elegí lo que está pasando y seguí un paso por vez')}</span></span>${icon('chevron','chev')}</a>`+
     `<div class="card list minor">`+
       `<button class="li" data-f="buscar"><span class="tx"><span class="nm">${t('Localizar a un conocido')}</span></span>${icon('chevron','chev')}</button>`+
       `<a class="li" href="#seguridad"><span class="tx"><span class="nm">${t('Reportar un robo, abuso o accidente')}</span></span>${icon('chevron','chev')}</a>`+
@@ -557,6 +597,7 @@ function renderAyuda(){
     if(f==='cuenta'){ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); return; }
     gate(f);
   });
+  refrescarMio();
 }
 
 /* ---------- ayudar con dinero: sólo muestra la colecta configurada, no pide cuenta ni datos ---------- */
@@ -607,7 +648,7 @@ function runAction(f){
     buscarAbierto().then(ss=>{ if(ss&&S.view==='flow'&&S.flow==='pedido') avisoAbierto(); }); }
   if(f==='pedido'&&S.gatePre){ const pre=S.gatePre; S.gatePre=null; startFlow('pedido',pre); S.view='flow'; renderAyuda(); window.scrollTo(0,0); return; }
   if(f==='buscar'){ S.F={q:''}; S.view='buscar'; }
-  else if(f==='ayudar'){ if(store.get('vol',null)){ S.view='ayudar'; const id=S.pendingContact; S.pendingContact=null; if(id) contactCase(id); } else startFlow('ayudar'); }
+  else if(f==='ayudar'){ if(store.get('vol',null)){ S.view='ayudar'; const id=S.pendingContact, v=S.pendingVoy; S.pendingContact=S.pendingVoy=null; if(id) contactCase(id); else if(v) setTimeout(()=>{ if(S.view==='ayudar') confirmarVoy(v); },900); } else startFlow('ayudar'); }
   else if(f==='reporte'){ startFlow('reporte',S.gatePre||null); S.segView='flow'; if(S.gatePre&&S.gatePre.tipo) S.qi=1; S.gatePre=null; rerender(); window.scrollTo(0,0); return; }
   else startFlow(f);
   S.tab==='seguridad'?rerender():renderAyuda();
@@ -632,7 +673,7 @@ function renderLogin(el){
     `<button class="lnk" id="lcode" style="margin:10px auto 0;display:flex">${t('Entrar a un pedido con código')}</button>`)+
     `<div class="sos" style="margin-top:18px">${t('Si hay peligro de vida, no esperes: llamá al')} <a href="tel:${esc(C.emergencyTel)}">${esc(C.emergencyTel)}</a></div>`+
     `</div></div>`;
-  $('.back',el).onclick=()=>{ S.gateNext=null; S.pendingContact=null; S.view='home'; renderAyuda(); };
+  $('.back',el).onclick=()=>{ S.gateNext=null; S.pendingContact=S.pendingVoy=null; S.view='home'; renderAyuda(); };
   if(!ayuda) $('#lreg').onclick=()=>{ startFlow('registro'); renderAyuda(); window.scrollTo(0,0); };
   if(!ayuda) $('#lcode').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
   bindFooter(el); bindGoogle(el);
@@ -959,6 +1000,7 @@ function renderGuia(){
   const el=$('#t-guia'), done=store.get('kit',[]);
   el.innerHTML=`<div class="head"><a class="back" href="#ayuda" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Guía')}</h1></div>`+
     `<a class="card pdf" href="guia-rescate-paraguay.pdf" download><span class="tx"><b>${t('Descargar la guía en PDF')}</b><span>${t('Kit de emergencia, qué hacer y teléfonos. Para imprimir.')}</span></span>${icon('download')}</a>`+
+    `<a class="card pdf" href="#ahora"><span class="tx"><b>${t('Qué hago ahora?')}</b><span>${t('Elegí lo que está pasando y seguí un paso por vez')}</span></span>${icon('chevron')}</a>`+
     D.GUIDE.map((g,i)=>`<details class="card gd"${i===0?' open':''}><summary>`+
       (g.img?`<img src="${esc(g.img)}" alt="${esc(g.alt||'')}" loading="lazy" decoding="async">`:'')+
       `<span class="hd"><h3>${esc(t(g.t))}</h3>${icon('chevron','chev')}</span></summary>`+
@@ -975,6 +1017,32 @@ function renderGuia(){
   $$('.kit input',el).forEach(c=>c.onchange=()=>{ const i=+c.dataset.i; let d=store.get('kit',[]);
     d=c.checked?[...new Set(d.concat(i))]:d.filter(x=>x!==i); store.set('kit',d); upd(); });
   upd();
+}
+/* ---------- Qué hago ahora?: una situación, un paso por vez. Está en el teléfono: funciona sin conexión ---------- */
+function renderAhora(){
+  const el=$('#t-ahora'), a=S.ah, X=a&&D.AHORA.find(x=>x.k===a.k), ir=n=>{ S.ah=n; renderAhora(); entrar(el); window.scrollTo(0,0); };
+  const head=x=>`<div class="head"><${a?'button':'a href="#ayuda"'} class="back" aria-label="${t('Volver')}">${icon('back')}</${a?'button':'a'}><h1>${x}</h1></div>`;
+  const llamar=`<a class="btn red" href="tel:${esc(C.emergencyTel)}">${t('Llamar al 911')}</a>`;
+  if(!X||(X.ramas&&a.r==null)){
+    el.innerHTML=head(t(X?X.pregunta:'Qué está pasando?'))+
+      `<div class="card list ahl">${(X?X.ramas:D.AHORA).map((x,i)=>`<button class="li" data-i="${i}"><span class="tx"><span class="nm">${esc(t(x.t))}</span></span>${icon('chevron','chev')}</button>`).join('')}</div>`+
+      llamar+`<p class="small center" style="margin-top:14px">${t('Funciona sin conexión. No reemplaza al 911 ni a lo que te indiquen los rescatistas.')}</p>`;
+    $$('[data-i]',el).forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; ir(X?{k:a.k,r:i,i:0}:{k:D.AHORA[i].k,i:0}); });
+    if(a) $('.back',el).onclick=()=>ir(null);
+    return;
+  }
+  const P=X.ramas?X.ramas[a.r].pasos:X.pasos, p=P[a.i], ult=a.i===P.length-1, atras=()=>ir(a.i?{...a,i:a.i-1}:X.ramas?{k:a.k,i:0}:null);
+  const tel=p.tel&&D.CONTACTS.find(c=>c.tel===p.tel);
+  el.innerHTML=head(esc(t(X.t)))+
+    `<div class="card ahp" aria-live="polite"><div class="ahb">${P.map((_,i)=>`<i${i<=a.i?' class="on"':''}></i>`).join('')}</div>`+
+      `<p class="small">${t('Paso')} ${a.i+1} ${t('de')} ${P.length}</p><h2>${esc(t(p.h))}</h2><p>${esc(t(p.p))}</p></div>`+
+    (tel?`<a class="btn ghost" href="tel:${esc(tel.tel)}" style="margin-bottom:10px">${t('Llamar a')} ${esc(tel.n)} · ${esc(tel.tel)}</a>`:'')+
+    (ult?`<button class="btn" id="ahP">${t('Pedir ayuda')}</button><button class="btn ghost" id="ahO" style="margin-top:10px">${t('Elegir otra situación')}</button>`
+        :`<button class="btn" id="ahS">${t('Listo, siguiente')}</button>`)+
+    `<div style="margin-top:10px">${llamar}</div>`+
+    `<p class="fuente">${t('Fuentes:')} ${X.f.map(f=>`<a href="${esc(D.AHORA_F[f][1])}" target="_blank" rel="noopener">${esc(t(D.AHORA_F[f][0]))}</a>`).join(' · ')}</p>`;
+  $('.back',el).onclick=atras;
+  if(ult){ $('#ahP').onclick=()=>gate('pedido'); $('#ahO').onclick=()=>ir(null); } else $('#ahS').onclick=()=>ir({...a,i:a.i+1});
 }
 function contactsHtml(list){
   list=list||D.CONTACTS;
@@ -1127,6 +1195,13 @@ const ESTADOS={
   en_atencion:{t:'Con alguien a cargo',n:2,h:'Alguien ya se ocupa de tu pedido',p:'Un organismo o un voluntario tomó tu caso y te va a contactar.'},
   ayudado:{t:'Ya recibió ayuda',n:3,h:'Marcado como ayudado',p:'El pedido está cerrado. Si volvés a necesitar ayuda, hacé uno nuevo.'}
 };
+/* lo que avisó un voluntario. No se promete que llega: si pasan 2 horas sin novedades, el pedido vuelve a la lista */
+const VOY_MS=2*3600e3;
+const VA={t:'Un voluntario va en camino',n:2,h:'Un voluntario va en camino',p:'Avisó que va a ayudarte y tiene tu número: atendé si te llama. Si la situación empeora, no lo esperes y llamá al 911.'};
+const TARDA={t:'Sin novedades del voluntario',n:0,h:'El voluntario todavía no confirmó que llegó',p:'Pasaron más de 2 horas. Otros voluntarios pueden volver a tomar tu pedido. Si es urgente, no esperes: llamá.'};
+const VISTO_V={t:'Lo vio un voluntario',n:2,h:'Un voluntario vio tu pedido',p:'Tiene tu número y te puede llamar o escribir. Todavía nadie avisó que va en camino.'};
+const vaAlguien=c=>c.estado==='en_atencion'&&c.por==='voy'&&Date.now()-(Date.parse(c.at||c.actualizado)||0)<VOY_MS;
+const estadoDe=ss=>porConfirmar(ss)?CONFIRMAR:ss.estado==='en_atencion'&&ss.por==='voy'?(vaAlguien(ss)?VA:TARDA):ss.estado==='en_atencion'&&ss.por==='voluntario'?VISTO_V:ESTADOS[ss.estado]||ESTADOS.recibido;
 const CONFIRMAR={t:'Confirmá si ya te ayudaron',n:2,h:'Un voluntario avisó que ya te ayudó',p:'Confirmalo para cerrar el pedido. Si no es así, avisanos y vuelve a la lista.'};
 /* pedido hecho desde esta cuenta; con el código también se puede mirar el de otra persona */
 const mio=ss=>!!(ss&&(ss.mine||store.get('hist',[]).some(h=>h.id===ss.id)));
@@ -1187,7 +1262,7 @@ function avatar(me,size){
 }
 function sessionCard(){
   const ss=store.get('session',null); if(!ss) return '';
-  const E=porConfirmar(ss)?CONFIRMAR:ESTADOS[ss.estado]||ESTADOS.recibido;
+  const E=estadoDe(ss);
   return `<button class="card act mine" data-f="cuenta">`+
     `<span class="tx"><b>${t('Tu pedido de rescate')}</b><span>${esc(ss.id)} · ${esc(t(unsent(ss.id)?'Todavía sin enviar':E.t))}${ss.at?' · '+esc(ago(ss.at)):''}</span></span>${icon('chevron','chev')}</button>`;
 }
@@ -1195,6 +1270,15 @@ async function fetchStatus(ss){
   if(!API.on()) return null;
   return API.call('case_status',{id:ss.id,tel:ss.tel,token:ss.token});
 }
+/* en el inicio, la tarjeta de tu pedido también se pone al día */
+async function refrescarMio(){
+  const ss=store.get('session',null);
+  if(document.hidden||S.tab!=='ayuda'||S.view!=='home'||!ss||!API.on()||!navigator.onLine||unsent(ss.id)||Date.now()-(S.mioT||0)<50e3) return;
+  S.mioT=Date.now();
+  try{ const antes=estadoDe(ss), r=await fetchStatus(ss), cur=store.get('session',null);
+    if(r&&cur&&cur.id===ss.id&&!anotarEstado(cur,r)&&estadoDe(cur)!==antes&&S.tab==='ayuda'&&S.view==='home') renderAyuda(); }catch(_){}
+}
+setInterval(refrescarMio,60e3);
 function renderCuenta(el){
   const ss=store.get('session',null);
   const top=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`;
@@ -1231,7 +1315,7 @@ function renderCuenta(el){
     };
     return;
   }
-  const off=unsent(ss.id), conf=porConfirmar(ss), E=conf?CONFIRMAR:ESTADOS[ss.estado]||ESTADOS.recibido, fin=E.n===3;
+  const off=unsent(ss.id), conf=porConfirmar(ss), E=estadoDe(ss), fin=E.n===3;
   const sits=(ss.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', ')||ss.label;
   const agua=(ss.sits||[]).some(k=>k==='inundada');
   const cuando=d=>new Date(d).toLocaleString({es:'es-PY',pt:'pt-BR',en:'en-GB'}[I.lang()],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -1259,8 +1343,8 @@ function renderCuenta(el){
     try{ const r=await fetchStatus(ss);
       if(!r){ live.textContent=t('No encontramos este pedido en el sistema. Si seguís en peligro, llamá al 911.'); return; }
       const cur=store.get('session',null); if(!cur||cur.id!==ss.id) return;
-      const changed=r.estado!==(cur.estado||'recibido')||(r.estado==='ayudado'&&(r.por||null)!==(cur.por||null)); if(anotarEstado(cur,r)) return;
-      if(changed){ renderCuenta(el); return; }
+      if(anotarEstado(cur,r)) return;
+      if(estadoDe(cur)!==E){ renderCuenta(el); return; }
       live.innerHTML=`<span class="dotlive"></span>${t('Último cambio:')} ${esc(ago(cur.at))}`;
     }catch(_){ live.textContent=t('No pudimos actualizar. Reintentamos en unos segundos.'); }
   };
@@ -1292,7 +1376,7 @@ function renderCuenta(el){
 function renderVoluntario(el){
   const vol=store.get('vol',null), dep=store.get('volDep','');
   el.innerHTML=`<div class="head"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button><h1>${t('Quiero ayudar')}</h1></div>`+
-    `<p class="small" style="margin:-4px 4px 14px">${t('Pedidos de ayuda por región. Contactá a la persona y, cuando la hayas ayudado, marcalo.')}</p>`+
+    `<p class="small" style="margin:-4px 4px 14px">${t('Pedidos de ayuda por región. Tocá Yo voy para tomar uno: la persona ve que vas en camino y los demás van a otro.')}</p>`+
     `<label class="fl pick"><span>${t('Región')}</span><select class="field" id="vdep"><option value="">${t('Elegí una región')}</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`+
     (vol?`<button class="card pcard" id="vprof">${avatar(store.get('me',{}),48)}<span class="tx"><b>${esc(vol.nombre)}</b><span>${t('Voluntario')}${(vol.recursos||[]).length?' · '+esc(vol.recursos.map(v=>lbl(D.RECURSOS,v)).join(', ')):''}</span></span><span class="lnk">${t('Perfil')}</span></button>`
         :`<p class="small" style="margin:10px 4px 0">${t('Para contactar a alguien te registrás una sola vez con documento y WhatsApp.')}</p>`)+
@@ -1311,23 +1395,53 @@ async function loadCases(){
   if(!navigator.onLine){ box.innerHTML=`<div class="state q">${icon('wifi-off')}<span>${t('Necesitás conexión para ver los pedidos.')}</span></div>`; return; }
   box.innerHTML=`<p class="small center">${t('Cargando…')}</p>`;
   try{ const list=(await API.call('region_cases',{dep:depName(dep)}))||[];
-    S.cases=list;
+    const orden=c=>esMia(c)?0:vaAlguien(c)||(c.estado==='en_atencion'&&c.por==='organismo')?2:1;
+    S.cases=list.sort((a,b)=>orden(a)-orden(b));
     box.innerHTML=list.length?list.map(caseCard).join(''):`<div class="state ok">${icon('check-circle')}<span>${t('No hay pedidos abiertos en')} ${esc(depName(dep))}.</span></div>`;
+    $$('[data-voy]',box).forEach(b=>b.onclick=()=>confirmarVoy(b.dataset.voy));
+    $$('[data-novoy]',box).forEach(b=>b.onclick=()=>noVoy(b.dataset.novoy));
     $$('[data-contact]',box).forEach(b=>b.onclick=()=>contactCase(b.dataset.contact));
     $$('[data-helped]',box).forEach(b=>b.onclick=()=>helpedCase(b.dataset.helped));
   }catch(_){ box.innerHTML=`<div class="state q">${icon('info')}<span>${t('No pudimos cargar los pedidos. Probá de nuevo en unos minutos.')}</span></div>`; }
 }
 function caseCard(c){
-  const k=store.get('contacted',{})[c.id];
+  const k=store.get('contacted',{})[c.id], mia=esMia(c);
+  const org=c.estado==='en_atencion'&&c.por==='organismo', otro=!mia&&vaAlguien(c), hace=esc(ago(c.actualizado));
+  const nota=mia?`${t('Avisaste que vas')} · ${hace}`:org?t('Un organismo ya se ocupa'):otro?`${t('Un voluntario va en camino')} · ${hace}`:
+    c.por==='voy'?t('Un voluntario avisó que iba y no confirmó'):c.estado==='en_atencion'?t('Un voluntario ya la contactó'):'';
+  const tomar=mia||org||otro?'':`<button class="btn sm" data-voy="${esc(c.id)}" style="margin-top:10px">${t('Yo voy')}</button>`;
   const sits=(c.sits||[]).map(x=>{ const f=D.SITS.find(s=>s.k===x); return f?t(f.t):''; }).filter(Boolean).join(', ');
-  return `<div class="card vc"><div class="vh"><b>${esc(c.nombre)}</b><span class="small">${esc(ago(c.ts))}</span></div>`+
+  return `<div class="card vc${mia?' voy':otro||org?' otro':''}"><div class="vh"><b>${esc(c.nombre)}</b><span class="small">${esc(ago(c.ts))}</span></div>`+
+    (nota?`<p class="vn">${nota}</p>`:'')+
     `<p class="small">${esc([c.ciu,c.dep].filter(Boolean).join(', '))} · ${esc(String(c.ppl||1))} ${t(c.ppl>1?'personas':'persona')}</p>`+
     (sits?`<p class="vs">${esc(sits)}</p>`:'')+
     ((c.needs||[]).length?`<div class="chips">${c.needs.map(n=>`<span>${esc(lbl(D.NEEDS,n)||n)}</span>`).join('')}</div>`:'')+
-    (k?`<div class="vact"><a class="btn sm" href="https://wa.me/${esc(k)}" target="_blank" rel="noopener">WhatsApp</a>`+
+    tomar+(k?`<div class="vact"><a class="btn sm" href="https://wa.me/${esc(k)}" target="_blank" rel="noopener">WhatsApp</a>`+
         `<a class="btn sm ghost" href="tel:+${esc(k)}">${t('Llamar')}</a></div>`+
-        `<button class="btn sm green" data-helped="${esc(c.id)}" style="margin-top:8px">${t('Ya la ayudé')}</button>`
-      :`<button class="btn sm" data-contact="${esc(c.id)}" style="margin-top:10px">${t('Entrar en contacto')}</button>`)+`</div>`;
+        `<button class="btn sm green" data-helped="${esc(c.id)}" style="margin-top:8px">${t('Ya la ayudé')}</button>`+
+        (mia?`<button class="lnk" data-novoy="${esc(c.id)}" style="margin:12px auto 0;display:flex">${t('No puedo ir')}</button>`:'')
+      :tomar?`<button class="btn sm ghost" data-contact="${esc(c.id)}" style="margin-top:8px">${t('Sólo hablar por ahora')}</button>`:'')+`</div>`;
+}
+/* mío mientras nadie lo haya tomado después: la hora guardada acá coincide con la del pedido */
+function esMia(c){ return c.por==='voy'&&Math.abs((store.get('voy',{})[c.id]||0)-Date.parse(c.actualizado))<60e3; }
+function confirmarVoy(id){
+  if(!store.get('vol',null)||!conGoogle()){ S.pendingVoy=id; gate('ayudar'); return; }
+  const c=(S.cases||[]).find(x=>x.id===id), close=openSheet(`<div class="cf911"><h2>${t('Vas a ir a ayudar?')}</h2>`+
+    `<p class="small">${c?esc(c.nombre)+' · '+esc([c.ciu,c.dep].filter(Boolean).join(', '))+'. ':''}${t('Le avisamos en su pantalla que vas en camino y te damos su número. Los demás voluntarios ven que ya vas.')}</p>`+
+    `<p class="small" style="margin-top:10px">${t('Andá sólo si podés llegar sin cruzar agua que corre. Si hay peligro de vida, llamá al 911.')}</p>`+
+    `<button class="btn" id="voyY">${t('Sí, voy')}</button><button class="btn ghost" id="voyN" style="margin-top:10px">${t('Todavía no')}</button></div>`);
+  $('#voyN').onclick=close;
+  $('#voyY').onclick=async()=>{ const b=$('#voyY'); b.disabled=true; b.textContent=t('Avisando…'); let msg='';
+    try{ const r=await API.call('take_case',{id}); const m=store.get('contacted',{}), v=store.get('voy',{});
+      m[id]=digits(r.tel); v[id]=Date.now(); store.set('contacted',m); store.set('voy',v);
+    }catch(e){ msg=e&&e.status===409?t('Otra persona ya tomó este pedido. Mirá si hay otro cerca.'):t('No pudimos avisar ahora. Probá de nuevo.'); }
+    close(); await loadCases(); if(msg) alertBox(msg); };
+}
+async function noVoy(id){
+  try{ await API.call('release_case',{id,tel:store.get('contacted',{})[id]});
+    for(const k of ['contacted','voy']){ const m=store.get(k,{}); delete m[id]; store.set(k,m); }
+  }catch(_){ alertBox(t('No pudimos avisar ahora. Probá de nuevo.')); return; }
+  await loadCases(); alertBox(t('Listo, el pedido volvió a la lista para que lo tome otra persona.'));
 }
 async function contactCase(id){
   const vol=store.get('vol',null);
