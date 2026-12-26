@@ -816,11 +816,10 @@ function setLang(l){
   try{dispatchEvent(new Event('opro:lang'))}catch(e){}
 }
 (function(){
-  var saved=null;try{saved=localStorage.getItem('opro-lang-user')}catch(e){}
-  var nav=(navigator.language||'en').slice(0,2).toLowerCase();
-  setLang(saved||'en');
+  /* sempre abre em inglês; a troca de idioma vale só até recarregar */
+  setLang('en');
 })();
-document.addEventListener('click',function(e){var bt=e.target.closest('.lang button[data-lang]');if(bt){setLang(bt.getAttribute('data-lang'));try{localStorage.setItem('opro-lang-user',bt.getAttribute('data-lang'))}catch(e){}}});
+document.addEventListener('click',function(e){var bt=e.target.closest('.lang button[data-lang]');if(bt)setLang(bt.getAttribute('data-lang'))});
 
 function ready(){requestAnimationFrame(function(){root.classList.add('ready')})}
 if(document.readyState==='complete')ready();else addEventListener('load',ready);
