@@ -29,16 +29,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* header e nav */
 .site{position:absolute;inset:0 0 auto 0;z-index:50;height:var(--nav);display:flex;align-items:center;justify-content:flex-end;padding:0 var(--gut);transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
 .site.scrolled{background:rgba(5,7,11,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:rgba(242,244,247,.08)}
-.brand{display:flex;align-items:center}
-.brand svg{width:auto;height:34px;overflow:visible;flex:none;animation:logoGlow 4.5s ease-in-out infinite}
+.brand{position:relative;display:flex;align-items:center;--lh:34px}
+.brand svg{width:auto;height:var(--lh);overflow:visible;flex:none}
+/* brilho atrás do símbolo: só opacidade. Não animar filter no símbolo: o Safari do iPhone pode deixar o blur preso e a logo borrada */
+.brand::before{content:"";position:absolute;z-index:-1;left:calc(var(--lh)*.572);top:50%;width:calc(var(--lh)*2.2);height:calc(var(--lh)*2.2);margin:calc(var(--lh)*-1.1) 0 0 calc(var(--lh)*-1.1);background:radial-gradient(closest-side,rgba(159,208,255,.34),rgba(159,208,255,.14) 50%,rgba(159,208,255,0));pointer-events:none;opacity:.45;animation:logoGlow 4.5s ease-in-out infinite}
 .brand b{font-weight:400;font-size:19px;letter-spacing:.3em;margin-right:-.3em;white-space:nowrap;display:inline-flex;align-items:center;margin-left:14px;text-shadow:0 0 16px rgba(242,244,247,.5),0 0 34px rgba(159,208,255,.3);animation:logoTextGlow 4.5s ease-in-out infinite}
-@keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 5px rgba(159,208,255,.35))}50%{filter:drop-shadow(0 0 13px rgba(159,208,255,.7))}}
+@keyframes logoGlow{0%,100%{opacity:.45}50%{opacity:1}}
 /* logo do menu: entra girando, pisca como um olho e recebe um brilho que atravessa */
-.brand svg.lg{animation:logoIn 1.1s cubic-bezier(.2,.8,.2,1) both,logoGlow 4.5s ease-in-out 1.1s infinite;transform-origin:50% 50%}
+.brand svg.lg{animation:logoIn 1.1s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 50%}
 .brand .lg-eye{transform-box:fill-box;transform-origin:50% 50%;animation:logoBlink 5s ease-in-out 1.6s infinite}
 .brand .lg-shine{pointer-events:none}
-.brand:hover svg.lg{animation:logoSpin .9s cubic-bezier(.2,.8,.2,1),logoGlow 4.5s ease-in-out infinite}
-@keyframes logoIn{0%{opacity:0;transform:perspective(300px) rotateY(-180deg) scale(.6);filter:blur(4px)}100%{opacity:1;transform:none;filter:drop-shadow(0 0 5px rgba(159,208,255,.35))}}
+.brand:hover svg.lg{animation:logoSpin .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes logoIn{0%{opacity:0;transform:perspective(300px) rotateY(-180deg) scale(.6)}100%{opacity:1;transform:none}}
 @keyframes logoBlink{0%,40%,50%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
 @keyframes logoSpin{from{transform:perspective(300px) rotateY(0)}to{transform:perspective(300px) rotateY(360deg)}}
 @keyframes logoTextGlow{0%,100%{text-shadow:0 0 12px rgba(242,244,247,.4),0 0 26px rgba(159,208,255,.22)}50%{text-shadow:0 0 20px rgba(242,244,247,.7),0 0 42px rgba(159,208,255,.45)}}
@@ -105,7 +107,7 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
   .hero video,.hero .vid-img{top:0;width:100%;height:calc(58svh + var(--nav));object-position:58% 50%;-webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 26%,#000 84%,transparent 100%);mask-image:linear-gradient(0deg,transparent 0%,#000 26%,#000 84%,transparent 100%)}
   .navpill{top:14px;padding:10px 14px}
   .navpill .pl{display:none}
-  .navpill .brand svg{width:auto;height:28px}
+  .navpill .brand{--lh:28px}
   .navpill .brand b{font-size:16px}
   /* no celular o nome aparece com o menu aberto */
   .nav{display:flex;position:fixed;inset:0;z-index:45;background:var(--ink);flex-direction:column;justify-content:center;align-items:flex-start;gap:36px;padding:var(--nav) var(--gut) 40px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,visibility .35s}
@@ -466,7 +468,7 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .js .rv{opacity:1;transform:none;transition:none}
-  .brand svg,.brand svg.lg,.brand .lg-eye,.brand b{animation:none}
+  .brand::before,.brand svg.lg,.brand .lg-eye,.brand b{animation:none}
   .brand .lg-shine{display:none}
 }
 /* ===================================================================== proteção de dados
