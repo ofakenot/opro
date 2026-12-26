@@ -523,18 +523,19 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
 }
 @media(max-width:860px) and (max-height:700px){.vault-sub{display:none}}
 @media(prefers-reduced-motion:reduce){.vault-ciph div,.vault-state i{animation:none}}
-/* rodapé no celular: marca, navegação e contato na mesma grade de duas colunas; idioma e privacidade na base */
+/* rodapé no celular: tudo centralizado, um item embaixo do outro */
 @media(max-width:560px){
-  .foot{padding:44px var(--gut) calc(24px + env(safe-area-inset-bottom))}
+  .foot{padding:44px var(--gut) calc(24px + env(safe-area-inset-bottom));text-align:center}
   .foot-top{display:block}
   .foot-logo svg{height:26px}
-  .foot-brand p{margin-top:14px}
+  .foot-logo b{margin-right:-.3em}
+  .foot-brand p{margin:14px auto 0}
   .foot-col{margin-top:26px;padding-top:24px;border-top:1px solid rgba(242,244,247,.08)}
-  .foot-col h4{margin:0 0 8px}
-  .foot-links,.foot-nav .foot-links{grid-template-columns:1fr 1fr;gap:0 20px}
-  .foot-links a{padding:10px 0;font-size:15px;line-height:1.4}
-  .foot-bot{gap:2px 16px;margin-top:26px;padding-top:14px}
-  .foot-bot p{order:1;flex-basis:100%;margin-top:6px;font-size:12px}
+  .foot-col h4{margin:0 -.24em 8px 0}
+  .foot-links,.foot-nav .foot-links{grid-template-columns:1fr;gap:0;justify-items:center}
+  .foot-links a{padding:10px 12px;font-size:15px;line-height:1.4}
+  .foot-bot{flex-direction:column;gap:2px;margin-top:26px;padding-top:14px}
+  .foot-bot p{order:1;margin-top:6px;font-size:12px}
   .foot .foot-lang button,.foot-bot>a{padding:10px 0}
 }
 </style>
