@@ -7,10 +7,11 @@ button,select{font:inherit;color:inherit;background:none;border:0}button{cursor:
 small{font-size:13px;color:var(--mudo)}
 #app{position:fixed;inset:0}
 #palco{position:absolute;inset:0;overflow:hidden}
+#mapa{position:absolute!important;inset:0}
 #tela{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .4s}
 #tela:active{cursor:grabbing}
 #palco.troca #tela,#palco.troca #rotulos{opacity:0}
-#palco::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,11,.85),rgba(5,7,11,0) 15%,rgba(5,7,11,0) 82%,rgba(5,7,11,.9))}
+#palco::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(5,7,11,.85),rgba(5,7,11,0) 15%,rgba(5,7,11,0) 82%,rgba(5,7,11,.9))}
 #rotulos{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .3s}
 .rot{position:absolute;left:0;top:0;padding:5px 9px;background:rgba(9,13,19,.86);border:1px solid rgba(159,208,255,.34);border-radius:4px;white-space:nowrap;font-size:13px;line-height:1.25;text-align:left;will-change:transform}
 .rot[hidden]{display:none}
@@ -99,3 +100,24 @@ tr.crit td{background:rgba(220,60,61,.2);color:#ffd9d8}tr.crit td{padding-top:7p
 @media(max-width:980px) and (min-width:640px){#paineis{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
 @media(max-width:400px){.hora{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* mapa mundial */
+.maplibregl-map{font:inherit;color:var(--texto)}.maplibregl-canvas:focus-visible{outline:0}
+.maplibregl-marker.rot{position:absolute;pointer-events:none}button.maplibregl-marker.rot{pointer-events:auto}
+.sem-sim .sim,.sem-pais .no{display:none!important}
+.maplibregl-ctrl-bottom-left{z-index:3;left:clamp(330px,calc(23vw + 34px),406px);bottom:80px}.maplibregl-ctrl-attrib,.maplibregl-ctrl-attrib.maplibregl-compact{background:var(--painel);color:var(--mudo);font-size:12px;border-radius:4px}.maplibregl-ctrl-attrib a{color:var(--texto)}
+.maplibregl-ctrl-attrib-button{filter:invert(1);background-color:transparent!important}
+#camadas{position:absolute;z-index:3;top:84px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#camadas button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;font-size:14px;background:var(--painel);border:1px solid var(--linha);border-radius:4px;color:var(--mudo);white-space:nowrap}
+#camadas button::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}#camadas [aria-pressed=true]{color:var(--texto)}#camadas [aria-pressed=true]::before{background:var(--gelo);border-color:var(--gelo)}
+.na-plat #camadas,.na-plat #mapa{visibility:hidden}
+.tag{font-style:normal;font-size:12.5px;color:#ffd98a;flex:none}
+.busca{position:relative}.busca input,.chave input{width:100%;height:44px;padding:0 12px;font:16px Arial,Helvetica,sans-serif;color:var(--texto);background:rgba(5,7,11,.6);border:1px solid rgba(242,244,247,.22);border-radius:4px}
+.busca ul{list-style:none;margin:6px 0 0;padding:0}.busca li button{width:100%;text-align:left;padding:9px 2px;border-top:1px solid var(--linha);display:flex;justify-content:space-between}.busca li small{flex:none}
+.chave{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0 8px}.chave button{min-height:44px;padding:0 14px;background:var(--gelo);color:#05141f;border-radius:4px;font-weight:700}
+.p a{color:var(--gelo)}
+.foto{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#05070B;border-radius:4px;margin:12px 0 8px}.foto.erro{opacity:.25}
+.lista-cam button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--linha)}.lista-cam small{flex:none}
+.cor-t{display:flex;gap:4px;font-size:13px;color:var(--mudo);margin-top:10px}.cor-t span{flex:1;border-top:5px solid var(--c);padding-top:4px}
+@media(max-width:980px){#camadas{top:auto;bottom:10px;left:10px;transform:none;gap:4px}#camadas button{padding:0 9px;font-size:13px;gap:6px}.maplibregl-ctrl-bottom-left{left:0;bottom:54px}#palco::after{background:none}.rot.no i{display:none}.busca input,.chave input{font-size:16px}}
+.na-plat .maplibregl-control-container{display:none}
