@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>OPRO Centro de Comando</title>
+<meta name="claude:search" content="Dark 3D command screen for OPRO. People move between five scales of the same space, globe, country, city, border bridge and platform layers, watch simulated signals, review incidents, authorise dispatches on a real map of Ciudad del Este and read the audit log. Also known as a command centre, control room or data visualisation wall.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070B">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="marca" href="#cidade" aria-label="OPRO"><img src="logo.svg" alt="" width="34" height="30"><span><b>OPRO</b><small id="tCentro"></small></span></a>
+    <div class="topo">
+      <span class="sim" id="tSim"></span>
+      <div class="hora"><b id="hora">--:--:--</b><small id="tFuso"></small></div>
+      <label class="campo"><span id="tPerfil"></span><select id="perfil"></select></label>
+      <div class="idi" role="group" id="idioma"><button type="button" data-l="pt">PT</button><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div>
+    </div>
+  </header>
+  <section id="palco"><canvas id="tela"></canvas><div id="rotulos"></div>
+    <div id="carga"><img src="logo.svg" alt="" width="68" height="60"><div><i id="barra"></i></div><p id="tCarga"></p></div>
+    <div id="mapa-ctl"><button type="button" id="mais" aria-label="+">+</button><button type="button" id="menos" aria-label="-">−</button><button type="button" id="centro"></button></div>
+  </section>
+  <nav id="cenas"></nav>
+  <aside id="esq"></aside>
+  <aside id="dir"></aside>
+  <div id="aviso" role="status" aria-live="polite"></div>
+</div>
+<script type="module" src="sistema.js"></script>
+</body>
+</html>
