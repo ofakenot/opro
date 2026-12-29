@@ -4,7 +4,7 @@
    El panel (admin.html) va siempre directo a la red.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
 importScripts('config.js');
-const VERSION='rescatepy-v46';
+const VERSION='rescatepy-v47';
 const SHELL=['./','index.html','pc.css','app.js','map.js','data.js','ficha.js','geo.js','config.js','manifest.json',
   'tabbar.js','api.js','i18n.js','arranque.js','icons/logo.png','icons/org/policia.png','icons/org/bomberos.png','icons/org/gobierno.png','icons/org/ande.png','icons/org/essap.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
 
@@ -71,16 +71,19 @@ self.addEventListener('notificationclick',e=>{
 const META='rescatepy-meta';
 async function seenGet(){ const r=await (await caches.open(META)).match('seen'); return r?r.json():[]; }
 async function seenSet(ids){ await (await caches.open(META)).put('seen',new Response(JSON.stringify(ids.slice(-300)))); }
+async function zonaGet(){ const r=await (await caches.open(META)).match('zona'); return r?r.text():''; }   // departamento de este teléfono, si se sabe
 async function checkAlerts(){
   const res=await self.DATOS('alerts.json'); if(!res.ok) return;
   const list=await res.json(); if(!Array.isArray(list)||!list.length) return;
-  const seen=await seenGet(), fresh=list.filter(a=>a.id&&!seen.includes(a.id));
-  if(!fresh.length) return;
-  await seenSet(seen.concat(fresh.map(a=>a.id)));
+  const seen=await seenGet(), zona=await zonaGet(), nuevas=list.filter(a=>a.id&&!seen.includes(a.id));
+  if(!nuevas.length) return;
+  await seenSet(seen.concat(nuevas.map(a=>a.id)));
+  const fresh=zona?nuevas.filter(a=>a.region===zona):nuevas; if(!fresh.length) return;
   if(Notification.permission!=='granted') return;
   const regs=[...new Set(fresh.map(a=>a.region))], t={inundacion:'Inundación',lluvia:'Lluvia intensa',viento:'Viento fuerte',tormenta:'Tormenta'}[fresh[0].hazard]||'Aviso';
   await self.registration.showNotification(`${t} · ${regs.length>2?regs.length+' departamentos':regs.join(' y ')}`,
     {body:fresh[0].texto||'', tag:'dmh-'+(fresh[0].desde||''), icon:'icons/icon-192.png', badge:'icons/icon-192.png'});
 }
 self.addEventListener('periodicsync',e=>{ if(e.tag==='rescatepy-alerts') e.waitUntil(checkAlerts()); });
-self.addEventListener('message',e=>{ if(e.data&&e.data.type==='seen') e.waitUntil(seenGet().then(s=>seenSet(s.concat(e.data.ids||[])))); });
+self.addEventListener('message',e=>{ if(e.data&&e.data.type==='seen') e.waitUntil(Promise.all([seenGet().then(s=>seenSet(s.concat(e.data.ids||[]))),
+  'zona' in e.data?caches.open(META).then(c=>c.put('zona',new Response(String(e.data.zona||'')))):0])); });

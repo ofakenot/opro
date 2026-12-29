@@ -461,9 +461,18 @@ async function activarClima(){
   if(!('serviceWorker' in navigator)) return;
   try{ const reg=await navigator.serviceWorker.ready;
     store.set('alertsBg',!!reg.periodicSync&&await reg.periodicSync.register('rescatepy-alerts',{minInterval:15*60e3}).then(()=>true,()=>false));
-    if(C.avisos&&API.on()&&pushOk()&&!pushOn('clima')) await pushSub('clima').catch(()=>{});
-    reg.active&&reg.active.postMessage({type:'seen',ids:S.alerts.map(alertId)});
+    if(C.avisos&&API.on()&&pushOk()){ const z=await miZona(); if(!pushOn('clima',z)) await pushSub('clima',z).catch(()=>{}); }
+    const z=(store.get('zona',null)||{}).dep; reg.active&&reg.active.postMessage({type:'seen',ids:S.alerts.map(alertId),zona:z?depName(z):''});
   }catch(_){}
+}
+/* departamento donde está el teléfono, para recibir sólo los avisos de ahí. El punto no se guarda:
+   queda el nombre del departamento. Se mira de nuevo cada seis horas; sin dato, llegan los de todo el país. */
+async function miZona(){
+  const z=store.get('zona',null); if(z&&Date.now()-z.ts<216e5) return z.dep;
+  if(PU.loc!=='ok') return z?z.dep:null;
+  const dep=await new Promise(r=>navigator.geolocation.getCurrentPosition(p=>r(depAt(p.coords.longitude,p.coords.latitude)||null),()=>r(undefined),{enableHighAccuracy:false,timeout:15000,maximumAge:36e5}));
+  if(dep===undefined) return z?z.dep:null;
+  store.set('zona',{dep,ts:Date.now()}); return dep;
 }
 const alertId=a=>a.id||(a.key+a.hazard+a.desde);
 function b64u(s){ const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));
@@ -471,11 +480,12 @@ function b64u(s){ const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/
 async function notifyNew(){
   if(!store.get('alertsOn',false)||S.alertsSrc!=='live') return;
   if(!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator)) return;
-  const seen=store.get('seen',[]), fresh=S.alerts.filter(a=>!seen.includes(alertId(a)));
-  if(!fresh.length) return;
-  store.set('seen',seen.concat(fresh.map(alertId)).slice(-300));
+  const seen=store.get('seen',[]), nuevas=S.alerts.filter(a=>!seen.includes(alertId(a)));
+  if(!nuevas.length) return;
+  store.set('seen',seen.concat(nuevas.map(alertId)).slice(-300));
+  const z=(store.get('zona',null)||{}).dep, fresh=z?nuevas.filter(a=>a.region===depName(z)):nuevas; if(!fresh.length) return;   // sólo mi departamento
   try{ const reg=await navigator.serviceWorker.ready, a=fresh[0];
-    reg.active&&reg.active.postMessage({type:'seen',ids:fresh.map(alertId)});
+    reg.active&&reg.active.postMessage({type:'seen',ids:nuevas.map(alertId)});
     const regs=[...new Set(fresh.map(x=>x.region))];
     reg.showNotification(`${hz(a).t} · ${regs.length>2?regs.length+' departamentos':regs.join(' y ')}`,
       {body:a.texto,tag:'dmh-'+(a.desde||''),icon:'icons/icon-192.png',badge:'icons/icon-192.png'}); }catch(_){}
@@ -1730,7 +1740,7 @@ async function eliminarCuenta(){
     catch(e){ if(!msg.isConnected) return; dz.hidden=false; $('#delno').hidden=false;
       msg.textContent=e.code==='OTRA_CUENTA'?t('Esa es otra cuenta de Google. Elegí la misma con la que entraste.'):t('No pudimos eliminar la cuenta. Revisá la conexión y probá de nuevo.'); return; }
     for(const x of await qAll()) await qDel(x.id);
-    ['me','auth','vol','volDep','session','contacted','voy','push','hist'].forEach(k=>store.set(k,null)); stopPoll();
+    ['me','auth','vol','volDep','session','contacted','voy','push','hist','zona'].forEach(k=>store.set(k,null)); stopPoll();
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; S.F=null; S.view='home'; renderAcct(); renderAyuda(); window.scrollTo(0,0);
     const c=openSheet(`<div class="cf911"><h2>${t('Tu cuenta fue eliminada')}</h2><button class="btn" id="okC">${t('Entendido')}</button></div>`); $('#okC').onclick=c;
@@ -1906,7 +1916,7 @@ renderAcct();
    El 911 y la guía "Qué hago ahora?" quedan siempre a mano: nadie en peligro se queda sin eso.
    Sólo se deja pasar sin un permiso cuando el teléfono no puede darlo (iPhone sin instalar, navegador
    interno de WhatsApp o Instagram): si no, esas personas no entrarían nunca.
-   La ubicación de este paso no se guarda ni se envía.
+   De este paso sólo se guarda el departamento, junto con la suscripción a los avisos (29 de dic. de 2026).
    ============================================================ */
 const PU={loc:'',not:'',msg:'',paso:false};   // '' falta · ok · no (negado) · nd (este teléfono no puede)
 async function puertaEstado(){
@@ -1944,8 +1954,8 @@ function puerta(){
   else act=ios&&!standalone()?`<button class="btn" data-p="ins">${t('Instalar la app')}</button><button class="btn ghost" data-p="seguir">${t('Seguir sin avisos por ahora')}</button>`:`<button class="btn" data-p="seguir">${t('Continuar')}</button>`;
   el.innerHTML=`<div class="pc"><div class="langs">${I.LANGS.map(([k,n])=>`<button type="button" data-l="${k}"${k===I.lang()?' class="on"':''}>${esc(n)}</button>`).join('')}</div>`+
     `<img src="icons/logo.png" alt="" width="72" height="72"><h1>${t('Antes de entrar')}</h1>`+
-    fila('pin',t('Ubicación'),t('Para que puedan encontrarte si pedís ayuda. Ahora sólo pedimos el permiso: no la guardamos.'),PU.loc)+
-    fila('bell',t('Notificaciones'),nd&&ios?t('En iPhone, los avisos llegan si la app está instalada en la pantalla de inicio.'):nd?t('Este navegador no permite notificaciones.'):t('Para avisarte de tormentas e inundaciones.'),PU.not)+
+    fila('pin',t('Ubicación'),t('Para que puedan encontrarte si pedís ayuda. Guardamos sólo tu departamento, para avisarte de lo que pasa ahí.'),PU.loc)+
+    fila('bell',t('Notificaciones'),nd&&ios?t('En iPhone, los avisos llegan si la app está instalada en la pantalla de inicio.'):nd?t('Este navegador no permite notificaciones.'):t('Para avisarte de lluvia fuerte, inundaciones y cortes de luz o agua en tu zona.'),PU.not)+
     `<div class="pa" aria-live="polite">${act}${PU.msg?`<p class="pm">${PU.msg}</p>`:''}</div>`+
     `<div class="pe"><a class="btn red" href="tel:${esc(C.emergencyTel)}">${t('Llamar al 911')}</a><button class="lnk" data-p="ahora">${t('Estoy en peligro: qué hago ahora?')}</button></div></div>`;
   $$('[data-l]',el).forEach(b=>b.onclick=()=>{ I.setLang(b.dataset.l); relang(); });
