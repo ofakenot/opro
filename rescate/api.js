@@ -524,9 +524,9 @@ const FN={
   },
   async sign_out(){ S.set(null); return {ok:true}; },
   /* moderación: sólo para quien figure en staff/{uid} (se agrega a mano en la consola) */
-  async is_staff(){ const a=await token(); return !!FN.rol(a)||!!(await getDoc(`staff/${a.uid}`)); },
+  async is_staff(){ const a=await token(); if(claims(a).role) return !!FN.rol(a); const d=a.anon?null:await getDoc(`staff/${a.uid}`); S.set(Object.assign(S.get()||{},{papel:(d||{}).role||''})); return !!d; },
   /* admin u operator: lo pone el script de scripts/equipo/ en la cuenta (las reglas lo vuelven a mirar) */
-  rol(a){ const r=claims(a||S.get()).role; return ['admin','operator','auditor'].includes(r)?r:''; },
+  rol(a){ a=a||S.get()||{}; const r=claims(a).role||a.papel; return ['admin','operator','auditor'].includes(r)?r:''; },
   async admin_solicitudes({desde}){
     return (await consulta('','help_requests',desde?{fieldFilter:{field:{fieldPath:'updatedAt'},op:'GREATER_THAN',value:enc(new Date(desde))}}:null,'updatedAt',200)).map(comoPedido);
   },
