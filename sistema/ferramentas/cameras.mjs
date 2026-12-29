@@ -1,0 +1,28 @@
+// Gera dados/cameras.json a partir das redes oficiais. Uso: node ferramentas/cameras.mjs
+// Com argumentos, atualiza só essas redes (ex.: "ca nz"). Rede ou distrito que falhar mantém a lista anterior.
+import {writeFileSync,readFileSync} from 'node:fs';
+const ARQ=new URL('../dados/cameras.json',import.meta.url),SO=process.argv.slice(2);
+let ANT={redes:[],cams:[]};try{ANT=JSON.parse(readFileSync(ARQ))}catch{}
+const antes=f=>ANT.cams.filter(f).map(([id,,...r])=>[id,...r]);
+const J=(u,h,ms=40000)=>fetch(u,{headers:{accept:'application/json',...h},signal:AbortSignal.timeout(ms)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+const X=u=>fetch(u,{signal:AbortSignal.timeout(40000)}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});
+const s=u=>u?.replace(/^http:/,'https:');
+const R=[
+ {id:'tfl',nome:'Transport for London',pais:'GB',url:'https://tfl.gov.uk/traffic/status/',credito:'Powered by TfL Open Data',f:async()=>(await J('https://api.tfl.gov.uk/Place/Type/JamCam')).map(c=>{const p=k=>c.additionalProperties.find(x=>x.key===k)?.value;return p('available')==='false'?null:['t'+c.id,c.commonName,c.lat,c.lon,p('imageUrl'),p('videoUrl')]})},
+ {id:'fi',nome:'Fintraffic Digitraffic',pais:'FI',url:'https://www.digitraffic.fi/en/road-traffic/',credito:'Fintraffic / digitraffic.fi, CC BY 4.0',f:async()=>(await J('https://tie.digitraffic.fi/api/weathercam/v1/stations')).features.map(f=>{const p=f.properties.presets?.find(x=>x.inCollection);return p&&['f'+p.id,f.properties.name.replace(/_/g,' '),f.geometry.coordinates[1],f.geometry.coordinates[0],`https://weathercam.digitraffic.fi/${p.id}.jpg`]})},
+ {id:'sg',nome:'Land Transport Authority',pais:'SG',url:'https://data.gov.sg/',credito:'data.gov.sg',f:async()=>{ // cada resposta traz só parte das câmeras: junta uma hora e meia
+   const m=new Map(),D=i=>new Date(Date.now()+8*36e5-i*3e5).toISOString().slice(0,19);
+   for(const i of Array.from({length:18},(_,i)=>i+1))try{for(const c of (await J('https://api.data.gov.sg/v1/transport/traffic-images?date_time='+D(i))).items[0].cameras)m.set(c.camera_id,c)}catch{}
+   return[...m.values()].map(c=>['sg'+c.camera_id,'Camera '+c.camera_id,c.location.latitude,c.location.longitude,c.image])}},
+ {id:'ca',nome:'Caltrans',pais:'US',url:'https://cwwp2.dot.ca.gov/',credito:'Caltrans',f:async()=>{const l=[]; // o servidor recusa conexões simultâneas: um distrito por vez
+   for(let d=1;d<13;d++)for(let t=0;t<2;t++)try{l.push(...(await J(`https://cwwp2.dot.ca.gov/data/d${d}/cctv/cctvStatusD${String(d).padStart(2,'0')}.json`,{},9000)).data.filter(c=>c.cctv.inService==='true').map(({cctv:c})=>[`c${d}-${c.index}`,c.location.locationName,+c.location.latitude,+c.location.longitude,s(c.imageData.static.currentImageURL)]));break}catch(e){if(t){const a=antes(c=>c[0].startsWith(`c${d}-`));console.log('ca distrito',d,'falhou',e.cause?.code||e.message,'mantidas',a.length);l.push(...a)}await new Promise(r=>setTimeout(r,800))}
+   return l}},
+ {id:'nyc',nome:'NYC DOT',pais:'US',url:'https://webcams.nyctmc.org/',credito:'NYC DOT',f:async()=>(await J('https://webcams.nyctmc.org/api/cameras')).filter(c=>String(c.isOnline)==='true').map(c=>['n'+c.id,c.name,+c.latitude,+c.longitude,c.imageUrl])},
+ {id:'nz',nome:'NZ Transport Agency',pais:'NZ',url:'https://www.journeys.nzta.govt.nz/',credito:'NZTA Waka Kotahi, CC BY 4.0',f:async()=>(await J('https://trafficnz.info/service/traffic/rest/4/cameras/all')).response.camera.filter(c=>String(c.offline)!=='true').map(c=>['z'+c.id,c.name,+c.latitude,+c.longitude,/^http/.test(c.imageUrl)?s(c.imageUrl):'https://trafficnz.info'+c.imageUrl])},
+ {id:'hk',nome:'Hong Kong Transport Department',pais:'HK',url:'https://data.gov.hk/',credito:'data.gov.hk',f:async()=>[...(await X('https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.xml')).matchAll(/<image>([\s\S]*?)<\/image>/g)].map(m=>{const g=k=>m[1].match(new RegExp(`<${k}>([^<]*)`))?.[1];return['h'+g('key'),g('description'),+g('latitude'),+g('longitude'),s(g('url'))]})},
+ {id:'es',nome:'DGT',pais:'ES',url:'https://infocar.dgt.es/etraffic/',credito:'Dirección General de Tráfico',f:async()=>{const x=await X('https://infocar.dgt.es/datex2/dgt/CCTVSiteTablePublication/all/content.xml');return[...x.matchAll(/<(?:_0:)?cctvCameraMetadataRecord\b[\s\S]*?<\/(?:_0:)?cctvCameraMetadataRecord>/g)].map(([m])=>{const g=k=>m.match(new RegExp(`<(?:_0:)?${k}[^>]*>([^<]*)`))?.[1];const u=s(m.match(/https?:[^<\s]+\.jpg/)?.[0]);return u&&['e'+(g('cctvCameraIdentification')||u.match(/(\w+)\.jpg/)[1]),[g('roadNumber'),g('referencePointIdentifier')].filter(Boolean).join(' ')||'DGT',+g('latitude'),+g('longitude'),u]})}}];
+const cams=[],redes=[];
+await Promise.all(R.map(async r=>{try{const l=(SO.length&&!SO.includes(r.id)?antes(c=>c[1]===r.id):await r.f().catch(e=>{const a=antes(c=>c[1]===r.id);if(!a.length)throw e;console.log(r.id,'falhou, mantida a lista anterior');return a})).filter(c=>c&&c[4]&&isFinite(c[2])&&isFinite(c[3])&&Math.abs(c[2])>.01);if(!l.length)throw Error('lista vazia');
+  redes.push({id:r.id,nome:r.nome,pais:r.pais,url:r.url,credito:r.credito,n:l.length});for(const c of l)cams.push([c[0],r.id,String(c[1]).trim().slice(0,90),+c[2].toFixed(5),+c[3].toFixed(5),c[4],...(c[5]?[c[5]]:[])]);console.log(r.id,l.length,l[0])}catch(e){console.log(r.id,'FALHOU',e.cause?.code||e.message)}}));
+redes.sort((a,b)=>b.n-a.n);console.log('total',cams.length);
+if(cams.length)writeFileSync(ARQ,JSON.stringify({data:new Date().toISOString().slice(0,10),redes,cams}));
