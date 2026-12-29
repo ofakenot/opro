@@ -1077,6 +1077,13 @@ const PT = {
 'Ayuda humanitaria de la Iglesia católica':'Ajuda humanitária da Igreja Católica',
 'Viviendas de emergencia y trabajo en asentamientos':'Moradias de emergência e trabalho em assentamentos',
 'Cuidado y protección de niños y adolescentes':'Cuidado e proteção de crianças e adolescentes',
+'Pedido sin terminar':'Pedido sem terminar',
+'Todavía no enviado. Nadie lo recibió.':'Ainda não enviado. Ninguém recebeu.',
+'Borrar':'Apagar',
+'Sin conexión. Podés seguir: todavía no enviado.':'Sem conexão. Pode continuar: ainda não enviado.',
+'Sin conexión. Las llamadas y la guía funcionan igual.':'Sem conexão. As ligações e o guia continuam funcionando.',
+'Todavía no enviado. Quedó guardado en este teléfono y seguimos intentando.':'Ainda não enviado. Ficou salvo neste celular e continuamos tentando.',
+'Todavía no enviado. Sin conexión: quedó guardado en este teléfono y sale solo cuando vuelva la señal, con la app abierta.':'Ainda não enviado. Sem conexão: ficou salvo neste celular e é enviado sozinho quando o sinal voltar, com o app aberto.',
 };
 
 const EN = {
@@ -2151,6 +2158,13 @@ const EN = {
 'Ayuda humanitaria de la Iglesia católica':'Humanitarian aid from the Catholic Church',
 'Viviendas de emergencia y trabajo en asentamientos':'Emergency housing and work in settlements',
 'Cuidado y protección de niños y adolescentes':'Care and protection of children and teenagers',
+'Pedido sin terminar':'Unfinished request',
+'Todavía no enviado. Nadie lo recibió.':'Not sent yet. Nobody has received it.',
+'Borrar':'Delete',
+'Sin conexión. Podés seguir: todavía no enviado.':'Offline. You can continue: not sent yet.',
+'Sin conexión. Las llamadas y la guía funcionan igual.':'Offline. Calls and the guide still work.',
+'Todavía no enviado. Quedó guardado en este teléfono y seguimos intentando.':'Not sent yet. It is saved on this phone and we keep trying.',
+'Todavía no enviado. Sin conexión: quedó guardado en este teléfono y sale solo cuando vuelva la señal, con la app abierta.':'Not sent yet. Offline: it is saved on this phone and sends itself when the signal returns, with the app open.',
 };
 
 const DICT = { es:null, pt:PT, en:EN };

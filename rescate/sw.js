@@ -4,9 +4,9 @@
    El panel (admin.html) va siempre directo a la red.
    Fila de pedidos: IndexedDB "sospy" / "queue", vaciada por Background Sync. */
 importScripts('config.js');
-const VERSION='rescatepy-v51';
+const VERSION='rescatepy-v52';
 const SHELL=['./','index.html','pc.css','app.js','map.js','data.js','ficha.js','geo.js','config.js','manifest.json',
-  'tabbar.js','api.js','i18n.js','arranque.js','icons/logo.png','icons/org/policia.png','icons/org/bomberos.png','icons/org/gobierno.png','icons/org/ande.png','icons/org/essap.png','icons/icon-192.png','icons/icon-512.png','guia-rescate-paraguay.pdf'];
+  'tabbar.js','api.js','i18n.js','arranque.js','icons/logo.png','icons/org/policia.png','icons/org/bomberos.png','icons/org/gobierno.png','icons/org/ande.png','icons/org/essap.png','icons/icon-192.png','icons/icon-512.png','img/colecta-2.jpg','guia-rescate-paraguay.pdf'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));

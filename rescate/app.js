@@ -648,12 +648,31 @@ function startFlow(flow,pre){ S.flow=flow; S.F=Object.assign(blankF(),pre||{}); 
  }
 const startPedido=pre=>startFlow('pedido',pre);
 
+/* ---------- pedido sin terminar ----------
+   Si el teléfono se apaga o se cierra la página, lo escrito queda en este teléfono hasta 24 horas y se dice que todavía no se envió.
+   Se borra al enviar, al volver atrás hasta el inicio, con la salida rápida y al cerrar la sesión. En modo discreto no se guarda.
+   Las confirmaciones no se guardan: se marcan de nuevo. La ubicación vale media hora. */
+function borrador(){ const b=store.get('borr',null); if(!b) return null;
+  if(!b.F||!(Date.now()-b.ts<864e5)||discreto()){ store.set('borr',null); return null; } return b; }
+function guardaBorr(){
+  if(S.flow!=='pedido'||S.view!=='flow'||!S.F||S.qi<1||discreto()) return;
+  const F=Object.assign({},S.F); ['agree','verdad','c1','c2','known'].forEach(k=>delete F[k]); store.set('borr',{F,qi:S.qi,ts:Date.now()});
+}
+function seguirBorr(){
+  const b=borrador(); if(!b) return renderAyuda(); if(pedidoAbierto()){ store.set('borr',null); avisoAbierto(); return; }
+  if(API.on()&&navigator.onLine) API.call('entrar_anonimo').catch(()=>{});
+  startFlow('pedido',b.F); const F=S.F;
+  if(F.coords&&!(Date.now()-Date.parse((F.coords.at||0))<18e5)){ F.coords=null; F.depGps=false; } if(!F.coords&&F.gps) F.gps='';
+  const f=faltante(); S.qi=f<0?Math.min(b.qi,steps().length-1):Math.min(f,b.qi); renderAyuda(); window.scrollTo(0,0);
+}
+const tarjBorr=()=>{ const b=pedidoAbierto()?null:borrador(); return b?`<div class="card borr"><b>${t('Pedido sin terminar')}</b><p class="small">${t('Todavía no enviado. Nadie lo recibió.')}</p><div class="vact"><button class="btn sm" id="bseg" type="button">${t('Seguir')}</button><button class="btn sm ghost" id="bbor" type="button">${t('Borrar')}</button></div></div>`:''; };
+
 /* ---------- salida rápida y modo discreto ----------
    El botón está en las pantallas con datos sensibles. Borra lo que se estaba escribiendo y sale del sitio.
    Un pedido ya confirmado que espera señal NO se borra: la persona lo mandó y tiene que salir. */
 const SENSIBLES=['flow','confirm','cuenta','mis','codigo','buscar'], discreto=()=>store.get('discreto',false);
 function salidaRapida(){
-  S.F=null; S.contactos={}; S.pf=null; S.flow=''; S.view='home'; try{ sessionStorage.clear(); }catch(_){}
+  S.F=null; S.contactos={}; S.pf=null; S.flow=''; S.view='home'; store.set('borr',null); try{ sessionStorage.clear(); }catch(_){}
   document.documentElement.style.visibility='hidden'; try{ history.replaceState(null,'','#alertas'); }catch(_){} location.replace(C.salida||'https://www.google.com/');
 }
 function ponSalida(){
@@ -665,7 +684,7 @@ function ponSalida(){
 }
 const TITULO=document.title;
 function renderAyuda(){
-  setTimeout(ponSalida); const el=$('#t-ayuda');
+  setTimeout(ponSalida); setTimeout(net); const el=$('#t-ayuda');
   if(S.vista!==S.view){ if(S.vista&&S.view!=='flow') entrar(el); S.vista=S.view; }
   el.dataset.v=S.view;
   if(S.view==='flow') return renderStep(el);
@@ -679,7 +698,7 @@ function renderAyuda(){
   if(S.view==='login') return renderLogin(el);
   el.innerHTML=
     `<div class="hero"><h1>${t('Qué necesitás?')}</h1></div>`+
-    `<div class="pc2 inicio"><div>`+sessionCard()+
+    `<div class="pc2 inicio"><div>`+sessionCard()+tarjBorr()+
     `<div class="duo">`+
       `<button class="big pedir" data-f="pedido"><b>${t('Pedir ayuda')}</b><span>${t('Inundación, casa dañada, sin luz o agua')}</span></button>`+
       `<button class="big ayudar" data-f="ayudar"><b>${t('Ayudar a alguien')}</b><span>${t('Pedidos de ayuda en tu región')}</span></button>`+
@@ -696,6 +715,7 @@ function renderAyuda(){
     `</div>`+
     `<div class="sos">${t('Peligro de vida ahora?')} <a href="#911">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div></div></div>`+footer();
   bindFooter(el); bindInstall(el);
+  if($('#bseg',el)){ $('#bseg',el).onclick=seguirBorr; $('#bbor',el).onclick=()=>{ store.set('borr',null); renderAyuda(); }; }
   $$('button[data-v]',el).forEach(b=>b.onclick=()=>{ S.view=b.dataset.v; renderAyuda(); window.scrollTo(0,0); });
   $$('[data-f]',el).forEach(b=>b.onclick=()=>{ const f=b.dataset.f;
     if(f==='cuenta'){ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); return; }
@@ -884,11 +904,11 @@ function faltante(){
   return steps().findIndex(mal);
 }
 function next(){ const st=steps(); if(S.qi<st.length-1){ S.qi++; S.dir=1; rerender(); window.scrollTo(0,0); } }
-function back(){ if(S.qi>0){ S.qi--; S.dir=-1; rerender(); window.scrollTo(0,0); } else if(S.flow==='reporte'){ S.segView='home'; renderSeguridad(); } else if(S.flow==='registro'){ S.view='login'; renderAyuda(); } else { S.view='home'; renderAyuda(); } }
+function back(){ if(S.qi>0){ S.qi--; S.dir=-1; rerender(); window.scrollTo(0,0); } else if(S.flow==='reporte'){ S.segView='home'; renderSeguridad(); } else if(S.flow==='registro'){ S.view='login'; renderAyuda(); } else { if(S.flow==='pedido'){ S.F=null; store.set('borr',null); } S.view='home'; renderAyuda(); } }
 
 function renderStep(el){
   const $=(q,r)=>(r||el).querySelector(q), $$=(q,r)=>[...(r||el).querySelectorAll(q)];   // dos pestañas pueden tener un funil abierto
-  const st=steps(); if(S.qi>=st.length) S.qi=st.length-1;
+  const st=steps(); if(S.qi>=st.length) S.qi=st.length-1; guardaBorr();
   const s=st[S.qi], F=S.F, q=s.t==='gps'&&F.gps==='ok'&&depAt(F.coords.lon,F.coords.lat)?'Estás acá?':typeof s.q==='function'?s.q(F):s.q;
   const pct=Math.round((S.qi+1)/st.length*100);
   const ck=s.cc||'cc';
@@ -1145,6 +1165,7 @@ async function finish(p,label){
   renderAcct();
   const hist=store.get('hist',[]); hist.unshift({id:p.id,type:p.type,ts:p.ts,label,sent:false}); store.set('hist',hist.slice(0,30));
   await qPut(p);                        // siempre se graba local primero
+  if(p.type==='pedido'){ S.flow=''; store.set('borr',null); }
   const state=await flush(p.id);
   if(state==='activo'){ avisoAbierto(); return; }
   S.last={p,state}; S.view='confirm'; renderAyuda(); window.scrollTo(0,0);
@@ -1259,7 +1280,7 @@ function renderConfirm(el){
   const st=state==='sent'
     ? `<div class="state ok">${icon('check-circle')}<span>${t(p.type==='pedido'?'Tu pedido quedó registrado en Rescate Paraguay.':'Enviado.')}</span></div>`
     : state==='queued'
-    ? `<div class="state q">${icon('hourglass')}<span>${t(navigator.onLine?'Todavía no pudimos enviarlo. Quedó guardado y seguimos intentando.':'Sin conexión. Quedó guardado y se envía solo cuando vuelva la señal.')}</span></div>`
+    ? `<div class="state q">${icon('hourglass')}<span>${t(navigator.onLine?'Todavía no enviado. Quedó guardado en este teléfono y seguimos intentando.':'Todavía no enviado. Sin conexión: quedó guardado en este teléfono y sale solo cuando vuelva la señal, con la app abierta.')}</span></div>`
     : `<div class="state q">${icon('info')}<span>${t('Quedó guardado sólo en este teléfono.')}</span></div>`;
   let main='';
   if(p.type==='pedido'){
@@ -2151,7 +2172,7 @@ function renderPerfil(el){
   const vr=$('#vreg'); if(vr) vr.onclick=()=>gate('ayudar');
   $('#mycase').onclick=()=>{ S.view=ss?'cuenta':'codigo'; renderAyuda(); window.scrollTo(0,0); };
   const pd=$('#pdel'); if(pd) pd.onclick=()=>eliminarCuenta();
-  const po=$('#pout'); if(po) po.onclick=()=>{ ['me','auth','vol','ayudante','session','contacted'].forEach(k=>store.set(k,null));
+  const po=$('#pout'); if(po) po.onclick=()=>{ ['me','auth','vol','ayudante','session','contacted','borr'].forEach(k=>store.set(k,null));
     if(API.on()) pushOff(['pedido','voluntario']).finally(()=>API.call('sign_out').catch(()=>{}));
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; renderAcct(); renderPerfil(el); };
@@ -2176,7 +2197,7 @@ async function eliminarCuenta(){
     catch(e){ if(!msg.isConnected) return; dz.hidden=false; $('#delno').hidden=false;
       msg.textContent=e.code==='OTRA_CUENTA'?t('Esa es otra cuenta de Google. Elegí la misma con la que entraste.'):t('No pudimos eliminar la cuenta. Revisá la conexión y probá de nuevo.'); return; }
     for(const x of await qAll()) await qDel(x.id);
-    ['me','auth','vol','ayudante','volDep','session','contacted','voy','push','hist','zona','correoOk'].forEach(k=>store.set(k,null)); stopPoll();
+    ['me','auth','vol','ayudante','volDep','session','contacted','voy','push','hist','zona','correoOk','borr'].forEach(k=>store.set(k,null)); stopPoll();
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; S.F=null; S.view='home'; renderAcct(); renderAyuda(); window.scrollTo(0,0);
     const c=openSheet(`<div class="cf911"><h2>${t(queda?'Recibimos tu pedido de eliminación':'Tu cuenta fue eliminada')}</h2>${queda?`<p class="small">${t('El equipo borra tus datos y tus pedidos. Ya saliste de este teléfono.')}</p>`:''}<button class="btn" id="okC">${t('Entendido')}</button></div>`); $('#okC').onclick=c;
@@ -2321,8 +2342,10 @@ if(burger) burger.onclick=()=>{
   if(!sh.hidden&&$('.menu',sh)){ sh.hidden=true; sh.innerHTML=''; document.body.style.overflow=''; burger.setAttribute('aria-expanded','false'); return; }
   burger.setAttribute('aria-expanded','true'); openMenu();
 };
-function net(){ $('#offline').hidden=navigator.onLine; }
-$('#offline').innerHTML=`<span>${t('Sin conexión. Lo que registres se envía después.')}</span>`;
+function net(){ const o=$('#offline'); o.hidden=navigator.onLine; document.documentElement.classList.toggle('off',!navigator.onLine); o.innerHTML=`<span>${t(S.tab==='ayuda'&&S.view==='flow'&&S.flow==='pedido'?'Sin conexión. Podés seguir: todavía no enviado.':'Sin conexión. Las llamadas y la guía funcionan igual.')}</span>`; }
+/* lo que se escribe se guarda enseguida, y otra vez al ocultar la página */
+let _bt=0; document.addEventListener('input',()=>{ clearTimeout(_bt); _bt=setTimeout(guardaBorr,400); }); document.addEventListener('click',()=>setTimeout(guardaBorr));
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) guardaBorr(); }); window.addEventListener('pagehide',guardaBorr);
 /* apertura: logo + RESCATE | PARAGUAY */
 const t0=Date.now();
 window.addEventListener('load',()=>setTimeout(()=>{ const sp=$('#splash'); sp.classList.add('out'); setTimeout(()=>sp.remove(),600); },
