@@ -675,6 +675,7 @@ const PT = {
 'Para enviar un pedido de ayuda es obligatorio compartir la ubicación de tu teléfono (GPS), porque sin ella no pueden encontrarte. Se toma una sola vez, cuando tocás "Compartir mi ubicación", y no te seguimos después. Al entrar a la app te pedimos el permiso, sin guardar dónde estás. Si no das el permiso, el pedido no se puede enviar por la app: llamá al 911. Te mostramos el punto en un mapa para que lo confirmes. Si el teléfono no logra ubicarse, podés elegir el lugar de la lista. Si tocás "Ver la calle", las imágenes del mapa vienen de OpenStreetMap, que recibe tu IP y la zona que estás mirando.':'Para enviar um pedido de ajuda é obrigatório compartilhar a localização do seu celular (GPS), porque sem ela não conseguem encontrar você. Ela é obtida uma única vez, quando você toca em "Compartilhar minha localização", e não seguimos você depois. Ao entrar no app pedimos a permissão, sem guardar onde você está. Sem a permissão, o pedido não pode ser enviado pelo app: ligue para o 911. Mostramos o ponto em um mapa para você confirmar. Se o celular não conseguir se localizar, você pode escolher o lugar na lista. Se tocar em "Ver a rua", as imagens do mapa vêm do OpenStreetMap, que recebe seu IP e a área que você está vendo.',
 'Antes de entrar':'Antes de entrar',
 'Continuar':'Continuar',
+'Desde una computadora la llamada puede no salir. Marcá el número en un teléfono.':'Pelo computador a ligação pode não sair. Disque o número em um telefone.',
 };
 
 const EN = {
@@ -1318,6 +1319,7 @@ const EN = {
 'Tocá Permitir para poder entrar.':'Tap Allow to enter.',
 'Todavía figura bloqueado.':'It still shows as blocked.',
 'Para enviar un pedido de ayuda es obligatorio compartir la ubicación de tu teléfono (GPS), porque sin ella no pueden encontrarte. Se toma una sola vez, cuando tocás "Compartir mi ubicación", y no te seguimos después. Al entrar a la app te pedimos el permiso, sin guardar dónde estás. Si no das el permiso, el pedido no se puede enviar por la app: llamá al 911. Te mostramos el punto en un mapa para que lo confirmes. Si el teléfono no logra ubicarse, podés elegir el lugar de la lista. Si tocás "Ver la calle", las imágenes del mapa vienen de OpenStreetMap, que recibe tu IP y la zona que estás mirando.':'To send a request for help you must share your phone\'s location (GPS), because without it you can\'t be found. It is taken only once, when you tap "Share my location", and we don\'t track you afterwards. When you enter the app we ask for the permission, without storing where you are. Without the permission, the request can\'t be sent through the app: call 911. We show the point on a map for you to confirm. If the phone can\'t find its position, you can choose the place from the list. If you tap "See the street", the map images come from OpenStreetMap, which receives your IP and the area you are viewing.',
+'Desde una computadora la llamada puede no salir. Marcá el número en un teléfono.':'The call may not go through from a computer. Dial the number on a phone.',
 };
 
 const DICT = { es:null, pt:PT, en:EN };

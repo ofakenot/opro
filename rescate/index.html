@@ -871,16 +871,18 @@ section.tab.entra{animation:aparece .26s ease-out}
 .ctd{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .ctd b{display:block;font-size:clamp(18px,5.6vw,23px);font-weight:500;white-space:nowrap}
 #vlist .state{margin-bottom:12px}
-#map+.fl.pick{margin-top:16px}
+.vmapa .fl.pick{margin-top:16px}
+#navpc,.solopc{display:none}
 .ctd small{display:block;font-size:12.5px;line-height:1.35;color:var(--ink2);margin-top:2px}
 </style>
+<link rel="stylesheet" href="pc.css" media="(min-width:1024px)">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
   <div class="brand"><img src="icons/logo.png" alt=""><i class="bar"></i><div class="w"><b>RESCATE</b><span>PARAGUAY</span></div></div>
 </div>
 
-<header id="top"><div class="in"><button id="burger" class="burger" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i></button><img src="icons/logo.png" alt=""><b>rescate.py</b><button id="acct" class="acct" type="button"></button></div></header>
+<header id="top"><div class="in"><button id="burger" class="burger" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i></button><img src="icons/logo.png" alt=""><b>rescate.py</b><nav id="navpc" aria-label="Secciones"></nav><button id="acct" class="acct" type="button"></button></div></header>
 <div id="offline" hidden></div>
 
 <main>

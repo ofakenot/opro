@@ -205,11 +205,19 @@ function initTabs(){
 const currentTab=()=>{ const h=(location.hash||'').slice(1); return PAGS.includes(h)||TABS.some(t=>t[0]===h)?h:'ayuda'; };
 /* fundido de entrada: sólo al cambiar de pantalla, no cuando se refrescan los datos */
 function entrar(el){ el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); clearTimeout(el._e); el._e=setTimeout(()=>el.classList.remove('entra'),300); }
+/* menú de arriba: sólo se ve en pantallas grandes (pc.css); el 911 va aparte, en rojo */
+const NAVPC=[['ayuda','Ayuda'],['mapa','Mapa'],['alertas','Clima'],['seguridad','Seguridad'],['guia','Guía'],['donar','Donar'],['911','911']];
+function renderNav(){
+  const n=$('#navpc'), k=currentTab(); if(!n) return;
+  n.innerHTML=NAVPC.map(([id,l])=>`<a href="#${id}"${id===k||(k==='ahora'&&id==='guia')?' aria-current="page"':''}${id==='911'?' class="n911"':''}>${t(l)}${id==='alertas'&&S.alerts.length?`<i>${S.alerts.length}</i>`:''}</a>`).join('');
+  // con Ayuda ya abierta, vuelve a la portada
+  $('a',n).onclick=e=>{ if(currentTab()!=='ayuda'||S.view==='home') return; e.preventDefault(); if(S.view==='flow') return; stopPoll(); S.view='home'; renderAyuda(); window.scrollTo(0,0); };
+}
 function route(){
   // al tocar una notificación
   const n=location.hash; if(n==='#pedido'||n==='#voluntario'){ history.replaceState(null,'','#ayuda'); S.F=null;
     S.view=n==='#pedido'?'cuenta':store.get('vol',null)?'ayudar':'home'; }
-  const k=currentTab(), otra=k!==S.tab; S.tab=k; if(TB) TB.set(k);
+  const k=currentTab(), otra=k!==S.tab; S.tab=k; if(TB) TB.set(k); renderNav();
   $$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));
   if(k==='mapa') renderMapa();
   if(k==='alertas') renderAlertas();
@@ -225,7 +233,7 @@ function route(){
   if(location.hash==='#instalar'&&!S.inst&&!standalone()){ S.inst=true; if(isIOS()&&!enApp()) globoInstalar(); else hojaInstalar(); }   // dirección del código QR
 }
 function go(tab){ if(location.hash==='#'+tab) route(); else location.hash=tab; }
-function renderBadge(){ if(TB) TB.badge('alertas',S.alerts.length); }
+function renderBadge(){ if(TB) TB.badge('alertas',S.alerts.length); renderNav(); }
 /* ============================================================
    MAPA
    ============================================================ */
@@ -234,12 +242,12 @@ function renderMapa(){
   if(!el.dataset.ready){
     el.innerHTML=
       `<div class="head"><h1>${t('Mapa')}</h1></div>`+
-      `<div id="map" class="sat fixed" role="img" aria-label="${t('Mapa de avisos por departamento')}"></div>`+
+      `<div class="pc2 vmapa"><div><div id="map" class="sat fixed" role="img" aria-label="${t('Mapa de avisos por departamento')}"></div></div><div>`+
       `<label class="fl pick"><span>${t('Tocá tu ciudad en el mapa o elegila acá')}</span><select class="field" id="mciu"><option value="">${t('Elegí una ciudad')}</option>${SOSMap.CIUDADES.map((c,i)=>[c[0],i]).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,i])=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></label>`+
       `<h2 class="sub">${t('Regiones con aviso')}</h2>`+
       `<div class="card list" id="reglist"></div>`+
       `<button class="lnk" id="quietBtn" style="padding:0 4px"></button>`+
-      `<div class="card list quiet" id="quiet" hidden></div>`;
+      `<div class="card list quiet" id="quiet" hidden></div></div></div>`;
     el.dataset.ready='1';
     S.map=SOSMap($('#map'),{ icon, esc, t, fixed:true, onRegion:openRegion, onCity:openCiudad });
     $('#mciu').onchange=e=>{ const v=e.target.value; e.target.value=''; if(v!=='') openCiudad(+v); };
@@ -345,7 +353,7 @@ function climaCard(){
   let h=`<label class="fl pick"><span>${t('Ciudad')}</span>`+
     `<select class="field" id="ciudad">`+c.ciudades.map((x,n)=>
       `<option value="${n}"${n===i?' selected':''}>${esc(x.ciudad)}</option>`).join('')+`</select></label>`;
-  h+=`<div class="card clima">`+
+  h=`<div class="pc2 vclima"><div>`+h+`<div class="card clima">`+
      `<div class="chd"><div><div class="cci">${esc(d.ciudad)}</div>`+
      (d.temp
        ? `<div class="ctp">${esc(d.temp)}<span>°</span></div><div class="ces">${esc(d.estado||'')}</div>`
@@ -358,12 +366,13 @@ function climaCard(){
            (vt.trim()?stat('wind','Viento',vt):'');
   if(st) h+=`<div class="cstats">${st}</div>`;
   else if(hoy&&hoy.texto) h+=`<p class="choy">${esc(hoy.texto)}</p>`;
-  h+=`</div>`;
+  h+=`</div></div><div>`;
   if(d.periodos&&d.periodos.length)
     h+=`<div class="card list per">`+d.periodos.map(p=>
       `<div class="al"><span class="hz cli">${climaIcon(p.icono)}</span><div class="bd">`+
       `<div class="tt"><b>${esc(p.nombre)}</b><span class="pill cold">${esc(p.rango||'')}</span></div>`+
       `<div class="tx">${esc(p.texto||'')}</div></div></div>`).join('')+`</div>`;
+  h+=`</div></div>`;
   if(d.dias&&d.dias.length){
     h+=`<h2 class="sub">${t('Próximos días')}</h2><div class="dias">`+d.dias.map(x=>
       `<div class="dia"><span class="dn">${esc(x.nombre)}${x.fecha?' '+esc(x.fecha):''}</span>`+
@@ -387,7 +396,7 @@ function riosCard(){
   if(tipos.length>1)
     h+=`<div class="seg pills">`+tipos.map(([k,n])=>
       `<button type="button" data-rtipo="${k}"${k===tipo?' class="on"':''}>${t(n)}</button>`).join('')+`</div>`;
-  h+=grupos.map((g,n)=>{
+  h+=`<div class="vrios">`+grupos.map((g,n)=>{
     const id=g.tipo+'-'+n, ab=S.rioAbierto===id;
     return `<div class="card list rio">`+
       `<button type="button" class="rioh" data-rio="${esc(id)}" aria-expanded="${ab?'true':'false'}">`+
@@ -400,23 +409,23 @@ function riosCard(){
         (e.max&&e.max.nivel?`<div class="ehist">${t('Máximo histórico')} ${esc(e.max.nivel)} (${esc(e.max.fecha)})</div>`:'')
       ).join('')+`</div>`:'')+
     `</div>`;
-  }).join('');
+  }).join('')+`</div>`;
   h+=fuente(r.fuente||'Dirección de Meteorología e Hidrología',r.url||'https://www.meteorologia.gov.py/nivel-rio/indexautomatica.php');
   return h;
 }
 /* --- avisos vigentes + el botón de alertas --- */
 function avisosCard(){
   const on='Notification' in window&&Notification.permission==='granted'&&store.get('alertsOn',false);
-  return (S.alerts.length?`<div class="card list">`+S.alerts.map(alertRow).join('')+`</div>`
+  return `<div class="pc2 vavisos"><div>`+(S.alerts.length?`<div class="card list">`+S.alerts.map(alertRow).join('')+`</div>`
       :`<div class="state ok">${icon('check-circle')}<span>${t('No hay avisos vigentes en este momento.')}</span></div>`)+
-    `<div class="card" style="margin-top:14px">`+
+    `</div><div><div class="card" style="margin-top:14px">`+
       `<h2 style="font-size:21px;margin-bottom:8px">${t('Alertas del tiempo')}</h2>`+
       `<p class="small" style="margin-bottom:16px">${t('Te avisamos cuando la Dirección de Meteorología emita un aviso de lluvia fuerte, tormenta, viento o inundación en cualquier región del Paraguay.')}</p>`+
       (on?`<div class="state ok">${icon('check-circle')}<span>${t('Alertas activadas')}</span></div>`:`<button class="btn" id="subBtn">${t('Activar alertas')}</button>`)+
       `<p class="small" id="subMsg" style="margin-top:12px"></p>`+
       `<p class="small" style="margin-top:12px">${C.avisos?t('El aviso puede demorar o no llegar. Ante un peligro, no lo esperes: llamá al 911.'):t('Revisamos los avisos cada 5 minutos con la app abierta. Ante un peligro, no esperes el aviso: llamá al 911.')}</p>`+
       (on?`<p class="small" style="margin-top:8px">${pushOn('clima')?t('Te llegan aunque la app esté cerrada.'):t(store.get('alertsBg',false)?'Con la app cerrada, el teléfono decide cuándo revisar y el aviso puede tardar horas.':'Los avisos llegan mientras la app está abierta.')}</p>`:'')+
-    `</div>`;
+    `</div></div></div>`;
 }
 const CLIMA_VIEWS=[['tiempo','El tiempo'],['avisos','Avisos'],['rios','Nivel de los ríos']];
 function renderAlertas(){
@@ -574,6 +583,7 @@ const startPedido=pre=>startFlow('pedido',pre);
 function renderAyuda(){
   const el=$('#t-ayuda');
   if(S.vista!==S.view){ if(S.vista&&S.view!=='flow') entrar(el); S.vista=S.view; }
+  el.dataset.v=S.view;
   if(S.view==='flow') return renderStep(el);
   if(S.view==='confirm') return renderConfirm(el);
   if(S.view==='buscar') return renderBuscar(el);
@@ -583,11 +593,11 @@ function renderAyuda(){
   if(S.view==='login') return renderLogin(el);
   el.innerHTML=
     `<div class="hero"><h1>${t('Qué necesitás?')}</h1></div>`+
-    sessionCard()+
+    `<div class="pc2 inicio"><div>`+sessionCard()+
     `<div class="duo">`+
       `<button class="big pedir" data-f="pedido"><b>${t('Pedir ayuda')}</b><span>${t('Inundación, casa dañada, sin luz o agua')}</span></button>`+
       `<button class="big ayudar" data-f="ayudar"><b>${t('Ayudar a alguien')}</b><span>${t('Pedidos de ayuda en tu región')}</span></button>`+
-    `</div>`+
+    `</div></div><div>`+
     `<a class="card act ahora" href="#ahora"><span class="tx"><b>${t('Qué hago ahora?')}</b><span>${t('Elegí lo que está pasando y seguí un paso por vez')}</span></span>${icon('chevron','chev')}</a>`+
     `<div class="card list minor">`+
       `<button class="li" data-f="buscar"><span class="tx"><span class="nm">${t('Localizar a un conocido')}</span></span>${icon('chevron','chev')}</button>`+
@@ -595,7 +605,7 @@ function renderAyuda(){
       `<a class="li" href="#guia"><span class="tx"><span class="nm">${t('Guía para emergencias')}</span></span>${icon('chevron','chev')}</a>`+
       (standalone()?'':`<button class="li" data-install><span class="tx"><span class="nm">${t('Descargar la app')}</span></span>${icon('chevron','chev')}</button>`)+
     `</div>`+
-    `<div class="sos">${t('Peligro de vida ahora?')} <a href="#911">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div>`+footer();
+    `<div class="sos">${t('Peligro de vida ahora?')} <a href="#911">${t('Llamá al')} ${esc(C.emergencyTel)}</a></div></div></div>`+footer();
   bindFooter(el); bindInstall(el);
   $$('[data-f]',el).forEach(b=>b.onclick=()=>{ const f=b.dataset.f;
     if(f==='cuenta'){ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); return; }
@@ -614,20 +624,20 @@ function renderDonar(el){
   const d=colecta(), pronto=!hayColecta(), cs=d.cuentas;
   const nec=[['gota','Agua potable'],['bag','Alimentos y artículos de higiene'],['casa','Ropa seca, frazadas y colchones']];
   el.innerHTML=`<div class="head"><h1>${t('Ayudar con dinero')}</h1></div>`+
-    (d.foto?`<figure class="cfoto"><img src="${esc(d.foto)}" width="1200" height="675" alt="${t('Personas en un bote en una calle inundada')}"></figure>`:'')+
+    `<div class="pc2 vdonar"><div>`+(d.foto?`<figure class="cfoto"><img src="${esc(d.foto)}" width="1200" height="675" alt="${t('Personas en un bote en una calle inundada')}"></figure>`:'')+`</div><div>`+
     `<div class="dona"><h2>${esc(t(d.titulo||'Ayudar con dinero'))}</h2>${d.destino?`<p>${esc(t(d.destino))}</p>`:''}</div>`+
     (pronto?VIAS.map((v,i)=>`<button class="btn pronto${i?' ghost':''}" type="button" aria-disabled="true" data-pronto>${t(v)}</button>`).join('')+`<p class="small center" id="pronto" role="status"></p>`:'')+
     d.enlaces.map(x=>`<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(t(x.nombre||'Donar'))}</a><p class="small center" style="margin:6px 0 4px">${t('Se abre')} ${esc(new URL(x.url).hostname)}</p>`).join('')+
     (cs.length?`<div class="card list vias">`+cs.map((c,i)=>`<details><summary><span class="tx"><span class="nm">${esc(t(c.nombre))}</span><span class="sb">${t('Ver los datos de la cuenta')}</span></span>${icon('chevron','chev')}</summary>`+
       `<div class="rv">${(c.datos||[]).map(([k,v])=>row(t(k),v)).join('')}${row(t('A nombre de'),c.titular)}</div>`+
       `<button class="btn ghost" type="button" data-copia="${i}">${t('Copiar')}</button></details>`).join('')+`</div>`:'')+
-    `<p class="small center" style="margin:0 0 6px">${t('No hace falta crear una cuenta. Esta app no te pide ni guarda datos de tu tarjeta o de tu banco.')}</p>`+
+    `<p class="small center" style="margin:0 0 6px">${t('No hace falta crear una cuenta. Esta app no te pide ni guarda datos de tu tarjeta o de tu banco.')}</p></div></div><div class="pc2 igual"><div>`+
     `<h2 class="sub">${t('Qué hace falta en una inundación')}</h2>`+
-    `<div class="card list nec">${nec.map(([k,x])=>`<div class="li">${icon(k)}<span class="tx"><span class="nm">${t(x)}</span></span></div>`).join('')}</div>`+
+    `<div class="card list nec">${nec.map(([k,x])=>`<div class="li">${icon(k)}<span class="tx"><span class="nm">${t(x)}</span></span></div>`).join('')}</div></div><div>`+
     `<h2 class="sub">${t('En qué se usa el dinero')}</h2>`+
     (d.responsable||https(d.rendicion)?`<div class="card rv">${d.responsable?row(t('Administra el dinero'),d.responsable):''}${https(d.rendicion)?`<div><span>${t('Cuentas')}</span><span><a href="${esc(d.rendicion)}" target="_blank" rel="noopener noreferrer">${t('Ver en qué se usó')}</a></span></div>`:''}</div>`
       :`<div class="card"><p class="small">${t('Acá se publica quién administra el dinero, cuánto se juntó y en qué se gastó.')}</p></div>`)+
-    `<div class="gpsno" style="margin-top:14px"><b>${t('Cuidado con las estafas')}</b><br>${t('Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.')}</div>`+
+    `<div class="gpsno" style="margin-top:14px"><b>${t('Cuidado con las estafas')}</b><br>${t('Rescate Paraguay nunca te pide dinero por WhatsApp ni por teléfono. Pedir ayuda es siempre gratis.')}</div></div></div>`+
     (d.foto?`<p class="small center">${t('La foto es ilustrativa.')}</p>`:'')+footer();
   bindFooter(el);
   $$('[data-pronto]',el).forEach(b=>{ const txt=b.textContent; let k=0;
@@ -1004,8 +1014,8 @@ async function bgSync(){ try{ const r=await navigator.serviceWorker.ready; if(r.
 function renderGuia(){
   const el=$('#t-guia'), done=store.get('kit',[]);
   el.innerHTML=`<div class="head"><a class="back" href="#ayuda" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Guía')}</h1></div>`+
-    `<a class="card pdf" href="guia-rescate-paraguay.pdf" download><span class="tx"><b>${t('Descargar la guía en PDF')}</b><span>${t('Kit de emergencia, qué hacer y teléfonos. Para imprimir.')}</span></span>${icon('download')}</a>`+
-    `<a class="card pdf" href="#ahora"><span class="tx"><b>${t('Qué hago ahora?')}</b><span>${t('Elegí lo que está pasando y seguí un paso por vez')}</span></span>${icon('chevron')}</a>`+
+    `<div class="pc2 vguia"><div><a class="card pdf" href="guia-rescate-paraguay.pdf" download><span class="tx"><b>${t('Descargar la guía en PDF')}</b><span>${t('Kit de emergencia, qué hacer y teléfonos. Para imprimir.')}</span></span>${icon('download')}</a>`+
+    `<a class="card pdf" href="#ahora"><span class="tx"><b>${t('Qué hago ahora?')}</b><span>${t('Elegí lo que está pasando y seguí un paso por vez')}</span></span>${icon('chevron')}</a></div><div>`+
     D.GUIDE.map((g,i)=>`<details class="card gd"${i===0?' open':''}><summary>`+
       (g.img?`<img src="${esc(g.img)}" alt="${esc(g.alt||'')}" loading="lazy" decoding="async">`:'')+
       `<span class="hd"><h3>${esc(t(g.t))}</h3>${icon('chevron','chev')}</span></summary>`+
@@ -1015,7 +1025,7 @@ function renderGuia(){
       `<div class="kbar"><i id="kitp"></i></div>`+
       `<div class="kit">${D.KIT.map((k,i)=>`<label><input type="checkbox" data-i="${i}"${done.includes(i)?' checked':''}><span>${esc(t(k))}</span></label>`).join('')}</div>`+
       (D.KIT_IMG&&D.KIT_IMG.credit?`<p class="credit">${esc(D.KIT_IMG.credit)}</p>`:'')+`</details>`+
-    installCard()+`<a class="lnk" href="#911" style="padding:4px">${t('Teléfonos de los servicios públicos')}</a>`+footer();
+    installCard()+`<a class="lnk" href="#911" style="padding:4px">${t('Teléfonos de los servicios públicos')}</a></div></div>`+footer();
   bindFooter(el); bindInstall(el);
   const upd=()=>{ const d=store.get('kit',[]); $('#kitn').textContent=`· ${d.length} ${t('de')} ${D.KIT.length}`;
     $('#kitp').style.width=(d.length/D.KIT.length*100)+'%'; };
@@ -1383,11 +1393,11 @@ function renderVoluntario(el){
   const vol=store.get('vol',null), dep=store.get('volDep','');
   el.innerHTML=`<div class="head"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button><h1>${t('Quiero ayudar')}</h1></div>`+
     `<p class="small" style="margin:-4px 4px 14px">${t('Pedidos de ayuda por región. Tocá Yo voy para tomar uno: la persona ve que vas en camino y los demás van a otro.')}</p>`+
-    `<label class="fl pick"><span>${t('Región')}</span><select class="field" id="vdep"><option value="">${t('Elegí una región')}</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`+
+    `<div class="pc2 vvol"><div><label class="fl pick"><span>${t('Región')}</span><select class="field" id="vdep"><option value="">${t('Elegí una región')}</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`+
     (vol?`<button class="card pcard" id="vprof">${avatar(store.get('me',{}),48)}<span class="tx"><b>${esc(vol.nombre)}</b><span>${t('Voluntario')}${(vol.recursos||[]).length?' · '+esc(vol.recursos.map(v=>lbl(D.RECURSOS,v)).join(', ')):''}</span></span><span class="lnk">${t('Perfil')}</span></button>`
         :`<p class="small" style="margin:10px 4px 0">${t('Para contactar a alguien te registrás una sola vez con documento y WhatsApp.')}</p>`)+
-    `<div id="vpush"></div><div id="vlist" style="margin-top:14px"></div>`+
-    `<p class="small center" style="margin-top:16px">${t('Si hay peligro de vida, llamá al 911. Esos pedidos no aparecen en esta lista.')}</p>`+footer();
+    `<div id="vpush"></div></div><div><div id="vlist" style="margin-top:14px"></div>`+
+    `<p class="small center" style="margin-top:16px">${t('Si hay peligro de vida, llamá al 911. Esos pedidos no aparecen en esta lista.')}</p></div></div>`+footer();
   bindFooter(el);
   $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
   $('#vdep').onchange=e=>{ store.set('volDep',e.target.value); loadCases(); };
@@ -1528,12 +1538,13 @@ function alertBox(msg){ const b=$('#vlist'); if(b) b.insertAdjacentHTML('afterbe
    ============================================================ */
 function render911(){
   const el=$('#t-911'), T=esc(C.emergencyTel);
-  el.innerHTML=`<div class="e911"><div class="gpsno av911" role="note"><b>${t('Usalo sólo en una emergencia')}</b><br>${t('Peligro de vida, accidente, incendio o delito. Las llamadas falsas quitan ayuda a quien la necesita.')}</div>`+
+  el.innerHTML=`<div class="pc2 v911"><div><div class="e911"><div class="gpsno av911" role="note"><b>${t('Usalo sólo en una emergencia')}</b><br>${t('Peligro de vida, accidente, incendio o delito. Las llamadas falsas quitan ayuda a quien la necesita.')}</div>`+
     `<button class="big911" id="b911" type="button" aria-label="${t('Llamá al')} ${T}. ${t('Mantené apretado 6 segundos')}" aria-describedby="h911">`+
       `<svg class="aro" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="95"/><circle class="pr" cx="100" cy="100" r="95" pathLength="100"/></svg><em>${T}</em><b>${t('Mantené apretado')}</b></button>`+
     `<p class="small" id="h911" aria-live="polite">${t('Mantené apretado 6 segundos para llamar.')}</p>`+
-    `<button class="lnk" id="alt911" type="button">${t('No puedo mantener apretado')}</button></div>`+
-    `<h2 class="sub">${t('Servicios públicos')}</h2>`+groupedContacts()+footer();
+    `<button class="lnk" id="alt911" type="button">${t('No puedo mantener apretado')}</button>`+
+      `<p class="small solopc">${t('Desde una computadora la llamada puede no salir. Marcá el número en un teléfono.')}</p></div></div>`+
+    `<div><h2 class="sub">${t('Servicios públicos')}</h2>`+groupedContacts()+`</div></div>`+footer();
   bindFooter(el);
   $('#alt911').onclick=()=>{
     const close=openSheet(`<div class="cf911">`+
@@ -1579,7 +1590,7 @@ function apretar911(b,h,T){
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) corta(); });
 }
 function groupedContacts(){
-  return D.CGROUPS.map(([g,n])=>{ const l=D.CONTACTS.filter(c=>c.g===g); return l.length?`<div class="eyebrow cg">${esc(t(n))}</div>`+contactsHtml(l):''; }).join('');
+  return D.CGROUPS.map(([g,n])=>{ const l=D.CONTACTS.filter(c=>c.g===g); return l.length?`<div class="grp"><div class="eyebrow cg">${esc(t(n))}</div>`+contactsHtml(l)+`</div>`:''; }).join('');
 }
 
 /* ============================================================
@@ -1796,15 +1807,15 @@ function renderSeguridad(){
   const on='Notification' in window&&Notification.permission==='granted'&&store.get('segOn',false), dep=store.get('segDep','');
   el.innerHTML=`<div class="head"><a class="back" href="#ayuda" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Seguridad')}</h1></div>`+
     `<p class="small" style="margin:-6px 4px 16px">${t('Robos, abusos, violencia y accidentes reportados en tu zona. Las emergencias por lluvia y los pedidos de socorro están en Ayuda.')}</p>`+
-    `<div class="segtypes">${SEG.slice(0,4).map(x=>`<button class="st" data-t="${x[0]}">${esc(t(x[1]))}</button>`).join('')}</div>`+
+    `<div class="pc2 vseg"><div><div class="segtypes">${SEG.slice(0,4).map(x=>`<button class="st" data-t="${x[0]}">${esc(t(x[1]))}</button>`).join('')}</div>`+
     `<button class="btn" id="srep" style="margin-top:12px">${t('Reportar un hecho')}</button>`+
     `<button class="btn ghost" id="ssub" style="margin-top:10px"${on?' disabled':''}>${t(on?'Alertas de seguridad activadas':'Activar alertas de seguridad')}</button>`+
-    `<p class="small center" id="smsg" style="margin-top:8px">${on?t('Por ahora los reportes nuevos se ven acá: todavía no llegan como notificación.'):''}</p>`+
+    `<p class="small center" id="smsg" style="margin-top:8px">${on?t('Por ahora los reportes nuevos se ven acá: todavía no llegan como notificación.'):''}</p></div><div>`+
     `<h2 class="sub">${t('Reportes recientes')}</h2>`+
     `<label class="fl pick"><span>${t('Región')}</span><select class="field" id="sdep"><option value="">${t('Todo el país')}</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`+
     `<div id="slist" style="margin-top:12px"></div>`+
     `<div id="mod"></div>`+
-    `<h2 class="sub">${t('Llamá directo')}</h2>`+contactsHtml(D.CONTACTS.filter(c=>['911','137','147'].includes(c.ab)))+footer();
+    `<h2 class="sub">${t('Llamá directo')}</h2>`+contactsHtml(D.CONTACTS.filter(c=>['911','137','147'].includes(c.ab)))+`</div></div>`+footer();
   bindFooter(el); loadMod();
   const start=tp=>{ startFlow('reporte',tp?{tipo:tp}:null); S.segView='flow'; if(tp) S.qi=1; renderSeguridad(); window.scrollTo(0,0); };
   $('#srep').onclick=()=>start(); $$('.st',el).forEach(b=>b.onclick=()=>start(b.dataset.t));
@@ -1858,6 +1869,7 @@ function renderSegDone(el){
    ARRANQUE
    ============================================================ */
 /* hamburguesa: el menú vive en el mismo sheet que el resto */
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const x=$('#sheet:not([hidden]) .x'); if(x) x.click(); } });
 const burger=$('#burger');
 if(burger) burger.onclick=()=>{
   const sh=$('#sheet');

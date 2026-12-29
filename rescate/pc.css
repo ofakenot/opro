@@ -1,0 +1,128 @@
+/* Rescate Paraguay — computadora (desde 1024 px de ancho). El teléfono no aplica nada de este archivo. */
+:root{--top:76px;--lado:max(40px,calc(50% - 600px))}
+main{padding:calc(var(--top) + 28px) var(--lado) 40px}
+.solopc{display:block}
+
+/* cabecera: el menú va arriba y la barra flotante desaparece */
+#tabs{display:none}
+#top .in{height:76px;max-width:1280px;padding:0 40px;gap:14px}
+#top img{height:36px}
+#top b{font-size:17px}
+#navpc{display:flex;align-items:center;gap:2px;flex:1;margin-left:22px}
+#navpc a{position:relative;display:flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-radius:12px;color:var(--ink2);font-size:15.5px;white-space:nowrap;transition:background-color .18s,color .18s}
+#navpc a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+#navpc a[aria-current]{color:var(--ink);background:rgba(255,255,255,.11)}
+#navpc i{font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;text-align:center;background:var(--rojo);color:#fff}
+#navpc .n911{margin-left:auto;padding:0 20px;font-weight:700;color:#fff;background:var(--rojo)}
+#navpc .n911:hover,#navpc .n911[aria-current]{color:#fff;background:#dd2c38}
+#top .acct{margin-left:0}
+#burger{order:9;width:42px;height:42px;margin:0 -8px 0 0}
+#burger:hover{background:rgba(255,255,255,.07)}
+#burger i{width:21px}
+
+/* dos columnas */
+.pc2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+.pc2>div{min-width:0}
+.pc2.igual{grid-template-columns:1fr 1fr}
+.pc2>div>.sub:first-child{padding-top:0}
+.pc2>div>:last-child{margin-bottom:0}
+.head{padding:6px 2px 22px}
+.head h1{font-size:44px}
+.sub{padding:28px 2px 12px}
+
+/* inicio */
+.hero{padding:62px 2px 44px}
+.hero h1{font-size:68px;line-height:1.05}
+.hero::before{width:1240px;height:1240px;left:calc(50% - 160px);top:-104px;
+  -webkit-mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 260px,transparent 520px);mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 260px,transparent 520px)}
+.inicio{align-items:stretch}
+.inicio>div:first-child{display:flex;flex-direction:column}
+.duo{grid-template-columns:1fr 1fr;gap:20px;flex:1;margin:0}
+.big{min-height:300px;padding:32px;justify-content:flex-end;gap:8px}
+.big b{font-size:36px}
+.big span:last-child{font-size:17px}
+.act b{font-size:20px;color:var(--ink)}
+
+/* mapa */
+.vmapa{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr)}
+#map{height:clamp(460px,calc(100vh - 220px),820px)}
+.vmapa .fl.pick{margin-top:0}
+
+/* clima */
+.seg.tabs3{max-width:600px;margin-bottom:24px}
+.clima .ctp{font-size:84px}
+.clima .ctp span{font-size:44px}
+.clima .cbg svg{width:132px;height:132px}
+.card.clima{padding:28px}
+.clima .cstats{gap:20px 14px;margin-top:26px;padding-top:22px}
+.cst b{font-size:17px}
+.vclima{grid-template-columns:1fr 1fr}
+.dias{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;overflow:visible}
+.dia{padding:18px}
+.vrios{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.vrios .card.rio{margin:0}
+.vavisos>div>.card{margin-top:0!important}
+
+/* 911, seguridad, donar, guía, ayudar */
+.v911{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:48px}
+.v911 .e911,.vguia>div:first-child,.vvol>div:first-child,.vseg>div:first-child{position:sticky;top:calc(var(--top) + 28px)}
+.v911 .e911{padding-top:0}
+.big911{width:250px}
+.v911 .grp:first-of-type .cg{padding-top:4px}
+.vdonar{align-items:center;margin-bottom:26px}
+.vdonar .cfoto{margin:0}
+.dona h2{font-size:36px}
+.vguia,.vvol{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+.vguia .gd h3{font-size:20px}
+.vseg{grid-template-columns:1fr 1fr}
+#vlist{margin-top:0!important}
+
+/* preguntas, entrada y perfil: una columna angosta, cómoda de leer */
+.bot{max-width:640px;margin:0 auto;min-height:0;padding-top:12px}
+.say{margin:18px 0 26px}
+.say h1{font-size:38px}
+.bot-foot{position:static;margin-top:0;padding-top:26px}
+.bot-foot:not(:empty)::before{display:none}
+#t-ahora,#t-ayuda[data-v=perfil],#t-ayuda[data-v=confirm],.done{max-width:720px;margin-left:auto;margin-right:auto}
+.opts.grid{grid-template-columns:repeat(3,1fr)}
+.ahp{padding:32px}
+.ahp h2{font-size:32px}
+
+/* hojas: el menú entra por la derecha; el resto, ventana en el centro */
+#sheet{align-items:center;padding:32px}
+#sheet>.card{max-width:600px;max-height:min(84vh,820px);padding:30px;border-radius:26px;animation-name:ventana;box-shadow:0 40px 90px -30px #000,0 0 0 1px var(--line)}
+#sheet .grab{display:none}
+#sheet .x{right:16px;top:16px;border-radius:12px}
+#sheet .x:hover{background:rgba(255,255,255,.08)}
+#sheet.sale>.card{transform:none}
+@keyframes ventana{from{opacity:0;transform:scale(.98)}}
+#sheet:has(.menu){justify-content:flex-end;padding:0;align-items:stretch}
+#sheet>.card:has(.menu){width:420px;max-height:none;border-radius:26px 0 0 26px;animation-name:lateral}
+@keyframes lateral{from{opacity:0;transform:translateX(40px)}}
+#globo{bottom:28px}
+
+/* pie en una línea */
+.foot{margin-top:64px;padding:28px 0 0;border-top:1px solid var(--hair)}
+.foot .fbar{display:none}
+.foot .disc{max-width:680px}
+
+/* mouse */
+@media (hover:hover){
+  .li,.opt,.st,.act,.pdf,.rioh,.btn,.big,.seg button,.langs button{cursor:pointer}
+  a.li:hover,button.li:hover,.rioh:hover{background:rgba(255,255,255,.045)}
+  .big:hover,.btn:not([disabled]):not(.pronto):hover{filter:brightness(1.1)}
+  .opt:not(.on):hover,.st:hover,a.act:hover,button.act:hover,a.pdf:hover{background:linear-gradient(165deg,rgba(255,255,255,.17),rgba(255,255,255,.08))}
+  .seg.tabs3 button:not(.on):hover,.seg.pills button:not(.on):hover{color:var(--ink)}
+  .lnk:hover,.flinks .lnk:hover,.fuente a:hover{text-decoration:underline}
+  .btn:active,.big:active,.opt:active,.st:active{transform:scale(.985)}
+}
+a.card,button.card,.card .li{color:var(--ink)}
+.big span:last-child{min-height:2.9em}
+/* listas largas (departamentos, ciudades, países) en dos columnas */
+.bot .opts:not(.grid):has(.opt:nth-of-type(8)){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bot .opts .eyebrow{grid-column:1/-1}
+@media (max-width:1180px){
+  #top .in{padding:0 24px;gap:8px} #navpc{margin-left:8px;gap:0} #navpc a{padding:0 10px;font-size:14.5px} #navpc .n911{padding:0 16px}
+  :root{--lado:32px} .pc2{gap:22px} .hero h1{font-size:56px} .big{padding:24px;min-height:260px} .big b{font-size:29px} .opts.grid{grid-template-columns:1fr 1fr}
+}
+@media (max-height:780px){ .hero{padding:34px 2px 30px} .big{min-height:250px} }
