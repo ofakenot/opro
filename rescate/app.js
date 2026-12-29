@@ -20,7 +20,7 @@ const IC={
   bell:'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20.5a2 2 0 0 0 4 0',
   lifebuoy:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6',
   book:'M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z',
-  chevron:'M9 6l6 6-6 6', back:'M15 6l-6 6 6 6',
+  chevron:'M9 6l6 6-6 6', oir:'M4 10v4h3.5L12 18V6L7.5 10H4zM15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11', back:'M15 6l-6 6 6 6',
   location:'M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11zM12 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z',
   satellite:'M9 9l6 6M6 6l3-3 3 3-3 3zM15 15l3-3 3 3-3 3zM4 14a6 6 0 0 0 6 6M4 17.5A2.5 2.5 0 0 0 6.5 20',
   plus:'M12 5v14M5 12h14', minus:'M5 12h14', expand:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
@@ -672,7 +672,7 @@ const tarjBorr=()=>{ const b=pedidoAbierto()?null:borrador(); return b?`<div cla
    Un pedido ya confirmado que espera señal NO se borra: la persona lo mandó y tiene que salir. */
 const SENSIBLES=['flow','confirm','cuenta','mis','codigo','buscar'], discreto=()=>store.get('discreto',false);
 function salidaRapida(){
-  S.F=null; S.contactos={}; S.pf=null; S.flow=''; S.view='home'; store.set('borr',null); try{ sessionStorage.clear(); }catch(_){}
+  calla(); S.F=null; S.contactos={}; S.pf=null; S.flow=''; S.view='home'; store.set('borr',null); try{ sessionStorage.clear(); }catch(_){}
   document.documentElement.style.visibility='hidden'; try{ history.replaceState(null,'','#alertas'); }catch(_){} location.replace(C.salida||'https://www.google.com/');
 }
 function ponSalida(){
@@ -683,6 +683,35 @@ function ponSalida(){
   document.title=discreto()?t('Clima'):TITULO;
 }
 const TITULO=document.title;
+/* ---------- accesibilidad ----------
+   Letra grande: se elige en el menú y queda en este teléfono. Modo liviano: solo, en teléfonos simples o con poca señal. */
+const grande=()=>store.get('grande',false);
+function ponVista(){ const c=document.documentElement.classList, n=navigator.connection||{};
+  c.toggle('grande',!!grande()); c.toggle('contraste',matchMedia('(prefers-contrast:more)').matches);
+  c.toggle('liviano',(navigator.deviceMemory||8)<=2||!!n.saveData||/2g/.test(n.effectiveType||'')); }
+ponVista();
+/* Escuchar: lee en voz alta con la voz que ya trae el teléfono. Lee las preguntas y opciones, nunca lo que la persona escribió.
+   Sin una voz en el idioma elegido, el botón no aparece. */
+const habla=window.speechSynthesis;
+function vozDe(){ if(!habla) return null; const l=I.lang(), k=v=>(v.localService?0:10)+(/PY|AR|BR|US|419/i.test(v.lang)?0:1);
+  return habla.getVoices().filter(v=>v.lang.slice(0,2).toLowerCase()===l&&(v.localService||navigator.onLine)).sort((a,b)=>k(a)-k(b))[0]||null; }
+const ponVoz=()=>document.documentElement.classList.toggle('voz',!!vozDe());
+if(habla){ ponVoz(); if(habla.addEventListener) habla.addEventListener('voiceschanged',ponVoz); else habla.onvoiceschanged=ponVoz; ['online','offline'].forEach(e=>addEventListener(e,ponVoz)); }
+let _oye=0;
+function calla(){ _oye++; if(habla) habla.cancel(); $$('.oir.on').forEach(b=>{ b.classList.remove('on'); b.lastChild.textContent=t('Escuchar'); }); }
+const oir=()=>discreto()?'':`<button class="oir" type="button">${icon('oir')}<span>${t('Escuchar')}</span></button>`;
+function lee(b){
+  if(b.classList.contains('on')) return calla(); calla();
+  const v=vozDe(), z=b.closest('.tab'), ops=$$('.opt',z), n=_oye; if(!v||!z) return;
+  const L=[...$$('.say h1,.say p.small,.ahp h2,.ahp h2+p',z),...($('.ahl',z)?[$('.head h1',z),...$$('.ahl .nm',z)]:[]),...(ops.length<=20?ops.map(o=>$('.tx',o)||$('b',o)):[]),...$$('.priv li,.agree span',z)].map(x=>x&&x.textContent.trim()).filter(Boolean);
+  if(!L.length) return;
+  b.classList.add('on'); b.lastChild.textContent=t('Detener');
+  L.forEach((x,i)=>{ const u=new SpeechSynthesisUtterance(x); u.voice=v; u.lang=v.lang; u.rate=.95; if(i===L.length-1) u.onend=()=>{ if(n===_oye) calla(); }; u.onerror=()=>{ if(n===_oye) calla(); }; habla.speak(u); });
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.oir'); if(b) lee(b); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) calla(); }); addEventListener('hashchange',calla); addEventListener('pagehide',calla);
+/* al cambiar de pregunta, el lector de pantalla empieza por el título */
+const alTitulo=el=>{ const h=$('h1,h2',el); if(h){ h.tabIndex=-1; h.style.outline='none'; h.focus({preventScroll:true}); } };
 function renderAyuda(){
   setTimeout(ponSalida); setTimeout(net); const el=$('#t-ayuda');
   if(S.vista!==S.view){ if(S.vista&&S.view!=='flow') entrar(el); S.vista=S.view; }
@@ -766,7 +795,7 @@ function renderAliados(el){
   const pinta=(l,mal)=>{ const box=$('#aliados',el); if(!box) return;
     box.innerHTML=l.length?`<div class="card list">${l.map(x=>`<div class="li"><span class="tx"><span class="nm">${esc(x.nombre)}</span><span class="sb">${esc([lbl(D.ALIADOS,x.cat),[x.ciu,x.dep].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span><span class="sb">${esc(x.ayuda)}</span></span>${https(x.web)?`<a class="lnk" href="${esc(x.web)}" target="_blank" rel="sponsored noopener noreferrer">${t('Sitio web')}</a>`:''}</div>`).join('')}</div>`
       :`<div class="card"><p class="small">${t(mal?(navigator.onLine?'No pudimos cargar la lista. Probá más tarde.':'Necesitás conexión para ver la lista.'):'Todavía no hay aliados publicados.')}</p></div>`; };
-  el.innerHTML=`<div class="head"><a class="back" href="#donar" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Aliados')}</h1></div>`+
+  el.innerHTML=`<div class="head"><a class="back" href="#donar">${icon('back')}<span>${t('Volver')}</span></a><h1>${t('Aliados')}</h1></div>`+
     `<p class="small" style="margin:0 2px 16px">${t('Empresas y personas que ya entregaron ayuda y quisieron aparecer. Están por orden alfabético.')}</p>`+
     `<div id="aliados"><p class="small center">${t('Cargando…')}</p></div>`+
     `<div class="gpsno" style="margin-top:16px"><b>${t('El apoyo de los aliados no influye en la atención ni en la prioridad de los pedidos.')}</b><br>${t('Los aliados no reciben datos de quienes piden ayuda ni eligen a quién se atiende.')}</div>`+
@@ -796,7 +825,7 @@ function renderRed(el){
   const vivos=k=>((g&&g[k])||[]).filter(x=>Date.parse(x.hasta)>Date.now());
   const op=(l,v,todo)=>`<option value="">${t(todo)}</option>`+l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
   const emer=EMERGENCIA.map(k=>D.CONTACTS.find(c=>c.ab===k)).filter(Boolean).map(c=>c.ab==='SEN'?Object.assign({},c,{d:'Inundaciones, temporales y denuncias si te cobran la ayuda'}):c);
-  el.innerHTML=`<div class="head"><a class="back" href="#ayuda" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Red de ayuda')}</h1></div>`+
+  el.innerHTML=`<div class="head"><a class="back" href="#ayuda">${icon('back')}<span>${t('Volver')}</span></a><h1>${t('Red de ayuda')}</h1></div>`+
     `<div class="pc2 vred"><div><h2 class="sub">${t('Emergencia ahora')}</h2>`+contactsHtml(emer)+`<p class="small" style="margin:12px 2px 0">${t('Rescate Paraguay no reemplaza al 911. Estos teléfonos funcionan aunque no tengas internet.')}</p></div>`+
     `<div><h2 class="sub">${t('Buscar ayuda cerca')}</h2><div class="card" id="rfil">`+
       `<label class="fl"><span>${t('Nombre')}</span><input class="field" id="rq" maxlength="60" autocomplete="off" value="${esc(R.q)}" placeholder="${t('Hospital, organización')}"></label>`+
@@ -883,7 +912,7 @@ function afterLogin(){
 const avisoTerminos=k=>`<p class="small" style="margin:10px 0 14px">${t(k)} ${t('aceptás los')} <button type="button" class="tl" data-terms>${t('términos de uso y privacidad')}</button>.</p>`;
 function renderLogin(el){
   const ayuda=S.gateNext==='ayudar';
-  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div>`+
+  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back">${icon('back')}<span>${t('Volver')}</span></button></div>`+
     `<div class="q"><div class="say"><div><h1>${t('Entrá para continuar')}</h1>`+
     `<p class="small">${t(ayuda?'Quien ayuda ve el teléfono de otras personas. Por eso hay que entrar con una cuenta de Google.':'Necesitamos saber quién sos. Es una sola vez.')}</p></div></div>`+
     (ayuda?`<div class="card glog" style="margin-top:4px"><div id="gbtn">`+gButton()+`</div><p class="small" id="gmsg"></p>${avisoTerminos('Al entrar')}</div>`
@@ -908,7 +937,7 @@ function back(){ if(S.qi>0){ S.qi--; S.dir=-1; rerender(); window.scrollTo(0,0);
 
 function renderStep(el){
   const $=(q,r)=>(r||el).querySelector(q), $$=(q,r)=>[...(r||el).querySelectorAll(q)];   // dos pestañas pueden tener un funil abierto
-  const st=steps(); if(S.qi>=st.length) S.qi=st.length-1; guardaBorr();
+  const st=steps(); if(S.qi>=st.length) S.qi=st.length-1; guardaBorr(); calla();
   const s=st[S.qi], F=S.F, q=s.t==='gps'&&F.gps==='ok'&&depAt(F.coords.lon,F.coords.lat)?'Estás acá?':typeof s.q==='function'?s.q(F):s.q;
   const pct=Math.round((S.qi+1)/st.length*100);
   const ck=s.cc||'cc';
@@ -973,11 +1002,11 @@ function renderStep(el){
     foot=`<button class="btn" id="send">${t(S.flow==='pedido'?'Enviar pedido':S.flow==='reporte'?'Enviar reporte':S.flow==='registro'?'Guardar':'Enviar mi registro')}</button>`;
   }
 
-  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button>`+
-    `<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`+
-    `<div class="q${S.dir<0?' rev':''}"><div class="say"><div><h1>${esc(t(q))}</h1>${s.p?`<p class="small">${esc(t(s.p))}</p>`:''}</div></div>`+
+  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back">${icon('back')}<span>${t('Volver')}</span></button>`+
+    `<div class="prog" role="progressbar" aria-label="${t('Avance')}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`+
+    `<div class="q${S.dir<0?' rev':''}"><div class="say"><div><h1>${esc(t(q))}</h1>${s.p?`<p class="small">${esc(t(s.p))}</p>`:''}</div></div>`+oir()+
     body+`<div class="bot-foot">${foot}</div></div></div>`;
-  $('.back',el).onclick=back;
+  $('.back',el).onclick=back; if(el.dataset.q&&el.dataset.q!==q) alTitulo(el); el.dataset.q=q;
 
   if(S.flow==='pedido'&&s.t!=='gps') $('.bot-foot',el).insertAdjacentHTML('beforeend',`<p class="small center" style="margin-top:14px">${t('Peligro de vida ahora?')} <a href="tel:${esc(C.emergencyTel)}" style="color:var(--red);font-weight:600">${t('Llamá al')} ${esc(C.emergencyTel)}</a> · <a href="#911" style="color:var(--blue)">${t('Otros números')}</a></p>`);
   if(S.falta){ S.falta=false; const e=$('#err'); if(e) e.textContent=t(s.check(F[s.k],s.t==='tel'?{cc:F[ck]}:F)); else $('.say>div',el).insertAdjacentHTML('beforeend',`<p class="err" role="alert">${t('Falta responder esta pregunta.')}</p>`); }
@@ -1356,7 +1385,7 @@ async function bgSync(){ try{ const r=await navigator.serviceWorker.ready; if(r.
    ============================================================ */
 function renderGuia(){
   const el=$('#t-guia'), done=store.get('kit',[]);
-  el.innerHTML=`<div class="head"><a class="back" href="#ayuda" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Guía')}</h1></div>`+
+  el.innerHTML=`<div class="head"><a class="back" href="#ayuda">${icon('back')}<span>${t('Volver')}</span></a><h1>${t('Guía')}</h1></div>`+
     `<div class="pc2 vguia"><div><a class="card pdf" href="guia-rescate-paraguay.pdf" download><span class="tx"><b>${t('Descargar la guía en PDF')}</b><span>${t('Kit de emergencia, qué hacer y teléfonos. Para imprimir.')}</span></span>${icon('download')}</a>`+
     `<a class="card pdf" href="#ahora"><span class="tx"><b>${t('Qué hago ahora?')}</b><span>${t('Elegí lo que está pasando y seguí un paso por vez')}</span></span>${icon('chevron')}</a></div><div>`+
     D.GUIDE.map((g,i)=>`<details class="card gd"${i===0?' open':''}><summary>`+
@@ -1378,11 +1407,11 @@ function renderGuia(){
 }
 /* ---------- Qué hago ahora?: una situación, un paso por vez. Está en el teléfono: funciona sin conexión ---------- */
 function renderAhora(){
-  const el=$('#t-ahora'), a=S.ah, X=a&&D.AHORA.find(x=>x.k===a.k), ir=n=>{ S.ah=n; renderAhora(); entrar(el); window.scrollTo(0,0); };
-  const head=x=>`<div class="head"><${a?'button':'a href="#ayuda"'} class="back" aria-label="${t('Volver')}">${icon('back')}</${a?'button':'a'}><h1>${x}</h1></div>`;
+  const el=$('#t-ahora'), a=S.ah, X=a&&D.AHORA.find(x=>x.k===a.k), ir=n=>{ S.ah=n; renderAhora(); entrar(el); window.scrollTo(0,0); alTitulo($('.ahp',el)||el); }; calla();
+  const head=x=>`<div class="head"><${a?'button':'a href="#ayuda"'} class="back">${icon('back')}<span>${t('Volver')}</span></${a?'button':'a'}><h1>${x}</h1></div>`;
   const llamar=`<a class="btn red" href="tel:${esc(C.emergencyTel)}">${t('Llamar al 911')}</a>`;
   if(!X||(X.ramas&&a.r==null)){
-    el.innerHTML=head(t(X?X.pregunta:'Qué está pasando?'))+
+    el.innerHTML=head(t(X?X.pregunta:'Qué está pasando?'))+oir()+
       `<div class="card list ahl">${(X?X.ramas:D.AHORA).map((x,i)=>`<button class="li" data-i="${i}"><span class="tx"><span class="nm">${esc(t(x.t))}</span></span>${icon('chevron','chev')}</button>`).join('')}</div>`+
       llamar+`<p class="small center" style="margin-top:14px">${t('Funciona sin conexión. No reemplaza al 911 ni a lo que te indiquen los rescatistas.')}</p>`;
     $$('[data-i]',el).forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; ir(X?{k:a.k,r:i,i:0}:{k:D.AHORA[i].k,i:0}); });
@@ -1391,7 +1420,7 @@ function renderAhora(){
   }
   const P=X.ramas?X.ramas[a.r].pasos:X.pasos, p=P[a.i], ult=a.i===P.length-1, atras=()=>ir(a.i?{...a,i:a.i-1}:X.ramas?{k:a.k,i:0}:null);
   const tel=p.tel&&D.CONTACTS.find(c=>c.tel===p.tel);
-  el.innerHTML=head(esc(t(X.t)))+
+  el.innerHTML=head(esc(t(X.t)))+oir()+
     `<div class="card ahp" aria-live="polite"><div class="ahb">${P.map((_,i)=>`<i${i<=a.i?' class="on"':''}></i>`).join('')}</div>`+
       `<p class="small">${t('Paso')} ${a.i+1} ${t('de')} ${P.length}</p><h2>${esc(t(p.h))}</h2><p>${esc(t(p.p))}</p></div>`+
     (tel?`<a class="btn ghost" href="tel:${esc(tel.tel)}" style="margin-bottom:10px">${t('Llamar a')} ${esc(tel.n)} · ${esc(tel.tel)}</a>`:'')+
@@ -1482,6 +1511,7 @@ function openMenu(){
         `<button class="li" data-m="terms"><span class="tx"><span class="nm">${t('Términos y privacidad')}</span></span>${icon('chevron','chev')}</button>`+
       `</div>`+
       `<button class="card act" id="mdis" type="button" role="switch" aria-checked="${discreto()}" style="margin-top:12px"><span class="tx"><b>${t('Modo discreto')}: ${t(discreto()?'activado':'desactivado')}</b><span>${t('Oculta tu pedido en la portada y los avisos no dicen de qué se trata.')}</span></span></button>`+
+      `<button class="card act" id="mgra" type="button" role="switch" aria-checked="${!!grande()}" style="margin-top:12px"><span class="tx"><b>${t('Letra grande')}: ${t(grande()?'activado':'desactivado')}</b><span>${t('Agranda los textos y los botones, y aumenta el contraste.')}</span></span></button>`+
       `<div class="eyebrow" style="padding-top:18px">${t('Contacto')}</div>`+
       `<div class="card list minor">`+
         `<a class="li" href="${IG}" target="_blank" rel="noopener"><span class="tx"><span class="nm">Instagram</span><span class="sb">@rescate.py</span></span>${icon('chevron','chev')}</a>`+
@@ -1491,6 +1521,7 @@ function openMenu(){
       `<p class="small muted" style="margin-top:8px">${t('Una iniciativa tecnológica de OPRO')} · ${t('No reemplaza al 911.')}</p>`+
     `</div>`);
   const sh=$('#sheet');
+  $('#mgra').onclick=()=>{ store.set('grande',!grande()); close(); ponVista(); };
   $('#mdis').onclick=()=>{ store.set('discreto',!discreto()); close(); if(pushOn('pedido')) pushSub('pedido').catch(()=>{}); renderAyuda(); ponSalida(); };
   $$('[data-lang]',sh).forEach(b=>b.onclick=()=>{ I.setLang(b.dataset.lang); close(); relang(); });
   $$('[data-m]',sh).forEach(b=>b.onclick=()=>{ const m=b.dataset.m; close();
@@ -1513,7 +1544,7 @@ function relang(){
 /* La búsqueda la hace el equipo: acá nunca se ve si alguien pidió ayuda, dónde está ni su número. */
 function renderBuscar(el){
   const me=store.get('me',{}), cc0=me.cc!=null?me.cc:'595';
-  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div>`+
+  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back">${icon('back')}<span>${t('Volver')}</span></button></div>`+
     `<div class="q"><div class="say"><div><h1>${t('Localizar a un conocido')}</h1>`+
     `<p class="small">${t('Contanos a quién buscás. El equipo intenta ubicar a esa persona y le pregunta si quiere que te avisemos. No damos su teléfono ni su ubicación.')}</p></div></div><div id="misb"></div>`+
     `<form id="flo" class="form" novalidate>`+campo('bper','Nombre y apellido de la persona','autocapitalize="words" autocomplete="off" maxlength="120"')+
@@ -1619,7 +1650,7 @@ function renderAcct(){
   const logged=!!(au||profileOk(me));
   b.classList.toggle('av',logged);
   b.innerHTML=logged?avatar(me,30):icon('user')+`<span>${t('Entrar')}</span>`;
-  b.setAttribute('aria-label',logged?t('Mi perfil'):t('Entrar'));
+  b.setAttribute('aria-label',logged?t('Mi perfil'):t('Entrar')); const bm=$('#burger span'); if(bm){ bm.textContent=t('Menú'); $('#burger').setAttribute('aria-label',t('Menú')); } ponVoz();
   b.onclick=()=>{ S.view='perfil'; S.pf=null; go('ayuda'); renderAyuda(); window.scrollTo(0,0); };
 }
 function avatar(me,size){
@@ -1648,7 +1679,7 @@ async function refrescarMio(){
 }
 setInterval(refrescarMio,60e3); setTimeout(pushRenovar,8e3);
 function renderCodigo(el){
-  const top=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`;
+  const top=`<div class="bot"><div class="bot-top"><button class="back">${icon('back')}<span>${t('Volver')}</span></button></div><div class="q">`;
     const me=store.get('me',{}), F=S.L||(S.L={id:'',tel:me.telIn||'',cc:me.cc!=null?me.cc:'595'});
     const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>`<option value="${c.cc}"${F.cc===c.cc?' selected':''}>+${c.cc} ${esc(c.n)}</option>`).join('')+
       `<option value=""${F.cc===''?' selected':''}>${t('Otro país')}</option>`;
@@ -1682,7 +1713,7 @@ const cuandoFue=d=>new Date(d).toLocaleString({es:'es-PY',pt:'pt-BR',en:'en-GB'}
 /* con WhatsApp y código se ve sólo número, estado, nota y fecha */
 function renderConsulta(el){
   const r=S.consulta, E=ESTADOS[r.estado]||ESTADOS.recibido;
-  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`+
+  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back">${icon('back')}<span>${t('Volver')}</span></button></div><div class="q">`+
     `<div class="resc ${E.n===3?'fin':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(r.protocolo)}</div><h1>${t(E.t)}</h1>${r.nota?`<p>${esc(r.nota)}</p>`:''}<p class="rl">${t('Último cambio:')} ${esc(cuandoFue(r.actualizado))}</p></div>`+
     `<a class="btn red" href="tel:${esc(C.emergencyTel)}" style="margin-top:14px">${t('Si es urgente, llamá al 911')}</a><button class="btn ghost" id="otraC" style="margin-top:10px">${t('Actualizar')}</button></div></div>`;
   $('.back',el).onclick=()=>{ S.consulta=null; S.view='home'; renderAyuda(); };
@@ -1690,7 +1721,7 @@ function renderConsulta(el){
 }
 /* ---------- Mis pedidos ---------- */
 async function renderMis(el){
-  el.innerHTML=`<div class="head"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button><h1>${t('Mis pedidos')}</h1></div><div id="mlist"><p class="small center">${t('Cargando…')}</p></div>`+
+  el.innerHTML=`<div class="head"><button class="back">${icon('back')}<span>${t('Volver')}</span></button><h1>${t('Mis pedidos')}</h1></div><div id="mlist"><p class="small center">${t('Cargando…')}</p></div>`+
     `<div id="mcta">${ofertaCuenta()}${guardada()?'':`<button class="btn ghost" data-entrar style="margin-top:8px">${t('Entrar a mi cuenta')}</button>`}<button class="btn ghost" id="mcod" style="margin-top:8px">${t('Entrar a mi pedido con código')}</button></div>`+footer();
   bindFooter(el); bindCuenta(el);
   $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); }; $('#mcod').onclick=()=>{ S.view='codigo'; renderAyuda(); window.scrollTo(0,0); };
@@ -1728,7 +1759,7 @@ function hojaDenuncia(tipo,rid){
 }
 async function renderDetalle(el){
   const p=S.detalle, E=ESTADOS[p.estado]||ESTADOS.recibido;
-  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`+
+  el.innerHTML=`<div class="bot"><div class="bot-top"><button class="back">${icon('back')}<span>${t('Volver')}</span></button></div><div class="q">`+
     `<div class="resc ${E.n===3?'fin':'n'+E.n}"><div class="rk">${t('Pedido de rescate')} · ${esc(p.id)}</div><h1>${t(E.h)}</h1><p>${t(E.p)}</p></div>`+(E.n===3?'':callButtons(p.sector))+`<div id="opi"></div>`+
     `<h2 class="sub">${t('Cómo fue avanzando')}</h2><div class="card list" id="linea"><p class="small center">${t('Cargando…')}</p></div>`+
     `<h2 class="sub">${t('Lo que informaste')}</h2><div class="card rv">${row(t('Situación'),(p.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', '))}${row(t('Lugar'),[p.ciu,p.dep].filter(Boolean).join(', '))}${row(t('Personas'),String(p.ppl))}</div></div></div>`;
@@ -1742,7 +1773,7 @@ async function pintarLinea(box,rid,ts){
 }
 function renderCuenta(el){
   const ss=store.get('session',null);
-  const top=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`;
+  const top=`<div class="bot"><div class="bot-top"><button class="back">${icon('back')}<span>${t('Volver')}</span></button></div><div class="q">`;
   if(!ss){ S.view='codigo'; return renderCodigo(el); }
   const off=unsent(ss.id), conf=porConfirmar(ss), E=estadoDe(ss), fin=E.n===3;
   const sits=(ss.sits||[]).map(k=>{ const f=D.SITS.find(x=>x.k===k); return f?t(f.t):''; }).filter(Boolean).join(', ')||ss.label;
@@ -1838,7 +1869,7 @@ async function editarAyudante(b){
 function renderVoluntario(el){
   if(!conGoogle()){ gate('ayudar'); return; }
   const a=ayudante(), dep=store.get('volDep','');
-  el.innerHTML=`<div class="head"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button><h1>${t('Quiero ayudar')}</h1></div>`+
+  el.innerHTML=`<div class="head"><button class="back">${icon('back')}<span>${t('Volver')}</span></button><h1>${t('Quiero ayudar')}</h1></div>`+
     `<div class="pc2 vvol"><div><div id="vest">${a?tarjetaAyudante(a):''}</div>`+
     `<label class="fl pick" style="margin-top:14px"><span>${t('Región')}</span><select class="field" id="vdep"><option value="">${t('Elegí una región')}</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`+
     `<div id="vpush"></div></div><div><div id="vlist" style="margin-top:14px"></div>`+
@@ -2122,7 +2153,7 @@ function renderPerfil(el){
   const sel=(id,opts,v,lab)=>`<label class="fl"><span>${esc(t(lab))}</span><select class="field" id="${id}">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
   const inp=(id,v,lab,attr)=>`<label class="fl"><span>${esc(t(lab))}</span><input class="field" id="${id}" value="${esc(v||'')}" ${attr||''}></label>`;
   const ccs=D.COUNTRIES.filter(c=>c.cc).map(c=>[c.cc,`+${c.cc} ${cname(c)}`]).concat([['',t('Otro país')]]);
-  el.innerHTML=`<div class="head"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button><h1>${t('Mi perfil')}</h1></div>`+
+  el.innerHTML=`<div class="head"><button class="back">${icon('back')}<span>${t('Volver')}</span></button><h1>${t('Mi perfil')}</h1></div>`+
     `<div class="card prof"><div class="ph">${avatar(me,96)}${dentro?`<button class="cam" id="cam" aria-label="${t('Cambiar foto')}">${icon('camera')}</button>`:''}`+
       `<input type="file" id="foto" accept="image/*" hidden></div>`+
       `<b class="pn">${esc(me.nombre||t('Tu nombre'))}</b>`+
@@ -2271,7 +2302,7 @@ function renderSeguridad(){
   if(S.segView==='flow') return renderStep(el);
   if(S.segView==='done') return renderSegDone(el);
   const on='Notification' in window&&Notification.permission==='granted'&&store.get('segOn',false), dep=store.get('segDep','');
-  el.innerHTML=`<div class="head"><a class="back" href="#ayuda" aria-label="${t('Volver')}">${icon('back')}</a><h1>${t('Seguridad')}</h1></div>`+
+  el.innerHTML=`<div class="head"><a class="back" href="#ayuda">${icon('back')}<span>${t('Volver')}</span></a><h1>${t('Seguridad')}</h1></div>`+
     `<p class="small" style="margin:-6px 4px 16px">${t('Robos, abusos, violencia y accidentes reportados en tu zona. Las emergencias por lluvia y los pedidos de socorro están en Ayuda.')}</p>`+
     `<div class="pc2 vseg"><div><div class="segtypes">${SEG.slice(0,4).map(x=>`<button class="st" data-t="${x[0]}">${esc(t(x[1]))}</button>`).join('')}</div>`+
     `<button class="btn" id="srep" style="margin-top:12px">${t('Reportar un hecho')}</button>`+

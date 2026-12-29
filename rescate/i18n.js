@@ -1084,6 +1084,10 @@ const PT = {
 'Sin conexión. Las llamadas y la guía funcionan igual.':'Sem conexão. As ligações e o guia continuam funcionando.',
 'Todavía no enviado. Quedó guardado en este teléfono y seguimos intentando.':'Ainda não enviado. Ficou salvo neste celular e continuamos tentando.',
 'Todavía no enviado. Sin conexión: quedó guardado en este teléfono y sale solo cuando vuelva la señal, con la app abierta.':'Ainda não enviado. Sem conexão: ficou salvo neste celular e é enviado sozinho quando o sinal voltar, com o app aberto.',
+'Escuchar':'Ouvir',
+'Detener':'Parar',
+'Avance':'Progresso',
+'Agranda los textos y los botones, y aumenta el contraste.':'Aumenta os textos e os botões e reforça o contraste.',
 };
 
 const EN = {
@@ -2165,6 +2169,11 @@ const EN = {
 'Sin conexión. Las llamadas y la guía funcionan igual.':'Offline. Calls and the guide still work.',
 'Todavía no enviado. Quedó guardado en este teléfono y seguimos intentando.':'Not sent yet. It is saved on this phone and we keep trying.',
 'Todavía no enviado. Sin conexión: quedó guardado en este teléfono y sale solo cuando vuelva la señal, con la app abierta.':'Not sent yet. Offline: it is saved on this phone and sends itself when the signal returns, with the app open.',
+'Escuchar':'Listen',
+'Detener':'Stop',
+'Avance':'Progress',
+'Letra grande':'Large text',
+'Agranda los textos y los botones, y aumenta el contraste.':'Makes text and buttons bigger and increases the contrast.',
 };
 
 const DICT = { es:null, pt:PT, en:EN };

@@ -229,7 +229,7 @@ select.field{appearance:none;-webkit-appearance:none;font-size:17px;padding-righ
 .m-legend .lb{display:flex;border-radius:4px;overflow:hidden}
 .m-legend .lb i{width:13px;height:8px}
 .m-legend .lk{display:flex}
-.m-legend .lk span{width:13px;font-size:9px;color:var(--ink3)}
+.m-legend .lk span{width:13px;font-size:10.5px;color:var(--ink3)}
 .m-stamp{position:absolute;right:12px;bottom:8px;font-size:11px;color:var(--ink3);z-index:2;pointer-events:none;text-shadow:0 1px 2px rgba(255,255,255,.9)}
 #map.sat .m-stamp{color:#eef2f7;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .m-pop{position:absolute;z-index:4;padding:12px 14px 6px;min-width:190px}
@@ -285,7 +285,7 @@ select.field{appearance:none;-webkit-appearance:none;font-size:17px;padding-righ
 .dia .di svg{width:30px;height:30px}
 .dia .dt b{font-size:19px;font-weight:600}
 .dia .dt{display:block;font-size:15px;color:var(--ink2)}
-.dia .dx{display:block;font-size:12.5px;line-height:1.35;color:var(--ink2);margin-top:5px}
+.dia .dx{display:block;font-size:13px;line-height:1.35;color:var(--ink2);margin-top:5px}
 .fuente{font-size:12.5px;color:var(--ink3);padding:6px 4px 2px;line-height:1.4}
 /* --- NIVEL DE LOS RÍOS --- */
 .card.rio{margin-bottom:10px}
@@ -544,7 +544,22 @@ img{-webkit-user-drag:none;pointer-events:none}
   align-items:center;justify-content:center;gap:5px;background:none;border:0;cursor:pointer}
 .burger i{display:block;width:19px;height:1.8px;border-radius:2px;background:var(--ink);transition:transform .22s ease}
 .burger[aria-expanded="true"] i:first-child{transform:translateY(3.4px) rotate(45deg)}
-.burger[aria-expanded="true"] i:last-child{transform:translateY(-3.4px) rotate(-45deg)}
+.burger[aria-expanded="true"] i:nth-child(2){transform:translateY(-3.4px) rotate(-45deg)}
+/* accesibilidad: nada que se toque mide menos de 44 px, ningún ícono va sin texto */
+#burger{width:48px;height:44px;margin-left:-10px;gap:4px} #burger span{font-size:11px;line-height:12px;color:var(--ink);margin-top:2px}
+#top .acct{min-height:44px} #top .acct.av{width:44px;height:44px} .fuente a{display:inline-block;padding:14px 0;margin:-8px 0} .head .back{width:44px;height:44px} .lnk,.flinks .lnk{min-height:44px;display:inline-flex;align-items:center} .lnk[hidden]{display:none} .sos a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.langs button,.chips.sel button,.chips button,.seg button,.tgl,.seg.tabs3 button,.seg.pills button,#salida{min-height:44px!important}
+.bot-top .back,.head .back{width:auto;min-width:44px;padding-right:6px;gap:2px} .back span{font-size:15px;font-weight:600}
+.oir{display:none;align-self:flex-start;justify-self:start;width:max-content;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;margin:0 0 16px;border-radius:980px;background:rgba(242,244,247,.1);color:var(--ink);font-size:15px;font-weight:600} .oir .i{width:20px;height:20px} .voz .oir{display:inline-flex} .oir.on{background:var(--ink);color:#05070b}
+.say+.oir{margin-top:-8px}
+.grande .cstats{grid-template-columns:1fr} @media(max-width:360px){.grande .ct .lg{display:none}}
+/* "Letra grande": todo más grande y con más contraste. El mapa conserva su medida para que el toque caiga donde corresponde */
+.grande .tab:not(#t-mapa),.grande #sheet>.card{zoom:1.15} .grande .pymap,.grande #calle{zoom:.8696}
+.grande .lg-lb{font-size:13px!important;line-height:14px!important}
+.grande,.contraste{--ink:#fff!important;--ink2:#dfe5ec!important;--ink3:#c5cdd7!important;--line:rgba(242,244,247,.5)!important;--hair:rgba(242,244,247,.38)!important;--blue:#9cc2ff!important;--red:#ff9a9a!important}
+.grande .card,.contraste .card,.grande .opt,.contraste .opt{background:#0f1520;box-shadow:inset 0 0 0 1px rgba(242,244,247,.5)} .grande .opt.on,.contraste .opt.on{box-shadow:inset 0 0 0 3px #9cc2ff}
+/* teléfono con poca memoria, ahorro de datos o señal 2G: sin vidrio ni movimiento */
+.liviano *,.liviano *::before,.liviano *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;transition:none!important} .liviano .lg-base,.liviano #top,.liviano #offline{background:#0b1018!important} .liviano #sheet>.card{background:#0f1520!important}
 .menu h2{font-size:22px;letter-spacing:-.022em;margin:2px 0 14px}
 .menu .eyebrow{margin-top:18px}
 .langs{display:flex;gap:7px;margin-bottom:4px}
@@ -637,7 +652,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 :root{color-scheme:dark;
   --sf:Arial,Helvetica,"Liberation Sans",sans-serif;
   --bg:#05070b; --ink:#f2f4f7; --ink2:#a3adb9; --ink3:#87919e;
-  --blue:#6ba1fa; --btn:#3b7bea; --red:#ff7070; --rojo:#c8202b; --green:#5fd08a; --orange:#e8b04a;
+  --blue:#6ba1fa; --btn:#2f6bdc; --red:#ff7070; --rojo:#c8202b; --green:#5fd08a; --orange:#e8b04a;
   --hair:rgba(242,244,247,.12); --line:rgba(255,255,255,.14);
   --glass:radial-gradient(120% 90% at 0% 0%,rgba(52,104,170,.20),rgba(52,104,170,0) 60%),rgba(15,19,26,.72);
   --gsh:0 0 0 1px var(--line),0 14px 40px -12px rgba(0,0,0,.5);
@@ -645,7 +660,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 body{background:var(--bg);background-image:linear-gradient(180deg,#0a1626 0%,#08111c 160px,#05070b 460px);background-attachment:scroll;background-repeat:no-repeat}
 h1,h2,h3,.hero h1,.say h1,.big b{font-weight:400;letter-spacing:-.02em}
 h1{font-size:35px} .say h1{font-size:31px;line-height:1.15} .hero h1{font-size:42px} h2{font-size:25px} h3{font-size:19px}
-.eyebrow,.m-legend .lt,.dia .dn,.cst small{font-weight:400;letter-spacing:.24em;text-transform:uppercase;font-size:11.5px;color:var(--ink2)}
+.eyebrow,.m-legend .lt,.dia .dn,.cst small{font-weight:400;letter-spacing:.24em;text-transform:uppercase;font-size:12.5px;color:var(--ink2)} .eyebrow,.m-legend .lt,.dia .dn,.cst small{letter-spacing:.16em}
 .cst small,.dia .dn{letter-spacing:.12em}
 .glass,.card,.opt,.st,.agree,.resc{border-radius:18px}
 .field,.form .field{border-radius:10px;background:rgba(5,7,11,.55);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -734,7 +749,7 @@ html{overscroll-behavior-y:none;scrollbar-gutter:stable} body{overscroll-behavio
 .bot-foot{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;padding-bottom:4px}
 .bot-foot:not(:empty)::before{content:"";position:absolute;z-index:-1;inset:0 -18px -80px;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,11,0),#05070b 26px)}
 .bot-foot .btn:disabled{opacity:1;background:#14264a;color:#97a3b3}
-.lg-bar{height:54px} .lg-tab{gap:2px} .lg-ic svg{width:20px;height:20px} .lg-lb{font-size:10px;line-height:11px;font-weight:500;letter-spacing:0}
+.lg-bar{height:54px} .lg-tab{gap:2px} .lg-ic svg{width:20px;height:20px} .lg-lb{font-size:12px;line-height:13px;font-weight:500;letter-spacing:0}
 .lg-base{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07) 55%,rgba(255,255,255,.11)),rgba(14,19,27,.7);
   -webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);
   box-shadow:0 12px 34px -8px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.2)}
@@ -841,7 +856,7 @@ section.tab.entra{animation:aparece .26s ease-out}
 .m-sat i{display:flex} .m-sat .i{width:18px;height:18px}
 #sheet .card .card{border-radius:14px;padding:0;background:rgba(242,244,247,.04);max-height:none;overflow:hidden}
 .menu .disc{color:var(--ink2);font-size:14px}
-.btn.pronto{opacity:.55;margin-top:10px;cursor:not-allowed} #pronto{min-height:1.4em;margin:10px 0 4px;color:var(--ink)}
+.btn.pronto{opacity:.85;margin-top:10px;cursor:not-allowed} #pronto{min-height:1.4em;margin:10px 0 4px;color:var(--ink)}
 /* puerta de entrada */
 #puerta{position:fixed;inset:0;z-index:50;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(120% 70% at 78% 10%,#12243c 0%,#070a10 55%,#05070b 100%)}
 #puerta[hidden]{display:none}
@@ -866,7 +881,7 @@ section.tab.entra{animation:aparece .26s ease-out}
 .avp p[data-msg]:empty{display:none}
 .vn{margin:6px 0 0;font-size:14.5px;font-weight:500;color:var(--blue)}
 .vc.otro{opacity:.62}
-#salida{position:fixed;z-index:39;right:12px;top:calc(64px + env(safe-area-inset-top));min-height:40px;padding:0 16px;border-radius:980px;background:#0f1520;color:var(--ink);font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(242,244,247,.4),0 6px 18px rgba(0,0,0,.4)} #salida[hidden]{display:none} .sens-alto #t-ayuda{padding-top:52px} button#mdis.card.act{padding:16px 18px!important} #mdis b{color:var(--ink)}
+#salida{position:fixed;z-index:39;right:12px;top:calc(64px + env(safe-area-inset-top));min-height:40px;padding:0 16px;border-radius:980px;background:#0f1520;color:var(--ink);font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(242,244,247,.4),0 6px 18px rgba(0,0,0,.4)} #salida[hidden]{display:none} .sens-alto #t-ayuda{padding-top:52px} button#mdis.card.act,button#mgra.card.act{padding:16px 18px!important} #mdis b,#mgra b{color:var(--ink)}
 .sens .bot-top{padding-right:132px} .sens .head{padding-right:132px}
 .priv{padding:16px 18px;margin:14px 0;text-align:left} .priv ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14.5px;color:var(--ink2);line-height:1.45}
 .estr{display:flex;gap:8px;margin:10px 0 12px} .estr button{flex:1;min-height:46px;border-radius:12px;background:rgba(242,244,247,.08);color:var(--ink);font-size:17px;font-weight:600} .estr button.on{background:var(--btn);color:#fff}
@@ -899,7 +914,7 @@ section.tab.entra{animation:aparece .26s ease-out}
   <div class="brand"><img src="icons/logo.png" alt=""><i class="bar"></i><div class="w"><b>RESCATE</b><span>PARAGUAY</span></div></div>
 </div>
 
-<header id="top"><div class="in"><button id="burger" class="burger" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i></button><img src="icons/logo.png" alt=""><b>rescate.py</b><nav id="navpc" aria-label="Secciones"></nav><button id="acct" class="acct" type="button"></button></div></header>
+<header id="top"><div class="in"><button id="burger" class="burger" type="button" aria-label="Menú" aria-expanded="false"><i></i><i></i><span>Menú</span></button><img src="icons/logo.png" alt=""><b>rescate.py</b><nav id="navpc" aria-label="Secciones"></nav><button id="acct" class="acct" type="button"></button></div></header>
 <div id="offline" hidden></div>
 
 <main>
