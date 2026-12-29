@@ -1,4 +1,5 @@
 // Mapa mundial contínuo: do globo até a rua, com ruas, relevo e prédios reais carregados conforme a aproximação.
+import {temAvioes} from './avioes.js';
 import * as ML from './lib/maplibre-gl.mjs';
 import {Protocol} from './lib/pmtiles.js';
 import {criarRotas,lonlat} from './rotas.js';
@@ -12,7 +13,7 @@ const inclina=zm=>zm<4?0:zm<12.5?(zm-4)/8.5*32:zm<15.5?32+(zm-12.5)/3*26:58;
 
 export const VISTAS={mundo:{center:[-54.6,-8],zoom:1.9,bearing:0},pais:{center:[-57.3,-23.9],zoom:5.7,bearing:0},cidade:{center:[-54.6085,-25.5125],zoom:15,bearing:-28},fronteira:{center:[-54.6022,-25.5096],zoom:16.1,bearing:62}};
 
-export async function criarMapa({alvo,inicio,movel,idioma,aoCamera,aoMover}){
+export async function criarMapa({alvo,inicio,movel,idioma,aoCamera,aoAviao,aoMover}){
   const [rel,rotas]=await Promise.all([versao(),criarRotas()]);
   ML.setWorkerUrl(new URL('./lib/maplibre-gl-worker.mjs',import.meta.url).href);
   const pm=new Protocol();ML.addProtocol('pmtiles',pm.tile);
@@ -74,6 +75,14 @@ export async function criarMapa({alvo,inicio,movel,idioma,aoCamera,aoMover}){
   m.on('click','cam-g',async e=>{const f=e.features[0],q=await m.getSource('cams').getClusterExpansionZoom(f.properties.cluster_id);ir({center:f.geometry.coordinates,zoom:Math.max(q+.4,m.getZoom()+1.5)})});
   let espera;m.on('moveend',()=>{clearTimeout(espera);espera=setTimeout(()=>{const c=m.getCenter();aoMover({lon:c.lng,lat:c.lat,zoom:m.getZoom()})},350)});
 
+  /* aviões ao vivo */
+  {const k=document.createElement('canvas');k.width=k.height=48;const x=k.getContext('2d');x.fillStyle='#FFD66B';x.strokeStyle='#05070B';x.lineWidth=2;x.lineJoin='round';
+    x.beginPath();for(const[i,[a,b]]of[[24,3],[27,9],[27,18],[45,29],[45,33],[27,28],[26,38],[32,43],[32,46],[24,44],[16,46],[16,43],[22,38],[21,28],[3,33],[3,29],[21,18],[21,9]].entries())i?x.lineTo(a,b):x.moveTo(a,b);x.closePath();x.fill();x.stroke();m.addImage('aviao',x.getImageData(0,0,48,48),{pixelRatio:2})}
+  m.addSource('avioes',{type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:temAvioes?'<a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol (ODbL)</a>':''});
+  m.addLayer({id:'avioes',type:'symbol',source:'avioes',layout:{'icon-image':'aviao','icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-pitch-alignment':'viewport','icon-size':z(1,.3,4,.55,9,1),'icon-allow-overlap':true}});
+  m.on('mouseenter','avioes',()=>{m.getCanvas().style.cursor='pointer'});m.on('mouseleave','avioes',()=>{m.getCanvas().style.cursor=''});m.on('click','avioes',e=>aoAviao(e.features[0].properties.id));
+  const area=()=>{const z0=m.getZoom();if(z0<4.5)return null;const c=m.getCenter();return{lat:c.lat,lon:((c.lng+540)%360)-180,raio:z0<7?250:z0<9?150:75}}; // raio em milhas náuticas; 250 é o máximo da fonte
+
   /* trânsito ao vivo (TomTom): só entra no mapa com a chave de quem usa */
   let relogio=0,chaveT='';const urlT=()=>`https://api.tomtom.com/traffic/map/4/tile/flow/relative/{z}/{x}/{y}.pbf?key=${encodeURIComponent(chaveT)}&t=${Math.floor(Date.now()/12e4)}`;
   function transito(chave,erro){clearInterval(relogio);if(m.getLayer('transito'))m.removeLayer('transito');if(m.getSource('transito'))m.removeSource('transito');chaveT=chave;if(!chave)return;
@@ -98,7 +107,8 @@ export async function criarMapa({alvo,inicio,movel,idioma,aoCamera,aoMover}){
   visivelSim();
   return{mapa:m,ir,vista:n=>ir({...VISTAS[n],zoom:VISTAS[n].zoom-(movel?(n==='mundo'?.8:n==='pais'?.75:.9):0)}),zoom:d=>m.zoomTo(m.getZoom()+d),nomear,cids,paisN,transito,
     focar:(x,zz)=>ir({center:lonlat(x,zz),zoom:16.2,bearing:m.getBearing()}),
-    camada(n,v){const g={cameras:['cam-g','cam-n','cam-1'],transito:['transito'],predios:['predios']}[n];if(n==='sim'){camadas.sim=v;visivelSim();desenhaRotas()}else for(const l of g)if(m.getLayer(l))m.setLayoutProperty(l,'visibility',v?'visible':'none')},
+    camada(n,v){const g={cameras:['cam-g','cam-n','cam-1'],transito:['transito'],avioes:['avioes'],predios:['predios']}[n];if(n==='sim'){camadas.sim=v;visivelSim();desenhaRotas()}else for(const l of g)if(m.getLayer(l))m.setLayoutProperty(l,'visibility',v?'visible':'none')},
+    area,avioes(l){m.getSource('avioes').setData({type:'FeatureCollection',features:l.map(a=>({type:'Feature',properties:{id:a.id,r:a.rumo||0},geometry:{type:'Point',coordinates:[a.lon,a.lat]}}))})},
     cameras(l,sel){m.getSource('cams').setData({type:'FeatureCollection',features:l.map(c=>({type:'Feature',properties:{id:c.id,sel:c.id===sel?1:0},geometry:{type:'Point',coordinates:[c.lon,c.lat]}}))})},
     noPerto:rotas.noPerto,distancia:(id,no)=>rotas.rota(unid.get(id).no,no)?.l??1e9,
     porNos(lista){for(const n of lista)marca(el('div','rot no '+(n.fase===1?'forte':''),`<b>${n.nome}</b><i data-tx="fase${n.fase}"></i>`),[n.lon,n.lat])},

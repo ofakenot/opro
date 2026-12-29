@@ -124,3 +124,4 @@ tr.crit td{background:rgba(220,60,61,.2);color:#ffd9d8}tr.crit td{padding-top:7p
 
 /* a cena atual mantém o texto escuro também com o mouse em cima */
 #cenas button[aria-current=true]:hover{color:#05141f}
+@media(max-width:980px){#camadas{right:62px;overflow-x:auto;scrollbar-width:none}#camadas button{flex:none}}
