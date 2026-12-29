@@ -101,12 +101,12 @@ const SITS = [
 
 const VULN = [['bebes','Bebés de 0 a 2'],['ninos','Niños'],['mayores','Adultos mayores'],
   ['embarazada','Embarazada'],['movilidad','Movilidad reducida'],['enferma','Persona enferma'],
-  ['animales','Animales']];
+  ['animales','Animales'],['no_aplica','Ninguna de estas']];
 const DONDE = [['casa','Seguimos en la casa'],['vecino','En casa de un vecino'],
   ['familiar','En casa de un familiar'],['albergue','En un albergue'],['calle','En la calle'],
   ['techo','Sobre el techo o atrapados']];
 const AGUA = [['patio','Patio'],['tobillo','Tobillo'],['rodilla','Rodilla'],['cintura','Cintura'],
-  ['pecho','Pecho o más']];
+  ['pecho','Pecho o más'],['no_aplica','No aplica, no hay agua']];
 const DESDE = [['hoy','Hoy'],['1d','1 día'],['2-3d','2-3 días'],['4-7d','4-7 días'],
   ['mas-semana','Más de una semana']];
 const EDAD = [['nino','Niño o niña'],['adolescente','Adolescente'],['adulto','Adulto'],
@@ -115,11 +115,28 @@ const VISTO = [['hoy','Hoy'],['ayer','Ayer'],['2-3d','Hace 2 o 3 días'],['mas',
 const NEEDS = [['agua','Agua potable'],['comida','Comida'],['chapa','Chapa o carpa'],
   ['colchon','Colchón o frazada'],['remedio','Remedio'],['panal','Pañal o leche'],
   ['dormir','Lugar donde dormir'],['bote','Bote para salir'],['luz','Que vuelva la luz'],
-  ['ropa','Ropa'],['limpieza','Limpieza e higiene'],['animales','Ayuda para animales']];
+  ['ropa','Ropa'],['limpieza','Limpieza e higiene'],['animales','Ayuda para animales'],['otro','Otra cosa, ya la conté']];
 const RECURSOS = [['bote','Bote'],['4x4','Vehículo alto o 4x4'],['camion','Camión o flete'],
   ['generador','Generador'],['alojar','Puedo alojar'],['agua','Agua o bidones'],
   ['comida','Comida'],['chapa','Chapa o materiales'],['salud','Soy personal de salud'],
   ['motosierra','Motosierra'],['drone','Drone'],['manos','Manos y tiempo']];
+
+/* quien quiere ayudar */
+const AYUDAS = [['presencial','Ayuda presencial'],['transporte','Transporte'],['alimentos','Alimentos'],['abrigo','Abrigo'],['salud','Salud'],
+  ['rescate','Rescate'],['logistica','Logística'],['insumos','Bienes o insumos'],['otro','Otro']];
+const DISPO = [['siempre','Todos los días'],['finde','Fines de semana'],['noche','De noche'],['emergencia','Sólo cuando haya una emergencia']];
+const ORGS = [['empresa','Empresa'],['ong','ONG o fundación'],['iglesia','Iglesia o pastoral'],['cooperativa','Cooperativa'],['comision','Comisión vecinal'],['publica','Institución pública'],['otra','Otra']];
+const ENTREGA = [['llevo','Lo llevo yo'],['retiran','Lo tienen que retirar'],['coordinar','A coordinar']];
+const MONEDAS = [['PYG','Guaraníes'],['USD','Dólares']];
+const MONTOS = {PYG:[['r1','Hasta 500.000 Gs.'],['r2','De 500.000 a 2.000.000 Gs.'],['r3','De 2.000.000 a 10.000.000 Gs.'],['r4','Más de 10.000.000 Gs.'],['a_definir','Todavía no sé']],
+  USD:[['r1','Hasta 100 dólares'],['r2','De 100 a 500 dólares'],['r3','De 500 a 2.000 dólares'],['r4','Más de 2.000 dólares'],['a_definir','Todavía no sé']]};
+const FRECUENCIA = [['unica','Una sola vez'],['mensual','Todos los meses'],['emergencia','Cuando haya una emergencia']];
+const METODO = [['transferencia','Transferencia'],['deposito','Depósito'],['efectivo','Efectivo'],['otro','Otro']];
+
+const RUBROS = [['alimentos','Alimentos'],['agua','Agua'],['abrigo','Abrigo'],['salud','Salud'],['transporte','Transporte'],['materiales','Materiales'],['otro','Otro']];
+const DENUNCIAS = {ayudante:[['dinero','Me pidió dinero'],['trato','Me trató mal o me hizo sentir inseguro'],['no_vino','Dijo que venía y no vino'],['datos','Usó mis datos para otra cosa'],['otro','Otro motivo']],
+  pedido:[['falso','El pedido parece falso'],['datos','El número no es de esa persona'],['trato','Me trataron mal o hubo peligro'],['otro','Otro motivo']]};
+const BUSQUEDA = {pending:'Recibido por el equipo',searching:'El equipo está buscando',found_ok:'El equipo tiene una respuesta',not_found:'Todavía no la encontramos',closed:'Cerrado'};
 
 const HAZARDS = {
   inundacion:{ t:'Inundación',       ic:'water' },
@@ -269,22 +286,23 @@ const DOC_NAMES = Object.fromEntries(COUNTRIES.flatMap(c=>c.docs).concat(FOREIGN
 const TERMS_DATE = '29 de diciembre de 2026';
 const TERMS = [
   ['Qué es Rescate Paraguay', 'Rescate Paraguay no es un servicio del gobierno. Es una institución de ayuda en emergencias, interconectada con los servicios públicos: recibe pedidos de ayuda, los ordena por prioridad y los entrega a los organismos públicos responsables. No responde pedidos, no envía rescates y no reemplaza al 911. Si hay peligro de vida, llamá al 911.'],
-  ['Qué datos pedimos', 'Nombre, nacionalidad, documento de identidad (cédula, CPF, DNI, pasaporte u otro), número de WhatsApp, ubicación del teléfono (obligatoria para pedir ayuda), dirección, la situación que estás viviendo y lo que necesitás. Nunca pedimos datos bancarios, contraseñas ni pagos.'],
+  ['Qué datos pedimos', 'Nombre, nacionalidad, documento de identidad (cédula, CPF, DNI, pasaporte u otro), número de WhatsApp, ubicación exacta del teléfono o, si el GPS no funciona, dirección completa con referencia, la situación que estás viviendo y lo que necesitás. Nunca pedimos datos bancarios, contraseñas ni pagos.'],
   ['Dirección IP', 'Cuando enviás un pedido de ayuda o te registrás como voluntario guardamos la dirección IP de tu conexión, tu proveedor de internet y la zona aproximada que les corresponde. Sirve para detectar pedidos falsos y como pista si no compartís tu ubicación. Para obtener esa zona, tu teléfono consulta un servicio externo (GeoJS), que recibe únicamente la dirección IP. La ve sólo el equipo que atiende los pedidos.'],
   ['Para qué se usan', 'Para que los organismos públicos del Estado paraguayo (Secretaría de Emergencia Nacional, Sistema 911, Bomberos, ANDE, ESSAP y Ministerio de Salud) puedan asistirte, y para el registro de personas que se explica abajo. No se usan para ningún otro fin: no se venden, no se comparten con empresas, partidos políticos ni terceros, y no se usan para publicidad.'],
-  ['Registro de personas', 'Rescate Paraguay guarda un registro con el nombre, el número y la dirección o el lugar de cada persona que entra con su cuenta, pide ayuda o se registra como voluntaria, y si pidió ayuda u ofreció ayudar. Lo administra el equipo de Rescate Paraguay (OPRO) y sirve para saber quién usó el servicio y poder contactarte por la emergencia. No incluye tu documento ni tu ubicación exacta. No se vende, no se comparte con empresas y no se usa para publicidad. Se borra cuando eliminás tu cuenta.'],
-  ['Ubicación obligatoria', 'Para enviar un pedido de ayuda es obligatorio compartir la ubicación de tu teléfono (GPS), porque sin ella no pueden encontrarte. Se toma una sola vez, cuando tocás "Compartir mi ubicación", y no te seguimos después. Al entrar a la app te pedimos el permiso y guardamos sólo el departamento donde estás, no el punto, para mandarte los avisos de esa zona. Si no das el permiso, el pedido no se puede enviar por la app: llamá al 911. Te mostramos el punto en un mapa para que lo confirmes. Si el teléfono no logra ubicarse, podés elegir el lugar de la lista. Si tocás "Ver la calle", las imágenes del mapa vienen de OpenStreetMap, que recibe tu IP y la zona que estás mirando.'],
-  ['Quién ve tu ubicación', 'Tu ubicación exacta sólo la reciben los organismos públicos que atienden tu pedido. Nunca se muestra en el mapa público ni en la búsqueda de personas. El mapa sólo muestra avisos agrupados por departamento.'],
-  ['Búsqueda de personas', 'Quien te busque por tu nombre o tu número puede ver únicamente si pediste ayuda, si ya te ayudaron, cuándo y en qué departamento. Nunca ve tu dirección, tu ubicación ni tu documento.'],
-  ['Voluntarios', 'Sólo si lo aceptás, voluntarios registrados con documento y WhatsApp pueden ver tu pedido (nombre de pila, ciudad o barrio, cantidad de personas y lo que necesitás) y contactarte para ayudarte. Nunca ven tu ubicación exacta ni tu documento. Si hay peligro de vida, tu pedido no se muestra a voluntarios. La app no avisa al 911 por vos: llamá al 911.'],
+  ['Registro de personas', 'Rescate Paraguay guarda un registro con el nombre, el número y la dirección o el lugar de cada persona que pide ayuda o se registra como voluntaria. Lo administra el equipo de Rescate Paraguay (OPRO) y sirve para saber quién usó el servicio y poder contactarte por la emergencia. No se vende, no se comparte con empresas y no se usa para publicidad. Se borra cuando eliminás tu cuenta.'],
+  ['Ubicación', 'Para enviar un pedido de ayuda hay que decir dónde estás, porque sin eso no pueden encontrarte. Usamos la ubicación de tu teléfono (GPS) sólo cuando tocás "Compartir mi ubicación" y al enviar, y no te seguimos después. Al entrar a la app te pedimos el permiso y guardamos sólo el departamento donde estás, no el punto, para mandarte los avisos de esa zona. Te mostramos el punto en un mapa para que lo confirmes. Si no das el permiso o el GPS no te ubica bien, podés enviar igual con la dirección completa y una referencia detallada, y el equipo la confirma con vos. Si tocás "Ver la calle", las imágenes del mapa vienen de OpenStreetMap, que recibe tu IP y la zona que estás mirando.'],
+  ['Quién ve tu ubicación', 'Tu ubicación exacta la ven el equipo y los organismos públicos que atienden tu pedido. Si aceptás que te contacten, también la persona aprobada que el equipo te asigne. Nunca se muestra en el mapa público. Cada vez que alguien abre tu contacto queda registrado quién fue y cuándo. El mapa sólo muestra avisos agrupados por departamento.'],
+  ['Búsqueda de personas', 'Si alguien te busca, le escribe al equipo. El equipo te pregunta primero a vos y sólo responde si aceptás. Nunca damos tu teléfono, dirección ni ubicación. Si buscás a alguien, guardamos tu nombre, tu WhatsApp y lo que cuentes de esa persona.'],
+  ['Voluntarios', 'Sólo si lo aceptás, las personas que el equipo aprobó para ayudar ven qué necesitás y en qué ciudad. Tu contacto (nombre, WhatsApp, dirección y ubicación) lo ve únicamente quien el equipo te asigne, y queda registrado cada vez que lo abre. Para aprobar a alguien pedimos cuenta de Google y documento. Nunca ven tu documento. Si hay peligro de vida, tu pedido no se muestra a voluntarios. La app no avisa al 911 por vos: llamá al 911.'],
   ['Notificaciones', 'Si activás los avisos guardamos la dirección que tu navegador usa para recibirlos y tu departamento, para mandarte sólo lo de tu zona. Los avisos de lluvia salen de la Dirección de Meteorología. Los de falta de luz, falta de agua e inundación pueden salir de lo que cuentan otras personas en la app: no son avisos oficiales. Los entrega el servicio de tu navegador (Google, Apple, Mozilla o Microsoft). El texto no incluye nombres ni teléfonos. Podés dejar de recibirlos cuando quieras. Un aviso puede demorar o no llegar: no dependas de él en una emergencia.'],
   ['Tu responsabilidad', 'Al enviar declarás que la información es verdadera. Un pedido falso quita recursos a personas en peligro real y puede tener consecuencias legales.'],
-  ['Cuánto tiempo se guardan', 'Los datos se guardan mientras dure la emergencia y el período de asistencia posterior, y luego se eliminan, salvo que la ley obligue a conservarlos.'],
-  ['Eliminar tu cuenta', 'Podés eliminar tu cuenta cuando quieras desde Mi perfil. Se borran tu nombre, número, documento, dirección, ubicación, IP y foto, tu registro de voluntario y tu lugar en el registro de personas. Si tenías un pedido abierto, se cierra. De tus pedidos queda un registro sin datos tuyos (fecha, departamento y qué se necesitaba). Si como voluntario viste el teléfono de alguien, queda anotado que esa consulta existió, sin tu nombre.'],
+  ['Cuánto tiempo se guardan', 'Cuando un pedido se cierra, guardamos tu contacto {dias} días más. Después el equipo borra tu nombre, teléfono, documento, dirección, ubicación e IP, y queda sólo una estadística sin datos tuyos, salvo que la ley obligue a conservarlos.'],
+  ['Si querés ayudar', 'Guardamos tu cuenta de Google, nombre, documento, RUC si tenés, WhatsApp, ciudad y lo que ofrecés, para que el equipo revise tu registro. Tu documento y tu RUC los ve sólo el administrador. Si ofrecés dinero, sólo anotamos tu intención: la app no recibe pagos ni pide datos bancarios. Usá los contactos que veas únicamente para ayudar.'],
+  ['Eliminar tu cuenta', 'Podés eliminar tu cuenta cuando quieras desde Mi perfil. Se borran tu nombre, número, documento, dirección, ubicación, IP y foto, tu registro de voluntario y tu lugar en el registro de personas. Si hiciste pedidos, el equipo recibe tu solicitud y hace el borrado; hasta entonces un pedido abierto sigue activo. De tus pedidos queda un registro sin datos tuyos (fecha, departamento y qué se necesitaba). Si como voluntario viste el teléfono de alguien, queda anotado que esa consulta existió, sin tu nombre.'],
   ['Tus derechos', 'Podés pedir ver, corregir o borrar tus datos al organismo que atendió tu pedido, conforme a la legislación paraguaya de protección de datos personales.'],
-  ['En tu teléfono', 'Si no hay señal, tu pedido queda guardado en este teléfono hasta que se pueda enviar. Tu nombre y número quedan guardados para no tener que escribirlos de nuevo.']
+  ['En tu teléfono', 'En este teléfono queda guardado el código de acceso de tu último pedido, para que puedas verlo. Si no hay señal, tu pedido queda guardado en este teléfono hasta que se pueda enviar. Tu nombre y número quedan guardados para no tener que escribirlos de nuevo.']
 ];
 
 self.SOS = { CONTACTS, CGROUPS, DISCLAIMER, COUNTRIES, FOREIGN_DOCS, DOC_NAMES, TERMS, TERMS_DATE, KIT_IMG:null, slug, DEPS, DECREE, CITIES, SECTORS, SITS, VULN, DONDE, AGUA, DESDE, EDAD,
-  VISTO, NEEDS, RECURSOS, HAZARDS, LEVELS, GUIDE, KIT, AHORA, AHORA_F };
+  VISTO, NEEDS, RECURSOS, AYUDAS, DISPO, ORGS, ENTREGA, MONEDAS, MONTOS, FRECUENCIA, METODO, RUBROS, DENUNCIAS, BUSQUEDA, HAZARDS, LEVELS, GUIDE, KIT, AHORA, AHORA_F };
 })();

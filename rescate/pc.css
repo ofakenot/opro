@@ -126,3 +126,4 @@ a.card,button.card,.card .li{color:var(--ink)}
   :root{--lado:32px} .pc2{gap:22px} .hero h1{font-size:56px} .big{padding:24px;min-height:260px} .big b{font-size:29px} .opts.grid{grid-template-columns:1fr 1fr}
 }
 @media (max-height:780px){ .hero{padding:34px 2px 30px} .big{min-height:250px} }
+#salida{top:92px;right:24px}

@@ -43,13 +43,13 @@ self.FICHA={
   nombre, tel, documento, hora, mapa, zonaIp, lista,
   pedido:p=>limpio([
     persona(p), contacto(p),
-    ['Lugar',[['Ciudad',p.ciu],['Departamento',p.dep],['Referencia',p.ref],
-      ['GPS',p.coords?`${p.coords.lat}, ${p.coords.lon} (${p.coords.ajustada?'punto marcado por la persona':'± '+p.coords.acc+' m'})${p.coords.fuera?' · fuera de Paraguay, puede pedir para otra persona':p.coords.confirmada===false?' · la persona dice que NO está ahí':p.coords.confirmada?' · confirmado por la persona':''}`:p.gpsFalla?'El teléfono no logró ubicarse':'No compartió su ubicación'],['Mapa',mapa(p.coords)]]],
+    ['Lugar',[['Ciudad',p.ciu],['Departamento',p.dep],[p.fuente?'Dirección':'',p.fuente?p.dir:''],['Referencia',p.ref],['Cómo se ubicó',p.fuente==='gps'?'Con el GPS del teléfono':p.fuente==='manual'?'Escrita a mano: confirmar antes de mover un equipo':''],['Ubicación confirmada',p.fuente?(p.ubicada?'Sí, por el equipo':'Todavía no'):''],
+      ['GPS',p.coords?`${p.coords.lat}, ${p.coords.lon} (${p.coords.ajustada?'punto marcado por la persona':'± '+p.coords.acc+' m'})${p.coords.fuera?' · fuera de Paraguay, puede pedir para otra persona':p.coords.confirmada===false?' · la persona dice que NO está ahí':p.coords.confirmada?' · confirmado por la persona':''}${p.coords.at?' · leído '+hora(p.coords.at):''}`:p.fuente?'Sin lectura del GPS':p.gpsFalla?'El teléfono no logró ubicarse':'No compartió su ubicación'],['Mapa',mapa(p.coords)]]],
     ['Emergencia',[['Prioridad',PRIO[p.prio]||'Normal'],['Situación',(p.sitLabels||[p.sitLabel]).filter(Boolean).join(', ')],
-      ['Necesita',lista(D.NEEDS,p.needs)],['Altura del agua',lbl(D.AGUA,p.agua)],['Desde',lbl(D.DESDE,p.desde)],
+      ['Necesita',lista(D.NEEDS,p.needs)],['Altura del agua',lbl(D.AGUA,p.agua)],['Desde',lbl(D.DESDE,p.desde)],['Lo que contó',p.detalle],
       ['Persona que falta',p.desaparecido?[nombre(p.desaparecido.nombre),lbl(D.EDAD,p.desaparecido.edad),p.desaparecido.visto&&'visto: '+lbl(D.VISTO,p.desaparecido.visto)].filter(Boolean).join(' · '):''],
       ['Servicio que corresponde',p.sectorNombre],['Pedido el',hora(p.ts)]]],
-    ['Grupo',[['Personas',String(p.ppl||1)],['Hay',lista(D.VULN,p.vuln)],['Dónde están',lbl(D.DONDE,p.donde)],
+    ['Grupo',[['Personas',String(p.ppl||1)],['Hay',lista(D.VULN,p.vuln)],['Necesitan cuidado especial',p.nvuln!=null?String(p.nvuln):''],['Dónde están',lbl(D.DONDE,p.donde)],
       ['Voluntarios',p.visibleVoluntarios?'Acepta que la contacten':'Sólo el equipo']]],
     conexion(p)]),
   voluntario:v=>limpio([
