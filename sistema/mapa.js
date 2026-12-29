@@ -1,5 +1,6 @@
 // Mapa mundial contínuo: do globo até a rua, com ruas, relevo e prédios reais carregados conforme a aproximação.
 import {temAvioes} from './avioes.js';
+import {RELE} from './config.js';
 import * as ML from './lib/maplibre-gl.mjs';
 import {Protocol} from './lib/pmtiles.js';
 import {criarRotas,lonlat} from './rotas.js';
@@ -84,7 +85,7 @@ export async function criarMapa({alvo,inicio,movel,idioma,aoCamera,aoAviao,aoMov
   const area=()=>{const z0=m.getZoom();if(z0<4.5)return null;const c=m.getCenter();return{lat:c.lat,lon:((c.lng+540)%360)-180,raio:z0<7?250:z0<9?150:75}}; // raio em milhas náuticas; 250 é o máximo da fonte
 
   /* trânsito ao vivo (TomTom): só entra no mapa com a chave de quem usa */
-  let relogio=0,chaveT='';const urlT=()=>`https://api.tomtom.com/traffic/map/4/tile/flow/relative/{z}/{x}/{y}.pbf?key=${encodeURIComponent(chaveT)}&t=${Math.floor(Date.now()/12e4)}`;
+  let relogio=0,chaveT='';const urlT=()=>chaveT==='rele'?`${RELE}/transito/{z}/{x}/{y}?t=${Math.floor(Date.now()/12e4)}`:`https://api.tomtom.com/traffic/map/4/tile/flow/relative/{z}/{x}/{y}.pbf?key=${encodeURIComponent(chaveT)}&t=${Math.floor(Date.now()/12e4)}`;
   function transito(chave,erro){clearInterval(relogio);if(m.getLayer('transito'))m.removeLayer('transito');if(m.getSource('transito'))m.removeSource('transito');chaveT=chave;if(!chave)return;
     m.addSource('transito',{type:'vector',tiles:[urlT()],minzoom:5,maxzoom:18,attribution:'© TomTom'});
     m.addLayer({id:'transito',type:'line',source:'transito','source-layer':'Traffic flow',minzoom:5,layout:{'line-cap':'round','line-join':'round'},paint:{
