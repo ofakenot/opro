@@ -1,14 +1,13 @@
 // Aviões ao vivo pela rede aberta adsb.lol (ODbL 1.0). A OpenSky foi descartada: ela não responde a outros sites
 // nem a servidores de nuvem, e só é livre para uso não comercial.
-// RELE é o endereço do servidor em servidor/avioes-worker.js. Vazio, a camada não aparece.
-// Ao preencher, inclua o mesmo endereço no connect-src da Content-Security-Policy em index.html, senão o navegador bloqueia.
-const RELE='';
+// Precisa do servidor em servidor/opro-worker.js; sem ele a camada não aparece.
+import {RELE} from './config.js';
 export const temAvioes=!!RELE;
 export function criarAvioes({area,mostrar,estado}){
   let ligado=false,lista=new Map(),relogio=0,passo=0,quando=0,erro='',vez=0,longe=false;
   async function buscar(){clearTimeout(relogio);if(!ligado)return;const eu=++vez,a=area();let espera=30;longe=!a;
     if(document.hidden||!a){if(!a&&lista.size){lista=new Map();mostrar([])}estado();relogio=setTimeout(buscar,15000);return}
-    try{const r=await fetch(`${RELE}/${a.lat.toFixed(2)}/${a.lon.toFixed(2)}/${a.raio}`,{signal:AbortSignal.timeout(20000)});if(eu!==vez)return;
+    try{const r=await fetch(`${RELE}/avioes/${a.lat.toFixed(2)}/${a.lon.toFixed(2)}/${a.raio}`,{signal:AbortSignal.timeout(20000)});if(eu!==vez)return;
       if(!r.ok)throw Error(r.status===429?'cota':'falha');const d=await r.json();if(eu!==vez||!ligado)return;const agora=Date.now();lista=new Map();
       for(const s of d.ac||[])if(s.lat!=null&&s.lon!=null&&s.alt_baro!=='ground')lista.set(s.hex,{id:s.hex,voo:(s.flight||'').trim(),mat:s.r,tipo:s.t,lon:s.lon,lat:s.lat,alt:s.alt_baro*.3048,vel:s.gs*.514444,rumo:s.track,t:agora-1e3*(s.seen_pos||0)});
       erro='';quando=agora}
