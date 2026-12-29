@@ -12,6 +12,7 @@ self.CONFIG = {
   googleClientId : '586284054528-eqj93v7tee39b88g8cephqsme7afb68m.apps.googleusercontent.com',
   googleOrigins  : ['https://opro.ac','https://ofakenot.github.io'], // deben figurar en Google Cloud > Clientes > Orígenes de JavaScript
   vapidKey       : 'BN9YcgvRL8u1KVuHMKjA4QiijDqk8J8cmQz1SjgreZkzWBxyB5KS5a5orcyJiyBkE8BDZEM6HCOBZRvAsjori3E',
+  avisos         : false,         // true cuando el robot de avisos/ esté funcionando: muestra los botones de notificación
   emergencyTel   : '911',
   /* Colecta. La app no recibe dinero: sólo muestra adónde donar, sin pedir cuenta.
      Mientras no haya cuentas ni enlaces, los botones de Donar están bloqueados y dicen "Próximamente".

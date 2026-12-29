@@ -831,7 +831,28 @@ section.tab.entra{animation:aparece .26s ease-out}
 #sheet .card .card{border-radius:14px;padding:0;background:rgba(242,244,247,.04);max-height:none;overflow:hidden}
 .menu .disc{color:var(--ink2);font-size:14px}
 .btn.pronto{opacity:.55;margin-top:10px;cursor:not-allowed} #pronto{min-height:1.4em;margin:10px 0 4px;color:var(--ink)}
+/* puerta de entrada */
+#puerta{position:fixed;inset:0;z-index:50;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(120% 70% at 78% 10%,#12243c 0%,#070a10 55%,#05070b 100%)}
+#puerta[hidden]{display:none}
+.cerrada body{overflow:hidden}
+#puerta .pc{max-width:440px;min-height:100%;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}
+#puerta img{width:72px;height:72px;object-fit:contain;margin:18px 0 10px}
+#puerta h1{font-size:32px;font-weight:400;margin-bottom:14px}
+.pf{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.pf b{font-size:17px;font-weight:600}
+.pf p{font-size:15px;line-height:1.4;color:var(--ink2);margin-top:3px}
+.pf .pi{flex:0 0 40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:rgba(107,161,250,.14);color:var(--blue)}
+.pf.ok .pi{background:rgba(95,208,138,.15);color:var(--green)}
+.pa{margin-top:16px;display:grid;gap:10px}
+.pm{font-size:15px;line-height:1.45;color:var(--ink)}
+.pe{margin-top:26px;text-align:center}
+.pe .lnk{margin:12px auto 0;display:flex}
 /* Yo voy, ciudad tocada y Qué hago ahora? */
+.avp{padding:16px 18px;margin:14px 0 0;text-align:left}
+.avp b{font-size:16px;font-weight:600}
+.avp p{margin:6px 0 12px}
+.avp p[data-msg]{margin:10px 0 0}
+.avp p[data-msg]:empty{display:none}
 .vn{margin:6px 0 0;font-size:14.5px;font-weight:500;color:var(--blue)}
 .vc.otro{opacity:.62}
 .vc.voy{box-shadow:inset 0 0 0 1.5px var(--blue)}

@@ -351,6 +351,11 @@ const FN={
     await commit([W.set(`push/${id}`,{uid:a.uid,sub,tema:tema||'clima',dep:dep||null,ts:now()})]);
     return {ok:true};
   },
+  async push_unsubscribe({endpoint,temas}){
+    if(!S.get()) return {ok:true};
+    for(const tema of temas) await commit([W.del(`push/${await sha(endpoint+'|'+tema)}`)]).catch(()=>{});   // si no existe, la regla lo rechaza
+    return {ok:true};
+  },
   /* Google: la credencial de Google Identity Services se cambia por una sesión de Firebase.
      Si había sesión anónima, se vincula para no perder lo ya enviado. */
   async google_login({credential}){

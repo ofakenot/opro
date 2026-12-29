@@ -16,6 +16,7 @@ const WAVES='M3 17c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2
 const IC={
   phone:'M5 4h3.5l1.8 4.4-2.3 1.4a11 11 0 0 0 6.2 6.2l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z',
   map:'M9 4L3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20',
+  pin:'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11zM9.7 10a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 0 0-4.6 0',
   bell:'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20.5a2 2 0 0 0 4 0',
   lifebuoy:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6',
   book:'M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z',
@@ -205,6 +206,9 @@ const currentTab=()=>{ const h=(location.hash||'').slice(1); return PAGS.include
 /* fundido de entrada: sólo al cambiar de pantalla, no cuando se refrescan los datos */
 function entrar(el){ el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); clearTimeout(el._e); el._e=setTimeout(()=>el.classList.remove('entra'),300); }
 function route(){
+  // al tocar una notificación
+  const n=location.hash; if(n==='#pedido'||n==='#voluntario'){ history.replaceState(null,'','#ayuda'); S.F=null;
+    S.view=n==='#pedido'?'cuenta':store.get('vol',null)?'ayudar':'home'; }
   const k=currentTab(), otra=k!==S.tab; S.tab=k; if(TB) TB.set(k);
   $$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));
   if(k==='mapa') renderMapa();
@@ -217,7 +221,7 @@ function route(){
   if(k==='seguridad') renderSeguridad();
   if(k!=='ayuda'||S.view!=='cuenta') stopPoll();
   if(otra&&!(k==='ayuda'&&S.view==='flow')) entrar($('#t-'+k));
-  window.scrollTo(0,0);
+  window.scrollTo(0,0); if(S.puerta) puerta();
   if(location.hash==='#instalar'&&!S.inst&&!standalone()){ S.inst=true; if(isIOS()&&!enApp()) globoInstalar(); else hojaInstalar(); }   // dirección del código QR
 }
 function go(tab){ if(location.hash==='#'+tab) route(); else location.hash=tab; }
@@ -408,10 +412,10 @@ function avisosCard(){
     `<div class="card" style="margin-top:14px">`+
       `<h2 style="font-size:21px;margin-bottom:8px">${t('Alertas del tiempo')}</h2>`+
       `<p class="small" style="margin-bottom:16px">${t('Te avisamos cuando la Dirección de Meteorología emita un aviso de lluvia fuerte, tormenta, viento o inundación en cualquier región del Paraguay.')}</p>`+
-      `<button class="btn" id="subBtn"${on?' disabled':''}>${t(on?'Alertas activadas':'Activar alertas')}</button>`+
+      (on?`<div class="state ok">${icon('check-circle')}<span>${t('Alertas activadas')}</span></div>`:`<button class="btn" id="subBtn">${t('Activar alertas')}</button>`)+
       `<p class="small" id="subMsg" style="margin-top:12px"></p>`+
-      `<p class="small" style="margin-top:12px">${t('Revisamos los avisos cada 5 minutos con la app abierta. Ante un peligro, no esperes el aviso: llamá al 911.')}</p>`+
-      (on?`<p class="small" style="margin-top:8px">${t(store.get('alertsBg',false)?'Con la app cerrada, el teléfono decide cuándo revisar y el aviso puede tardar horas.':'Los avisos llegan mientras la app está abierta.')}</p>`:'')+
+      `<p class="small" style="margin-top:12px">${C.avisos?t('El aviso puede demorar o no llegar. Ante un peligro, no lo esperes: llamá al 911.'):t('Revisamos los avisos cada 5 minutos con la app abierta. Ante un peligro, no esperes el aviso: llamá al 911.')}</p>`+
+      (on?`<p class="small" style="margin-top:8px">${pushOn('clima')?t('Te llegan aunque la app esté cerrada.'):t(store.get('alertsBg',false)?'Con la app cerrada, el teléfono decide cuándo revisar y el aviso puede tardar horas.':'Los avisos llegan mientras la app está abierta.')}</p>`:'')+
     `</div>`;
 }
 const CLIMA_VIEWS=[['tiempo','El tiempo'],['avisos','Avisos'],['rios','Nivel de los ríos']];
@@ -434,23 +438,23 @@ function renderAlertas(){
     msg.innerHTML=`${t('En iPhone, las alertas funcionan con la app instalada.')} <button class="tl" id="ioshow">${t('Instalar la app')}</button>`;
     $('#ioshow').onclick=installApp;
   }
-  $('#subBtn',el).onclick=async()=>{
+  const sb=$('#subBtn',el); if(sb) sb.onclick=async()=>{
     if(!('Notification' in window)){ msg.textContent=t('Este navegador no permite notificaciones. Probá desde Chrome o instalando la app.'); return; }
     const p=await Notification.requestPermission();
     if(p!=='granted'){ msg.textContent=t('No diste permiso. Podés activarlo en los ajustes del navegador.'); return; }
-    store.set('alertsOn',true);
-    // los avisos ya vigentes no se notifican: sólo los nuevos
-    store.set('seen',S.alerts.map(alertId));
-    if('serviceWorker' in navigator){
-      try{ const reg=await navigator.serviceWorker.ready;
-        store.set('alertsBg',!!reg.periodicSync&&await reg.periodicSync.register('rescatepy-alerts',{minInterval:15*60e3}).then(()=>true,()=>false));
-        if(C.vapidKey&&reg.pushManager){ const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(C.vapidKey)});
-          if(API.on()) API.call('push_subscribe',{sub:sub.toJSON()}).catch(()=>{}); }
-        reg.active&&reg.active.postMessage({type:'seen',ids:S.alerts.map(alertId)});
-      }catch(_){}
-    }
+    await activarClima();
     renderAlertas();
   };
+}
+/* las alertas del tiempo se activan solas apenas hay permiso: no hace falta pasar por Clima > Avisos */
+async function activarClima(){
+  if(!store.get('alertsOn',false)){ store.set('alertsOn',true); store.set('seen',S.alerts.map(alertId)); }   // los vigentes no se repiten: sólo los nuevos
+  if(!('serviceWorker' in navigator)) return;
+  try{ const reg=await navigator.serviceWorker.ready;
+    store.set('alertsBg',!!reg.periodicSync&&await reg.periodicSync.register('rescatepy-alerts',{minInterval:15*60e3}).then(()=>true,()=>false));
+    if(C.avisos&&API.on()&&pushOk()&&!pushOn('clima')) await pushSub('clima').catch(()=>{});
+    reg.active&&reg.active.postMessage({type:'seen',ids:S.alerts.map(alertId)});
+  }catch(_){}
 }
 const alertId=a=>a.id||(a.key+a.hazard+a.desde);
 function b64u(s){ const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));
@@ -930,7 +934,7 @@ function renderConfirm(el){
   let main='';
   if(p.type==='pedido'){
     main=`<div class="eyebrow">${t('Pedido de rescate')}</div><div class="code">${esc(p.id)}</div>`+st+
-      `<p class="small" style="margin:14px 0">${t('Registrarlo no reemplaza la llamada. Si es urgente, llamá ahora.')}</p>`+callButtons(p.sector)+
+      `<p class="small" style="margin:14px 0">${t('Registrarlo no reemplaza la llamada. Si es urgente, llamá ahora.')}</p>`+callButtons(p.sector)+(state==='sent'?`<div id="ppush"></div>`:'')+
       waCodigo(p.id)+
       `<button class="btn ghost" id="seeCase" style="margin-top:8px">${t('Ver mi pedido de rescate')}</button>`+
       `<p class="small" style="margin-top:8px">${t('Desde otro teléfono entrás con tu WhatsApp y este código.')}</p>`;
@@ -942,6 +946,7 @@ function renderConfirm(el){
     `<h2 class="sub">${t('Contacto directo')}</h2>`+contactsHtml()+
     `<button class="btn ghost" id="home" style="margin-top:6px">${t('Volver al inicio')}</button>`+footer();
   bindFooter(el);
+  avisoPush($('#ppush',el),'pedido');
   $('#home').onclick=()=>{ S.view='home'; S.F=null; renderAyuda(); window.scrollTo(0,0); };
   const sc=$('#seeCase'); if(sc) sc.onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
 }
@@ -1278,7 +1283,7 @@ async function refrescarMio(){
   try{ const antes=estadoDe(ss), r=await fetchStatus(ss), cur=store.get('session',null);
     if(r&&cur&&cur.id===ss.id&&!anotarEstado(cur,r)&&estadoDe(cur)!==antes&&S.tab==='ayuda'&&S.view==='home') renderAyuda(); }catch(_){}
 }
-setInterval(refrescarMio,60e3);
+setInterval(refrescarMio,60e3); setTimeout(pushRenovar,8e3);
 function renderCuenta(el){
   const ss=store.get('session',null);
   const top=`<div class="bot"><div class="bot-top"><button class="back" aria-label="${t('Volver')}">${icon('back')}</button></div><div class="q">`;
@@ -1324,7 +1329,7 @@ function renderCuenta(el){
       `<h1>${t(off?'Tu pedido todavía no se envió':E.h)}</h1><p>${t(off?'Está guardado en este teléfono y se envía solo. Mientras tanto, llamá.':E.p)}</p>`+
       `<p class="rl" id="live" role="status"></p></div>`+
     (conf?`<button class="btn green" id="confY" style="margin-top:12px">${t('Sí, ya me ayudaron')}</button><button class="btn ghost" id="confN" style="margin:10px 0 14px">${t('No, todavía necesito ayuda')}</button>`:'')+
-    (fin?'':callButtons(ss.sector))+
+    (fin?'':callButtons(ss.sector))+(fin||off||!mio(ss)?'':`<div id="ppush"></div>`)+
     `<h2 class="sub">${t('Lo que informaste')}</h2><div class="card rv">`+
       (sits?row(t('Situación'),sits):'')+(ss.lugar?row(t('Lugar'),ss.lugar):'')+(ss.ref?row(t('Referencia'),ss.ref):'')+
       (ss.ppl?row(t('Personas'),String(ss.ppl)):'')+(ss.ts?row(t('Registrado'),cuando(ss.ts)):'')+`</div>`+
@@ -1333,6 +1338,7 @@ function renderCuenta(el){
     (fin?'':waCodigo(ss.id))+
     (fin||conf?'':`<button class="btn green" id="helped" style="margin-top:14px">${t('Ya me ayudaron')}</button>`)+
     `<button class="lnk" id="out" style="margin:12px auto 0;display:flex">${t('Salir de este teléfono')}</button></div></div>`;
+  avisoPush($('#ppush',el),'pedido');
   $('.back',el).onclick=()=>{ stopPoll(); S.view='home'; renderAyuda(); };
   const live=$('#live');
   const tick=async()=>{
@@ -1380,7 +1386,7 @@ function renderVoluntario(el){
     `<label class="fl pick"><span>${t('Región')}</span><select class="field" id="vdep"><option value="">${t('Elegí una región')}</option>${depOpts().map(o=>`<option value="${esc(o[0])}"${o[0]===dep?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`+
     (vol?`<button class="card pcard" id="vprof">${avatar(store.get('me',{}),48)}<span class="tx"><b>${esc(vol.nombre)}</b><span>${t('Voluntario')}${(vol.recursos||[]).length?' · '+esc(vol.recursos.map(v=>lbl(D.RECURSOS,v)).join(', ')):''}</span></span><span class="lnk">${t('Perfil')}</span></button>`
         :`<p class="small" style="margin:10px 4px 0">${t('Para contactar a alguien te registrás una sola vez con documento y WhatsApp.')}</p>`)+
-    `<div id="vlist" style="margin-top:14px"></div>`+
+    `<div id="vpush"></div><div id="vlist" style="margin-top:14px"></div>`+
     `<p class="small center" style="margin-top:16px">${t('Si hay peligro de vida, llamá al 911. Esos pedidos no aparecen en esta lista.')}</p>`+footer();
   bindFooter(el);
   $('.back',el).onclick=()=>{ S.view='home'; renderAyuda(); };
@@ -1390,6 +1396,7 @@ function renderVoluntario(el){
 }
 async function loadCases(){
   const box=$('#vlist'), dep=store.get('volDep',''); if(!box) return;
+  avisoPush($('#vpush'),dep&&store.get('vol',null)&&conGoogle()?'voluntario':null,dep);
   if(!dep){ box.innerHTML=''; return; }
   if(!API.on()){ box.innerHTML=`<div class="state q">${icon('info')}<span>${t('La lista de pedidos se activa cuando la app esté conectada al sistema de los organismos.')}</span></div>`; return; }
   if(!navigator.onLine){ box.innerHTML=`<div class="state q">${icon('wifi-off')}<span>${t('Necesitás conexión para ver los pedidos.')}</span></div>`; return; }
@@ -1424,6 +1431,44 @@ function caseCard(c){
 }
 /* mío mientras nadie lo haya tomado después: la hora guardada acá coincide con la del pedido */
 function esMia(c){ return c.por==='voy'&&Math.abs((store.get('voy',{})[c.id]||0)-Date.parse(c.actualizado))<60e3; }
+/* ---------- notificaciones con la app cerrada (las manda avisos/robot.mjs) ----------
+   'pedido': cambios de mi pedido. 'voluntario': pedidos nuevos en un departamento. Cada una se activa aparte. */
+const pushOk=()=>'Notification' in window&&'PushManager' in window&&'serviceWorker' in navigator;
+const pushOn=(tema,dep)=>{ const x=store.get('push',{})[tema], u=API.user(); return !!(x&&u&&x.uid===u.uid&&x.dep===(dep||null)&&pushOk()&&Notification.permission==='granted'); };
+async function pushSub(tema,dep){
+  const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(C.vapidKey)});
+  await API.call('push_subscribe',{sub:sub.toJSON(),tema,dep:dep?depName(dep):null});
+  const m=store.get('push',{}); m[tema]={uid:API.user().uid,dep:dep||null,ts:Date.now()}; store.set('push',m);
+}
+async function pushOff(temas){
+  const m=store.get('push',{}); temas.forEach(k=>delete m[k]); store.set('push',m);
+  try{ const reg=pushOk()&&await navigator.serviceWorker.getRegistration(), sub=reg&&await reg.pushManager.getSubscription();
+    if(sub) await API.call('push_unsubscribe',{endpoint:sub.endpoint,temas}); }catch(_){}
+}
+/* el teléfono puede cambiar su dirección de entrega: se vuelve a guardar una vez por día */
+function pushRenovar(){ const m=store.get('push',{});
+  for(const k in m) if(pushOn(k,m[k].dep)&&Date.now()-m[k].ts>864e5) pushSub(k,m[k].dep).catch(()=>{}); }
+function avisoPush(box,tema,dep){
+  if(!box) return; if(!C.avisos||!tema||!API.on()){ box.innerHTML=''; return; }
+  if(tema==='pedido'&&pushOk()&&Notification.permission==='granted'&&!pushOn(tema)&&!store.get('pushNo',false)&&!box.dataset.auto){
+    box.dataset.auto='1'; pushSub(tema).then(()=>avisoPush(box,tema),()=>{}); }
+  const on=pushOn(tema,dep), ios=isIOS()&&!standalone(), ped=tema==='pedido';
+  const tit=ped?t(on?'Te avisamos cuando cambie tu pedido':'Recibir un aviso cuando alguien vaya'):t(on?'Te avisamos de pedidos nuevos en':'Recibir avisos de pedidos nuevos en')+' '+esc(depName(dep));
+  box.innerHTML=`<div class="card avp"><b>${tit}</b><p class="small">${ios?t('En iPhone, los avisos llegan si la app está instalada en la pantalla de inicio.'):
+      ped?t('Llega aunque la app esté cerrada. Puede demorar: si es urgente, llamá al 911.'):t('Llega aunque la app esté cerrada, como mucho uno cada 10 minutos.')}</p>`+
+    (ios?`<button class="btn sm ghost" data-a="ins">${t('Instalar la app')}</button>`:on?`<button class="lnk" data-a="off">${t('Dejar de recibir')}</button>`:`<button class="btn sm" data-a="on">${t('Activar avisos')}</button>`)+
+    `<p class="small" role="status" data-msg></p></div>`;
+  const b=$('[data-a]',box), msg=$('[data-msg]',box);
+  b.onclick=async()=>{
+    if(b.dataset.a==='ins'){ installApp(); return; }
+    if(b.dataset.a==='off'){ if(ped) store.set('pushNo',true); await pushOff([tema]); avisoPush(box,tema,dep); return; }
+    if(!pushOk()){ msg.textContent=t('Este navegador no permite notificaciones. Probá desde Chrome o instalando la app.'); return; }
+    const p=await Notification.requestPermission();
+    if(p!=='granted'){ msg.textContent=t('No diste permiso. Podés activarlo en los ajustes del navegador.'); return; }
+    b.disabled=true; if(ped) store.set('pushNo',false);
+    try{ await pushSub(tema,dep); avisoPush(box,tema,dep); }catch(_){ b.disabled=false; msg.textContent=t('No pudimos activar los avisos. Probá de nuevo.'); }
+  };
+}
 function confirmarVoy(id){
   if(!store.get('vol',null)||!conGoogle()){ S.pendingVoy=id; gate('ayudar'); return; }
   const c=(S.cases||[]).find(x=>x.id===id), close=openSheet(`<div class="cf911"><h2>${t('Vas a ir a ayudar?')}</h2>`+
@@ -1652,7 +1697,7 @@ function renderPerfil(el){
   $('#mycase').onclick=()=>{ S.view='cuenta'; renderAyuda(); window.scrollTo(0,0); };
   const pd=$('#pdel'); if(pd) pd.onclick=()=>eliminarCuenta();
   const po=$('#pout'); if(po) po.onclick=()=>{ ['me','auth','vol','session','contacted'].forEach(k=>store.set(k,null));
-    if(API.on()) API.call('sign_out').catch(()=>{});
+    if(API.on()) pushOff(['pedido','voluntario']).finally(()=>API.call('sign_out').catch(()=>{}));
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; renderAcct(); renderPerfil(el); };
   bindGoogle(el);
@@ -1669,11 +1714,12 @@ async function eliminarCuenta(){
   const sh=$('#sheet'), msg=$('#delmsg'), dz=$('#dz'); $('#delno').onclick=cerrarHoja;
   const hacer=async credential=>{
     dz.hidden=true; $('#delno').hidden=true; msg.textContent=t('Eliminando…');
+    await pushOff(['pedido','voluntario','clima','seguridad']);
     try{ await API.call('delete_account',{credential}); }
     catch(e){ if(!msg.isConnected) return; dz.hidden=false; $('#delno').hidden=false;
       msg.textContent=e.code==='OTRA_CUENTA'?t('Esa es otra cuenta de Google. Elegí la misma con la que entraste.'):t('No pudimos eliminar la cuenta. Revisá la conexión y probá de nuevo.'); return; }
     for(const x of await qAll()) await qDel(x.id);
-    ['me','auth','vol','volDep','session','contacted','hist'].forEach(k=>store.set(k,null)); stopPoll();
+    ['me','auth','vol','volDep','session','contacted','voy','push','hist'].forEach(k=>store.set(k,null)); stopPoll();
     try{ window.google&&google.accounts.id.disableAutoSelect(); }catch(_){}
     S.pf=null; S.F=null; S.view='home'; renderAcct(); renderAyuda(); window.scrollTo(0,0);
     const c=openSheet(`<div class="cf911"><h2>${t('Tu cuenta fue eliminada')}</h2><button class="btn" id="okC">${t('Entendido')}</button></div>`); $('#okC').onclick=c;
@@ -1843,7 +1889,68 @@ window.addEventListener('sesion-perdida',()=>{
   const c=openSheet(`<div class="cf911"><h2>${t('Tu sesión se cerró')}</h2><p class="small">${t('Entrá de nuevo para seguir.')}</p><button class="btn" id="okS">${t('Entendido')}</button></div>`); $('#okS').onclick=c;
 });
 renderAcct();
+/* ============================================================
+   PUERTA — para usar la app hay que activar ubicación y avisos (decisión del dueño, 28 de dic. de 2026).
+   El 911 y la guía "Qué hago ahora?" quedan siempre a mano: nadie en peligro se queda sin eso.
+   Sólo se deja pasar sin un permiso cuando el teléfono no puede darlo (iPhone sin instalar, navegador
+   interno de WhatsApp o Instagram): si no, esas personas no entrarían nunca.
+   La ubicación de este paso no se guarda ni se envía.
+   ============================================================ */
+const PU={loc:'',not:'',msg:'',paso:false};   // '' falta · ok · no (negado) · nd (este teléfono no puede)
+async function puertaEstado(){
+  let g=''; try{ g=(await navigator.permissions.query({name:'geolocation'})).state; }catch(_){}
+  // iPhone responde "prompt" aunque ya se haya permitido: vale lo que se anotó al permitir
+  PU.loc=!('geolocation' in navigator)?'nd':g==='denied'?'no':g==='granted'||store.get('puertaLoc',false)?'ok':'';
+  const n='Notification' in window?Notification.permission:null;
+  PU.not=n==null?'nd':n==='granted'?'ok':n==='denied'?'no':'';
+}
+const puertaLista=()=>PU.paso||(['ok','nd'].includes(PU.loc)&&(PU.not==='ok'||(PU.not==='nd'&&store.get('puertaNd',false))));
+/* sin señal de GPS no es un "no" */
+const pedirLoc=()=>new Promise(r=>navigator.geolocation.getCurrentPosition(()=>r('ok'),e=>r(e.code===1?'no':'ok'),{enableHighAccuracy:false,timeout:15000,maximumAge:600000}));
+async function pedirNot(){
+  const p=await Notification.requestPermission(); if(p!=='granted') return p==='denied'?'no':'';
+  activarClima();
+  return 'ok';
+}
+function puerta(){
+  let el=$('#puerta'); const raiz=document.documentElement;
+  if(puertaLista()||S.tab==='ahora'||location.hash==='#instalar'){ if(el) el.hidden=true; raiz.classList.remove('cerrada'); return; }
+  if(!el){ el=document.createElement('div'); el.id='puerta'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); document.body.appendChild(el); }
+  el.hidden=false; raiz.classList.add('cerrada');
+  const ios=isIOS(), app=enApp(), nd=PU.not==='nd', no=PU.loc==='no'||(PU.loc==='ok'&&PU.not==='no');
+  const fila=(ic,h,p,e)=>`<div class="pf${e==='ok'?' ok':''}"><span class="pi">${icon(e==='ok'?'check':ic)}</span><div><b>${h}</b><p>${p}</p></div></div>`;
+  const ajuste=!ios?t('Tocá el ícono a la izquierda de la dirección del sitio, entrá en Permisos y permití ubicación y notificaciones. Después volvé acá.')
+    :standalone()?t('En el iPhone, abrí Ajustes, buscá la app y permití ubicación y notificaciones. Después volvé acá.')
+    :t('En el iPhone, abrí el menú de la barra de direcciones, entrá en los ajustes del sitio y permití la ubicación. Después volvé acá.');
+  let act;
+  if(app&&(no||nd)) act=`<p class="pm">${t('Estás dentro de otra aplicación y ahí no se puede activar. Abrí el sitio en Chrome o Safari.')}</p>`+
+      (/Android/.test(navigator.userAgent)?`<a class="btn" href="intent://${esc(location.host+location.pathname)}#Intent;scheme=https;end">${t('Abrir en el navegador')}</a>`:'')+
+      `<button class="btn ghost" data-p="seguir">${t('Seguir acá sin avisos')}</button>`;
+  else if(no) act=`<p class="pm">${t('El permiso está bloqueado en este teléfono.')} ${ajuste}</p><button class="btn" data-p="otra">${t('Ya lo permití')}</button>`;
+  else if(PU.loc==='') act=`<button class="btn" data-p="loc">${t('Activar la ubicación')}</button>`;
+  else if(PU.not==='') act=`<button class="btn" data-p="not">${t('Activar las notificaciones')}</button>`;
+  else act=ios&&!standalone()?`<button class="btn" data-p="ins">${t('Instalar la app')}</button><button class="btn ghost" data-p="seguir">${t('Seguir sin avisos por ahora')}</button>`:`<button class="btn" data-p="seguir">${t('Continuar')}</button>`;
+  el.innerHTML=`<div class="pc"><div class="langs">${I.LANGS.map(([k,n])=>`<button type="button" data-l="${k}"${k===I.lang()?' class="on"':''}>${esc(n)}</button>`).join('')}</div>`+
+    `<img src="icons/logo.png" alt="" width="72" height="72"><h1>${t('Antes de entrar')}</h1>`+
+    fila('pin',t('Ubicación'),t('Para que puedan encontrarte si pedís ayuda. Ahora sólo pedimos el permiso: no la guardamos.'),PU.loc)+
+    fila('bell',t('Notificaciones'),nd&&ios?t('En iPhone, los avisos llegan si la app está instalada en la pantalla de inicio.'):nd?t('Este navegador no permite notificaciones.'):t('Para avisarte de tormentas e inundaciones.'),PU.not)+
+    `<div class="pa" aria-live="polite">${act}${PU.msg?`<p class="pm">${PU.msg}</p>`:''}</div>`+
+    `<div class="pe"><a class="btn red" href="tel:${esc(C.emergencyTel)}">${t('Llamar al 911')}</a><button class="lnk" data-p="ahora">${t('Estoy en peligro: qué hago ahora?')}</button></div></div>`;
+  $$('[data-l]',el).forEach(b=>b.onclick=()=>{ I.setLang(b.dataset.l); relang(); });
+  $$('[data-p]',el).forEach(b=>b.onclick=async()=>{ const k=b.dataset.p; PU.msg='';
+    if(k==='ahora'){ go('ahora'); return; }
+    if(k==='ins'){ hojaInstalar(); return; }
+    if(k==='seguir'){ if(PU.not==='nd') store.set('puertaNd',true); PU.paso=true; puerta(); return; }
+    b.disabled=true;
+    if(k==='loc'){ PU.loc=await pedirLoc(); if(PU.loc==='ok') store.set('puertaLoc',true); }
+    if(k==='not'){ PU.not=await pedirNot(); if(!PU.not) PU.msg=t('Tocá Permitir para poder entrar.'); }
+    if(k==='otra'){ await puertaEstado(); if(PU.loc==='no'||PU.not==='no') PU.msg=t('Todavía figura bloqueado.'); }
+    puerta(); });
+}
 initTabs();
+puertaEstado().then(()=>{ S.puerta=true; puerta();
+  if(PU.not==='ok') setTimeout(activarClima,3000); });   // quien ya había dado el permiso
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S.puerta&&!puertaLista()) puertaEstado().then(puerta); });
 initGoogle();
 /* sin zoom: iOS ignora user-scalable=no */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
