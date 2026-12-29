@@ -1,0 +1,356 @@
+/* Código da página inicial. Fica fora do index.html para a página poder proibir scripts embutidos.
+   Ao mudar este arquivo, troque também o ?v= dele no index.html. */
+(function(){
+var root=document.documentElement,site=document.getElementById('site');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* idiomas: português, inglês e espanhol */
+var I18N={"en": {"meta.title": "OPRO | Intelligence infrastructure", "meta.desc": "OPRO builds the operating layer for a more intelligent, secure and efficient world.", "nav.data": "Capabilities", "nav.intel": "Domains", "nav.ops": "Principles", "nav.impact": "Security", "nav.contact": "Contact", "hero.eyebrow": "Intelligence infrastructure for a more capable world.", "hero.title": "From data<br>to real outcomes.", "hero.sub": "OPRO builds the operating layer for a more intelligent, secure and efficient world.", "aria.menuOpen": "Open menu", "aria.menuClose": "Close menu", "aria.pause": "Pause background video", "aria.play": "Play background video", "aria.lang": "Language", "aria.home": "OPRO home", "core.eyebrow": "Database + AI", "core.title": "A living database.<br>An intelligence that acts.", "core.sub": "Every OPRO operation runs on a single database connected to artificial intelligence models. Each signal that arrives, from a radar, a satellite or a sensor, is stored, matched against history and turned into a decision in seconds.", "core.s1": "Radars", "core.s2": "Satellites", "core.s3": "Sensors", "core.s4": "Cameras", "core.s5": "Drones", "core.s6": "Public data", "world.eyebrow": "Global reach", "world.title": "Our technology is available worldwide.", "world.sub": "Wherever there is data, OPRO operates. The same platform, the same intelligence and the same security in any country, in any time zone, at any hour.", "world.alt": "Planet Earth seen from space", "join.eyebrow": "Contact", "join.title": "Request a briefing.", "join.sub": "We present OPRO in a closed meeting. Leave your details and our team will get back to you to schedule it.", "join.name": "Name", "join.email": "Work email", "join.phone": "Phone", "join.country": "Country", "join.phName": "Your name", "join.phEmail": "name@agency.gov", "join.phPhone": "+1 555 123 4567", "join.help": "We use your email only to reply to this request.", "join.cancel": "Cancel", "join.submit": "Request a briefing", "join.sending": "Sending…", "join.req": "Please fill in this field.", "join.badEmail": "Enter a valid email.", "join.okT": "Request received.", "join.okD": "Thank you. Our team will contact you to schedule the briefing.", "join.err": "We could not send it right now. Please try again in a moment.", "join.again": "Send another request", "core.l1t": "Decision", "core.l1d": "Alerts, maps and actions for teams in the field.", "core.l2t": "AI models", "core.l2d": "Detect patterns, risks and change.", "core.l3t": "Database", "core.l3d": "Every reading stored, dated and verifiable.", "core.l4t": "Ingestion", "core.l4d": "Real time streams, cleaned and unified.", "core.l5t": "Sources", "core.loop": "Decisions flow back to the field", "man.eyebrow": "Manifesto", "man.l1": "We exist because critical decisions are still made in the dark.", "man.l2": "Data arrives late, scattered and without context. And those who protect people and cities have to act now.", "man.l3": "OPRO brings together what is scattered, shows what matters and puts control back in the hands of whoever answers for the decision.", "man.l4": "Technology in service of those who serve.", "cap.eyebrow": "Capabilities", "cap.title": "What OPRO does.", "cap.1t": "Detect", "cap.1d": "Sees what changes on the ground before it becomes a problem.", "cap.2t": "Connect", "cap.2d": "Joins sources that never talked into a single view.", "cap.3t": "Decide", "cap.3d": "Puts context and priority in the hands of decision makers.", "cap.4t": "Act", "cap.4d": "Takes the right response to the right place, at the right time.", "dom.eyebrow": "Domains", "dom.title": "Where we operate.", "dom.1": "Public safety", "dom.2": "Mobility", "dom.3": "Borders", "dom.4": "Cities", "dom.5": "Critical infrastructure", "pri.eyebrow": "Principles", "pri.title": "What we do not negotiate.", "pri.1t": "Humans decide. AI supports.", "pri.1d": "No critical action happens without a person accountable for it.", "pri.2t": "Data belongs to the client.", "pri.2d": "It stays under the custody and rules of whoever produced it.", "pri.3t": "Every action is traceable.", "pri.3d": "Who saw it, who decided and when. Everything is recorded and can be audited.", "sec.eyebrow": "Security and sovereignty", "sec.title": "Built for environments that cannot fail.", "sec.sub": "Standards designed for government and critical operations.", "sec.1t": "In the client's environment", "sec.1d": "Deployed on the client's own infrastructure or in a sovereign cloud.", "sec.2t": "Encryption", "sec.2d": "Data protected in transit and at rest.", "sec.3t": "Tiered access", "sec.3d": "Each person sees only what their role allows.", "sec.4t": "Full audit trail", "sec.4d": "A permanent record of every access and every action.", "join.org": "Organization", "join.phOrg": "Organization name", "join.role": "Role", "join.phRole": "Your role", "foot.contact": "Contact", "foot.nav": "Navigation", "foot.lang": "Language", "foot.rights": "All rights reserved.", "foot.privacy": "Privacy policy", "dom.1d": "Situational awareness for those who protect.", "dom.2d": "Flow, risk and response in real time.", "dom.3d": "Continuous watch over vast territories.", "dom.4d": "A single view to run the city.", "dom.5d": "Protecting what cannot stop.", "tech.eyebrow": "Technology", "tech.title": "Precision where it matters.", "tech.sub": "Every signal arrives with a coordinate, a timestamp and a confidence level. OPRO cross checks different sources on the same point to confirm where something is, not just estimate it.", "tech.1t": "Confirmed position", "tech.1d": "Independent sources validate the same point.", "tech.2t": "Real time", "tech.2d": "Location follows the event as it unfolds.", "tech.3t": "Confidence level", "tech.3d": "Every point shows how far it can be trusted.", "vault.eyebrow": "Data protection", "vault.title": "Protected before, during and after.", "vault.sub": "Every piece of data that enters OPRO is encrypted, isolated and logged. Only those with permission can see it, and only what they need to see.", "vault.stA": "Encrypted", "vault.stB": "Authorized access", "vault.1t": "Encrypted end to end", "vault.1d": "From sensor to screen, data never travels in the open.", "vault.2t": "Isolated per client", "vault.2d": "Each operation runs on its own. No data is ever mixed.", "vault.3t": "Never trains other models", "vault.3d": "One client's data never feeds another client's AI."}, "pt": {"meta.title": "OPRO | Infraestrutura de inteligência", "meta.desc": "A OPRO constrói a camada operacional para um mundo mais inteligente, seguro e eficiente.", "nav.data": "Capacidades", "nav.intel": "Domínios", "nav.ops": "Princípios", "nav.impact": "Segurança", "nav.contact": "Contato", "hero.eyebrow": "Infraestrutura de inteligência para um mundo mais capaz.", "hero.title": "Dos dados<br>a resultados reais.", "hero.sub": "A OPRO constrói a camada operacional para um mundo mais inteligente, seguro e eficiente.", "aria.menuOpen": "Abrir menu", "aria.menuClose": "Fechar menu", "aria.pause": "Pausar vídeo de fundo", "aria.play": "Reproduzir vídeo de fundo", "aria.lang": "Idioma", "aria.home": "Início OPRO", "core.eyebrow": "Database + IA", "core.title": "Uma base de dados viva.<br>Uma inteligência que age.", "core.sub": "Toda a operação da OPRO roda sobre uma única base de dados conectada a modelos de inteligência artificial. Cada sinal que chega, de um radar, de um satélite ou de um sensor, é guardado, cruzado com o histórico e transformado em decisão em segundos.", "core.s1": "Radares", "core.s2": "Satélites", "core.s3": "Sensores", "core.s4": "Câmeras", "core.s5": "Drones", "core.s6": "Dados públicos", "world.eyebrow": "Presença global", "world.title": "Nossa tecnologia está disponível no mundo todo.", "world.sub": "Onde houver dados, a OPRO opera. A mesma plataforma, a mesma inteligência e a mesma segurança em qualquer país, em qualquer fuso, a qualquer hora.", "world.alt": "O planeta Terra visto do espaço", "join.eyebrow": "Contato", "join.title": "Solicitar apresentação.", "join.sub": "Apresentamos a OPRO em reunião fechada. Deixe seus dados e nossa equipe retorna para agendar.", "join.name": "Nome", "join.email": "Email institucional", "join.phone": "Telefone", "join.country": "País", "join.phName": "Seu nome", "join.phEmail": "nome@instituicao.gov.br", "join.phPhone": "+55 11 99999 9999", "join.help": "Usamos seu email apenas para responder a esta solicitação.", "join.cancel": "Cancelar", "join.submit": "Solicitar apresentação", "join.sending": "Enviando…", "join.req": "Preencha este campo.", "join.badEmail": "Digite um email válido.", "join.okT": "Solicitação recebida.", "join.okD": "Obrigado. Nossa equipe vai entrar em contato para agendar a apresentação.", "join.err": "Não foi possível enviar agora. Tente de novo em instantes.", "join.again": "Enviar outra solicitação", "core.l1t": "Decisão", "core.l1d": "Alertas, mapas e ações para quem está em campo.", "core.l2t": "Modelos de IA", "core.l2d": "Detectam padrões, riscos e mudanças.", "core.l3t": "Base de dados", "core.l3d": "Cada leitura guardada, datada e verificável.", "core.l4t": "Ingestão", "core.l4d": "Fluxos em tempo real, limpos e unificados.", "core.l5t": "Fontes", "core.loop": "Decisões voltam para o campo", "man.eyebrow": "Manifesto", "man.l1": "Existimos porque decisões importantes ainda são tomadas no escuro.", "man.l2": "Os dados chegam tarde, espalhados e sem contexto. E quem protege pessoas e cidades precisa agir agora.", "man.l3": "A OPRO junta o que está disperso, mostra o que importa e devolve o controle a quem responde pela decisão.", "man.l4": "Tecnologia a serviço de quem serve.", "cap.eyebrow": "Capacidades", "cap.title": "O que a OPRO faz.", "cap.1t": "Detectar", "cap.1d": "Percebe o que muda no território antes que vire problema.", "cap.2t": "Conectar", "cap.2d": "Une fontes que nunca conversaram numa única visão.", "cap.3t": "Decidir", "cap.3d": "Coloca contexto e prioridade na mão de quem decide.", "cap.4t": "Agir", "cap.4d": "Leva a resposta certa ao lugar certo, no tempo certo.", "dom.eyebrow": "Domínios", "dom.title": "Onde atuamos.", "dom.1": "Segurança pública", "dom.2": "Mobilidade", "dom.3": "Fronteiras", "dom.4": "Cidades", "dom.5": "Infraestrutura crítica", "pri.eyebrow": "Princípios", "pri.title": "O que não negociamos.", "pri.1t": "O humano decide, a IA sustenta.", "pri.1d": "Nenhuma ação crítica acontece sem uma pessoa responsável por ela.", "pri.2t": "Os dados pertencem ao cliente.", "pri.2d": "Ficam sob a guarda e as regras de quem os produziu.", "pri.3t": "Toda ação é rastreável.", "pri.3d": "Quem viu, quem decidiu e quando. Tudo fica registrado e pode ser auditado.", "sec.eyebrow": "Segurança e soberania", "sec.title": "Feita para ambientes que não podem falhar.", "sec.sub": "Padrões pensados para governo e operações críticas.", "sec.1t": "No ambiente do cliente", "sec.1d": "Implantação na infraestrutura do próprio cliente ou em nuvem soberana.", "sec.2t": "Criptografia", "sec.2d": "Dados protegidos em trânsito e em repouso.", "sec.3t": "Acesso por nível", "sec.3d": "Cada pessoa vê apenas o que a sua função permite.", "sec.4t": "Auditoria completa", "sec.4d": "Registro permanente de cada acesso e de cada ação.", "join.org": "Organização", "join.phOrg": "Nome da organização", "join.role": "Cargo", "join.phRole": "Seu cargo", "foot.contact": "Contato", "foot.nav": "Navegação", "foot.lang": "Idioma", "foot.rights": "Todos os direitos reservados.", "foot.privacy": "Política de privacidade", "dom.1d": "Consciência situacional para quem protege.", "dom.2d": "Fluxo, risco e resposta em tempo real.", "dom.3d": "Vigilância contínua de territórios extensos.", "dom.4d": "Uma visão única para operar a cidade.", "dom.5d": "Proteção do que não pode parar.", "tech.eyebrow": "Tecnologia", "tech.title": "Precisão onde ela importa.", "tech.sub": "Cada sinal chega com coordenada, horário e grau de confiança. A OPRO cruza fontes diferentes sobre o mesmo ponto para confirmar onde algo está, não apenas estimar.", "tech.1t": "Posição confirmada", "tech.1d": "Fontes independentes validam o mesmo ponto.", "tech.2t": "Tempo real", "tech.2d": "A localização acompanha o evento enquanto ele acontece.", "tech.3t": "Grau de confiança", "tech.3d": "Cada ponto mostra o quanto se pode confiar nele.", "vault.eyebrow": "Proteção de dados", "vault.title": "Protegido antes, durante e depois.", "vault.sub": "Todo dado que entra na OPRO é cifrado, isolado e registrado. Só quem tem permissão enxerga, e só o que precisa enxergar.", "vault.stA": "Cifrado", "vault.stB": "Acesso autorizado", "vault.1t": "Cifrado de ponta a ponta", "vault.1d": "Do sensor à tela, o dado nunca trafega aberto.", "vault.2t": "Isolado por cliente", "vault.2d": "Cada operação roda separada. Nenhum dado se mistura.", "vault.3t": "Não treina outros modelos", "vault.3d": "Os dados de um cliente nunca alimentam a IA de outro."}, "es": {"meta.title": "OPRO | Infraestructura de inteligencia", "meta.desc": "OPRO construye la capa operativa para un mundo más inteligente, seguro y eficiente.", "nav.data": "Capacidades", "nav.intel": "Dominios", "nav.ops": "Principios", "nav.impact": "Seguridad", "nav.contact": "Contacto", "hero.eyebrow": "Infraestructura de inteligencia para un mundo más capaz.", "hero.title": "De los datos<br>a resultados reales.", "hero.sub": "OPRO construye la capa operativa para un mundo más inteligente, seguro y eficiente.", "aria.menuOpen": "Abrir menú", "aria.menuClose": "Cerrar menú", "aria.pause": "Pausar video de fondo", "aria.play": "Reproducir video de fondo", "aria.lang": "Idioma", "aria.home": "Inicio OPRO", "core.eyebrow": "Database + IA", "core.title": "Una base de datos viva.<br>Una inteligencia que actúa.", "core.sub": "Toda la operación de OPRO funciona sobre una única base de datos conectada a modelos de inteligencia artificial. Cada señal que llega, de un radar, de un satélite o de un sensor, se guarda, se cruza con el historial y se convierte en decisión en segundos.", "core.s1": "Radares", "core.s2": "Satélites", "core.s3": "Sensores", "core.s4": "Cámaras", "core.s5": "Drones", "core.s6": "Datos públicos", "world.eyebrow": "Presencia global", "world.title": "Nuestra tecnología está disponible en todo el mundo.", "world.sub": "Donde haya datos, OPRO opera. La misma plataforma, la misma inteligencia y la misma seguridad en cualquier país, en cualquier huso horario, a cualquier hora.", "world.alt": "El planeta Tierra visto desde el espacio", "join.eyebrow": "Contacto", "join.title": "Solicitar una presentación.", "join.sub": "Presentamos OPRO en una reunión privada. Deja tus datos y nuestro equipo te contactará para agendarla.", "join.name": "Nombre", "join.email": "Email institucional", "join.phone": "Teléfono", "join.country": "País", "join.phName": "Tu nombre", "join.phEmail": "nombre@institucion.gob", "join.phPhone": "+34 600 123 456", "join.help": "Usamos tu email solo para responder a esta solicitud.", "join.cancel": "Cancelar", "join.submit": "Solicitar presentación", "join.sending": "Enviando…", "join.req": "Completa este campo.", "join.badEmail": "Escribe un email válido.", "join.okT": "Solicitud recibida.", "join.okD": "Gracias. Nuestro equipo te contactará para agendar la presentación.", "join.err": "No pudimos enviarlo ahora. Inténtalo de nuevo en un momento.", "join.again": "Enviar otra solicitud", "core.l1t": "Decisión", "core.l1d": "Alertas, mapas y acciones para quien está en campo.", "core.l2t": "Modelos de IA", "core.l2d": "Detectan patrones, riesgos y cambios.", "core.l3t": "Base de datos", "core.l3d": "Cada lectura guardada, fechada y verificable.", "core.l4t": "Ingesta", "core.l4d": "Flujos en tiempo real, limpios y unificados.", "core.l5t": "Fuentes", "core.loop": "Las decisiones vuelven al campo", "man.eyebrow": "Manifiesto", "man.l1": "Existimos porque decisiones importantes todavía se toman a oscuras.", "man.l2": "Los datos llegan tarde, dispersos y sin contexto. Y quien protege personas y ciudades tiene que actuar ahora.", "man.l3": "OPRO reúne lo que está disperso, muestra lo que importa y devuelve el control a quien responde por la decisión.", "man.l4": "Tecnología al servicio de quienes sirven.", "cap.eyebrow": "Capacidades", "cap.title": "Lo que hace OPRO.", "cap.1t": "Detectar", "cap.1d": "Percibe lo que cambia en el territorio antes de que se vuelva un problema.", "cap.2t": "Conectar", "cap.2d": "Une fuentes que nunca dialogaron en una sola visión.", "cap.3t": "Decidir", "cap.3d": "Pone contexto y prioridad en manos de quien decide.", "cap.4t": "Actuar", "cap.4d": "Lleva la respuesta correcta al lugar correcto, en el momento correcto.", "dom.eyebrow": "Dominios", "dom.title": "Dónde actuamos.", "dom.1": "Seguridad pública", "dom.2": "Movilidad", "dom.3": "Fronteras", "dom.4": "Ciudades", "dom.5": "Infraestructura crítica", "pri.eyebrow": "Principios", "pri.title": "Lo que no negociamos.", "pri.1t": "El humano decide, la IA sostiene.", "pri.1d": "Ninguna acción crítica ocurre sin una persona responsable de ella.", "pri.2t": "Los datos pertenecen al cliente.", "pri.2d": "Quedan bajo la custodia y las reglas de quien los produjo.", "pri.3t": "Toda acción es rastreable.", "pri.3d": "Quién vio, quién decidió y cuándo. Todo queda registrado y puede auditarse.", "sec.eyebrow": "Seguridad y soberanía", "sec.title": "Hecha para entornos que no pueden fallar.", "sec.sub": "Estándares pensados para gobierno y operaciones críticas.", "sec.1t": "En el entorno del cliente", "sec.1d": "Implantación en la infraestructura del propio cliente o en nube soberana.", "sec.2t": "Cifrado", "sec.2d": "Datos protegidos en tránsito y en reposo.", "sec.3t": "Acceso por nivel", "sec.3d": "Cada persona ve solo lo que su función permite.", "sec.4t": "Auditoría completa", "sec.4d": "Registro permanente de cada acceso y de cada acción.", "join.org": "Organización", "join.phOrg": "Nombre de la organización", "join.role": "Cargo", "join.phRole": "Tu cargo", "foot.contact": "Contacto", "foot.nav": "Navegación", "foot.lang": "Idioma", "foot.rights": "Todos los derechos reservados.", "foot.privacy": "Política de privacidad", "dom.1d": "Conciencia situacional para quienes protegen.", "dom.2d": "Flujo, riesgo y respuesta en tiempo real.", "dom.3d": "Vigilancia continua de territorios extensos.", "dom.4d": "Una sola visión para operar la ciudad.", "dom.5d": "Protección de lo que no puede detenerse.", "tech.eyebrow": "Tecnología", "tech.title": "Precisión donde importa.", "tech.sub": "Cada señal llega con coordenada, hora y nivel de confianza. OPRO cruza fuentes distintas sobre el mismo punto para confirmar dónde está algo, no solo estimarlo.", "tech.1t": "Posición confirmada", "tech.1d": "Fuentes independientes validan el mismo punto.", "tech.2t": "Tiempo real", "tech.2d": "La ubicación acompaña el evento mientras ocurre.", "tech.3t": "Nivel de confianza", "tech.3d": "Cada punto muestra cuánto se puede confiar en él.", "vault.eyebrow": "Protección de datos", "vault.title": "Protegido antes, durante y después.", "vault.sub": "Todo dato que entra en OPRO se cifra, se aísla y se registra. Solo quien tiene permiso lo ve, y solo lo que necesita ver.", "vault.stA": "Cifrado", "vault.stB": "Acceso autorizado", "vault.1t": "Cifrado de extremo a extremo", "vault.1d": "Del sensor a la pantalla, el dato nunca viaja expuesto.", "vault.2t": "Aislado por cliente", "vault.2d": "Cada operación corre por separado. Ningún dato se mezcla.", "vault.3t": "No entrena otros modelos", "vault.3d": "Los datos de un cliente nunca alimentan la IA de otro."}};
+var LANGS=['pt','en','es'],lang='en';
+function T(k){return (I18N[lang]&&I18N[lang][k])||I18N.en[k]||k}
+window.OPRO_T=T;
+function setLang(l){
+  if(LANGS.indexOf(l)<0)l='en';lang=l;
+  root.lang=l==='pt'?'pt-BR':l;
+  [].forEach.call(document.querySelectorAll('[data-i18n]'),function(el){el.textContent=T(el.getAttribute('data-i18n'))});
+  [].forEach.call(document.querySelectorAll('[data-i18n-html]'),function(el){el.innerHTML=T(el.getAttribute('data-i18n-html'))});
+  [].forEach.call(document.querySelectorAll('[data-i18n-ph]'),function(el){el.setAttribute('placeholder',T(el.getAttribute('data-i18n-ph')))});
+  [].forEach.call(document.querySelectorAll('[data-i18n-alt]'),function(el){el.setAttribute('alt',T(el.getAttribute('data-i18n-alt')))});
+  [].forEach.call(document.querySelectorAll('[data-i18n-aria]'),function(el){el.setAttribute('aria-label',T(el.getAttribute('data-i18n-aria')))});
+  [].forEach.call(document.querySelectorAll('.lang button'),function(bt){bt.setAttribute('aria-pressed',bt.getAttribute('data-lang')===l)});
+  document.title=T('meta.title');var md=document.querySelector('meta[name="description"]');if(md)md.setAttribute('content',T('meta.desc'));
+  try{dispatchEvent(new Event('opro:lang'))}catch(e){}
+}
+(function(){
+  /* sempre abre em inglês; a troca de idioma vale só até recarregar */
+  setLang('en');
+})();
+document.addEventListener('click',function(e){var bt=e.target.closest('.lang button[data-lang]');if(bt)setLang(bt.getAttribute('data-lang'))});
+
+function ready(){requestAnimationFrame(function(){root.classList.add('ready')})}
+if(document.readyState==='complete')ready();else addEventListener('load',ready);
+setTimeout(ready,1500);
+
+/* digita o nome de novo ao passar o mouse na logo */
+var brand=document.querySelector('#navpill .brand'),reT=Date.now()+3200;   /* não interrompe a digitação inicial */
+brand.addEventListener('mouseenter',function(){
+  if(Date.now()<reT)return;
+  reT=Date.now()+1800;
+  brand.classList.add('re');
+  brand.querySelectorAll('.ch,.caret').forEach(function(el){el.style.animation='none';void el.offsetWidth;el.style.animation=''});
+});
+
+/* seção database + IA: anima o circuito quando aparece na tela */
+(function(){var c=document.getElementById('data');if(!c)return;
+  if(!('IntersectionObserver' in window)){c.classList.add('in');return}
+  new IntersectionObserver(function(e,o){if(e[0].isIntersecting){c.classList.add('in');o.disconnect()}},{threshold:.2}).observe(c);
+})();
+
+/* presença global: fotos do planeta em .png; se faltar, tenta webp, jpg e jpeg */
+(function(){var img=document.getElementById('planeta'),src=document.getElementById('planetaM');if(!img)return;
+  var EXT=['png','webp','jpg','jpeg'],tries={d:0,m:0};
+  function next(){
+    var mob=src&&matchMedia(src.media).matches,k=mob?'m':'d';
+    if(++tries[k]>=EXT.length)return;
+    if(mob)src.srcset='media/opro-planeta-mobile.'+EXT[tries[k]]+'?v=20261119';else img.src='media/opro-planeta.'+EXT[tries[k]]+'?v=20261119';
+  }
+  img.addEventListener('error',next);
+  /* o erro pode ter acontecido antes deste script rodar */
+  if(img.complete&&!img.naturalWidth)next();
+})();
+
+/* título com efeito de embaralhar: caracteres aleatórios aparecem e se revelam letra por letra */
+(function(){
+  var CH='_!X$0+*#',SPEED=24;
+  function rnd(p){var c;do{c=CH[Math.floor(Math.random()*CH.length)]}while(c===p);return c}
+  [].forEach.call(document.querySelectorAll('.scramble'),function(el){
+    var key=el.getAttribute('data-key'),timer=null,started=false,cells=[];
+    function txt(){return (window.OPRO_T&&key)?window.OPRO_T(key):el.textContent}
+    function build(text){
+      el.setAttribute('aria-label',text);el.innerHTML='';cells=[];
+      text.split(' ').forEach(function(word,wi,arr){
+        var w=document.createElement('span');w.className='w';w.setAttribute('aria-hidden','true');
+        for(var k=0;k<word.length;k++){var c=document.createElement('span');c.className='c';c.textContent=word[k];c.dataset.ch=word[k];w.appendChild(c);cells.push(c)}
+        el.appendChild(w);if(wi<arr.length-1)el.appendChild(document.createTextNode(' '));
+      });
+      lock();
+    }
+    /* trava a largura de cada letra no tamanho final, para o título não tremer durante o efeito */
+    function lock(){
+      cells.forEach(function(c){c.style.width='';c.textContent=c.dataset.ch});
+      var ws=cells.map(function(c){return c.getBoundingClientRect().width});
+      cells.forEach(function(c,k){c.style.width=ws[k]+'px';c.textContent='\u00A0'});
+    }
+    function unlock(){cells.forEach(function(c){c.style.width=''})}
+    function show(arr){for(var k=0;k<cells.length;k++){var v=arr[k];cells[k].textContent=v.ch;cells[k].classList.toggle('r',v.r)}}
+    function run(){
+      clearInterval(timer);lock();var L=cells.length,phase=1,step=0;
+      timer=setInterval(function(){
+        var out=[],k;
+        if(phase===1){
+          var n=Math.min(step+1,L),prev;
+          for(k=0;k<L;k++){if(k<n){prev=rnd(prev);out.push({ch:prev,r:true})}else out.push({ch:' ',r:true})}
+          if(++step>=L*2){phase=2;step=0}
+        }else{
+          var rev=Math.floor(step/2);
+          for(k=0;k<L;k++){
+            if(k<rev)out.push({ch:cells[k].dataset.ch,r:false});
+            else if(k===rev)out.push({ch:step%2===0?'_':rnd(),r:true});
+            else out.push({ch:rnd(),r:true});
+          }
+          if(++step>=L*2){clearInterval(timer);out=cells.map(function(c){return{ch:c.dataset.ch,r:false}});setTimeout(unlock,0)}
+        }
+        show(out);
+      },SPEED);
+    }
+    function start(){if(started)return;started=true;run()}
+    build(txt());
+    show(cells.map(function(){return{ch:' ',r:true}}));
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(e,o){if(e[0].isIntersecting){start();o.disconnect()}},{rootMargin:'0px 0px -100px 0px'}).observe(el);
+    }else start();
+    /* troca de idioma: monta de novo e, se já tinha aparecido, roda o efeito outra vez */
+    addEventListener('opro:lang',function(){clearInterval(timer);build(txt());if(started)run();else show(cells.map(function(){return{ch:' ',r:true}}))});
+  });
+})();
+
+/* inscrição: países traduzidos, validação e envio */
+(function(){
+  /* ============================================================
+     ENDEREÇO DE ENVIO DO FORMULÁRIO
+     As solicitações chegam em force@mail.com pelo FormSubmit.
+     No primeiro envio, o FormSubmit manda um email de confirmação para ativar.
+     ============================================================ */
+  var FORM_ENDPOINT='https://formsubmit.co/ajax/force@mail.com';
+
+  var form=document.getElementById('joinForm');if(!form)return;
+  var box=form.parentNode,done=box.querySelector('.done'),msg=form.querySelector('.form-msg'),sel=document.getElementById('jCountry'),btn=form.querySelector('.b-main');
+  var T=window.OPRO_T||function(k){return k};
+  var CODES='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
+  var DEF={pt:'BR',en:'US',es:'ES'};
+  function lang(){return (document.documentElement.lang||'en').slice(0,2)}
+  function fillCountries(){
+    var cur=picked?sel.value:'',l=lang(),dn=null;
+    try{dn=new Intl.DisplayNames([l],{type:'region'})}catch(e){}
+    var list=CODES.map(function(c){var n=c;try{n=dn?dn.of(c):c}catch(e){}return{c:c,n:n}});
+    try{list.sort(function(a,b){return a.n.localeCompare(b.n,l)})}catch(e){}
+    sel.innerHTML='';
+    list.forEach(function(o){var op=document.createElement('option');op.value=o.c;op.textContent=o.n;sel.appendChild(op)});
+    sel.value=cur||DEF[l]||'US';
+  }
+  var picked=false;   /* o país padrão segue o idioma até a pessoa escolher um */
+  sel.addEventListener('change',function(){picked=true});
+  fillCountries();
+  addEventListener('opro:lang',function(){fillCountries();[].forEach.call(form.querySelectorAll('.fld.bad'),check)});
+
+  var EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function fieldOf(el){return el.closest('.fld')}
+  function check(fld){
+    var el=fld.querySelector('input,select'),err=fld.querySelector('.err'),v=(el.value||'').trim(),m='';
+    if(el.required&&!v)m=T('join.req');
+    else if(el.type==='email'&&v&&!EMAIL.test(v))m=T('join.badEmail');
+    err.textContent=m;fld.classList.toggle('bad',!!m);el.setAttribute('aria-invalid',m?'true':'false');
+    return !m;
+  }
+  [].forEach.call(form.querySelectorAll('input:not(.hp),select'),function(el){
+    el.addEventListener('blur',function(){if(el.value)check(fieldOf(el))});
+    el.addEventListener('input',function(){if(fieldOf(el).classList.contains('bad'))check(fieldOf(el))});
+  });
+  form.addEventListener('reset',function(){
+    setTimeout(function(){[].forEach.call(form.querySelectorAll('.fld'),function(f){f.classList.remove('bad');f.querySelector('.err').textContent=''});msg.textContent='';picked=false;sel.value=DEF[lang()]||'US'},0);
+  });
+  form.addEventListener('submit',function(e){
+    e.preventDefault();msg.textContent='';
+    var flds=[].slice.call(form.querySelectorAll('.fld')),ok=flds.map(check).every(Boolean);
+    if(!ok){var first=form.querySelector('.fld.bad input,.fld.bad select');if(first)first.focus();return}
+    if(form.querySelector('.hp').value)return;   /* robô */
+    var data={};[].forEach.call(form.elements,function(el){if(el.name&&el.name!=='_honey')data[el.name]=el.name==='pais'?el.options[el.selectedIndex].text:el.value.trim()});
+    data._subject='Nova solicitação de apresentação pelo site OPRO';data._template='table';data._captcha='false';
+    if(!FORM_ENDPOINT){console.warn('Formulário OPRO: configure FORM_ENDPOINT no index.html');msg.textContent=T('join.err');return}
+    btn.disabled=true;var label=btn.textContent;btn.textContent=T('join.sending');
+    fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json().catch(function(){return{}})})
+      .then(function(){form.hidden=true;done.hidden=false;form.reset()})
+      .catch(function(){msg.textContent=T('join.err')})
+      .then(function(){btn.disabled=false;btn.textContent=T('join.submit')});
+  });
+  document.getElementById('joinAgain').addEventListener('click',function(){done.hidden=true;form.hidden=false;form.querySelector('input').focus()});
+})();
+
+/* revelar ao rolar */
+(function(){
+  var els=document.querySelectorAll('.sr');if(!els.length)return;
+  if(!('IntersectionObserver' in window))return;
+  root.classList.add('sr-ok');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{rootMargin:'0px 0px -12% 0px'});
+  [].forEach.call(els,function(el){io.observe(el)});
+})();
+
+/* imagens com extensão desconhecida: tenta jpg, png, webp e jpeg; se nenhuma existir, some e fica o desenho */
+(function(){
+  var EXT=['jpg','png','webp','jpeg'];
+  [].forEach.call(document.querySelectorAll('img[data-base]'),function(img){
+    var i=0;function next(){if(++i<EXT.length)img.src=img.getAttribute('data-base')+'.'+EXT[i];else img.remove()}
+    img.addEventListener('error',next);
+    if(img.complete&&!img.naturalWidth&&img.getAttribute('src'))next();
+  });
+  var y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();
+})();
+
+/* domínios: linha ativa no centro da tela */
+(function(){var list=document.getElementById('domList');if(!list||!('IntersectionObserver' in window))return;
+  list.classList.add('dl-ok');var rows=[].slice.call(list.children),hover=false;
+  function set(r){rows.forEach(function(x){x.classList.toggle('on',x===r)})}
+  var io=new IntersectionObserver(function(es){if(hover)return;es.forEach(function(e){if(e.isIntersecting)set(e.target)})},{rootMargin:'-45% 0px -45% 0px'});
+  rows.forEach(function(r){io.observe(r);r.addEventListener('mouseenter',function(){hover=true;set(r)})});
+  list.addEventListener('mouseleave',function(){hover=false});
+})();
+
+/* manifesto: palavras acendem de acordo com a rolagem */
+(function(){
+  var sec=document.getElementById('manifesto'),box=document.getElementById('manTxt');if(!sec||!box)return;
+  var words=[],ticking=false;
+  function build(){
+    words=[];
+    [].forEach.call(box.querySelectorAll('p'),function(p){
+      var txt=p.textContent;p.textContent='';
+      txt.split(' ').forEach(function(w,i,arr){
+        var s=document.createElement('span');s.className='w';s.textContent=w;p.appendChild(s);words.push(s);
+        if(i<arr.length-1)p.appendChild(document.createTextNode(' '));
+      });
+    });
+    update();
+  }
+  function update(){
+    ticking=false;
+    var r=sec.getBoundingClientRect(),run=sec.offsetHeight-innerHeight;
+    /* começa um pouco antes da seção prender na tela e termina com folga antes de ela soltar */
+    var p=(-r.top+innerHeight*.25)/(run*.78+innerHeight*.25);
+    p=Math.max(0,Math.min(1,p));
+    var n=words.length,lit=p*n*1.0;
+    for(var i=0;i<n;i++){var a=Math.max(0,Math.min(1,lit-i));words[i].style.setProperty('--a',a.toFixed(3))}
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
+  root.classList.add('man-ok');
+  build();
+  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+  addEventListener('opro:lang',build);
+})();
+
+/* tecnologia: abertura do vídeo com a rolagem e reprodução automática no iPhone e no Android */
+/* plano B do iPhone: quando o iOS se recusa a tocar o vídeo sozinho (ex.: modo Pouca Energia),
+   o Safari ainda aceita o mesmo arquivo .mp4 como imagem, que toca sozinha e em loop, sem toque.
+   Em navegadores que não aceitam, a imagem falha em silêncio e nada muda. */
+window.oproVidImg=function(v,done){
+  if(!v||v._imgTried)return;v._imgTried=true;
+  var s=v.querySelector('source'),src=(s&&s.src)||v.currentSrc;if(!src)return;
+  var im=new Image();im.className='vid-img';im.alt='';im.setAttribute('aria-hidden','true');im.decoding='async';
+  im.onload=function(){if(!v.paused)return;v.parentNode.insertBefore(im,v);v.pause();v.style.display='none';v._asImg=true;if(done)done()};
+  im.src=src;
+};
+
+/* proteção de dados: a varredura acompanha a rolagem e decifra o vídeo */
+(function(){
+  var sec=document.getElementById('protection');if(!sec)return;
+  var frame=sec.querySelector('.vault-frame'),v=document.getElementById('vVault'),ciph=sec.querySelector('.vault-ciph'),ticking=false,open=false;
+  /* texto cifrado de fundo, gerado uma vez (repetido para o loop não ter emenda) */
+  var H='0123456789ABCDEF',rows=[];
+  for(var r=0;r<34;r++){var s='';for(var c=0;c<26;c++){for(var q=0;q<4;q++)s+=H[Math.random()*16|0];s+=' '}rows.push(s)}
+  var blk=rows.join('\n');var d=document.createElement('div');d.style.whiteSpace='pre';d.textContent=blk+'\n'+blk;ciph.appendChild(d);
+  var btn=document.createElement('button');btn.type='button';btn.className='vault-play';
+  btn.innerHTML='<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg><span>Play</span>';
+  frame.appendChild(btn);
+  function update(){
+    ticking=false;
+    var r=sec.getBoundingClientRect(),run=sec.offsetHeight-innerHeight;
+    var p=Math.max(0,Math.min(1,(-r.top+innerHeight*.1)/(run*.75+innerHeight*.1)));
+    var s=p*p*(3-2*p);
+    frame.style.setProperty('--s',s.toFixed(4));
+    var o=s>.97;if(o!==open){open=o;frame.classList.toggle('open',open)}
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
+  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);update();
+
+  v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+  var visible=false;
+  function play(){if(v._asImg)return;var pr=v.play();if(pr&&pr.then)pr.then(function(){frame.classList.remove('blocked')}).catch(function(){if(!visible)return;frame.classList.add('blocked');oproVidImg(v,function(){frame.classList.remove('blocked')})})}
+  /* se ficar parado na tela por 2,5 s sem erro, também tenta o plano B */
+  setInterval(function(){if(visible&&v.paused&&!v._asImg&&document.visibilityState==='visible'){v._still=(v._still||0)+1;if(v._still>=5)oproVidImg(v,function(){frame.classList.remove('blocked')})}else v._still=0},500);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){visible=e.isIntersecting;
+      if(visible){if(v.paused)play()}else v.pause()})},{rootMargin:'300px 0px'}).observe(sec);
+  }else{visible=true;play()}
+  v.addEventListener('loadeddata',function(){if(visible)play()});
+  ['touchend','click','pointerup','keydown','scroll'].forEach(function(ev){addEventListener(ev,function(){if(visible&&v.paused)play()},{passive:true})});
+  addEventListener('pageshow',function(){if(visible&&v.paused)play()});
+  v.playsInline=true;v.addEventListener('loadedmetadata',function(){if(visible&&v.paused)play()});
+  btn.addEventListener('click',play);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&visible)play()});
+})();
+
+(function(){
+  var sec=document.getElementById('technology');if(!sec)return;
+  var frame=sec.querySelector('.tech-frame'),v=document.getElementById('vTech'),ticking=false,locked=false;
+  /* botão de reserva, só aparece se o navegador bloquear o vídeo (ex.: economia de bateria no iPhone) */
+  var btn=document.createElement('button');btn.type='button';btn.className='tech-play';
+  btn.innerHTML='<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg><span>Play</span>';
+  frame.appendChild(btn);
+  function update(){
+    ticking=false;
+    var r=sec.getBoundingClientRect(),run=sec.offsetHeight-innerHeight;
+    var p=Math.max(0,Math.min(1,(-r.top+innerHeight*.15)/(run*.7+innerHeight*.15)));
+    var k=1-p;k=k*k*(3-2*k);                                  /* suaviza o começo e o fim */
+    frame.style.setProperty('--k',k.toFixed(4));
+    var nowLocked=k<.06;if(nowLocked!==locked){locked=nowLocked;frame.classList.toggle('lock',locked)}
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
+  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);update();
+
+  /* o iPhone só toca sozinho se o vídeo estiver mudo e dentro da página */
+  v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+  var visible=false;
+  function play(){if(v._asImg)return;var pr=v.play();if(pr&&pr.then)pr.then(function(){frame.classList.remove('blocked')}).catch(function(){if(!visible)return;frame.classList.add('blocked');oproVidImg(v,function(){frame.classList.remove('blocked')})})}
+  /* se ficar parado na tela por 2,5 s sem erro, também tenta o plano B */
+  setInterval(function(){if(visible&&v.paused&&!v._asImg&&document.visibilityState==='visible'){v._still=(v._still||0)+1;if(v._still>=5)oproVidImg(v,function(){frame.classList.remove('blocked')})}else v._still=0},500);
+  /* só carrega e toca quando a seção chega perto da tela; pausa fora dela para poupar bateria e dados */
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){visible=e.isIntersecting;
+      if(visible){if(v.paused)play()}else v.pause()})},{rootMargin:'300px 0px'}).observe(sec);
+  }else{visible=true;play()}
+  v.addEventListener('loadeddata',function(){if(visible)play()});
+  /* qualquer toque ou rolagem libera a reprodução nos navegadores mais restritos */
+  ['touchend','click','pointerup','keydown','scroll'].forEach(function(ev){addEventListener(ev,function(){if(visible&&v.paused)play()},{passive:true})});
+  addEventListener('pageshow',function(){if(visible&&v.paused)play()});
+  v.playsInline=true;v.addEventListener('loadedmetadata',function(){if(visible&&v.paused)play()});
+  btn.addEventListener('click',play);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&visible)play()});
+})();
+
+/* header ganha fundo ao rolar */
+function onScroll(){site.classList.toggle('scrolled',scrollY>40)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* menu no celular */
+var b=document.getElementById('burger'),menu=document.getElementById('menu');
+function setMenu(o){site.classList.toggle('open',o);root.classList.toggle('menu-open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',T(o?'aria.menuClose':'aria.menuOpen'));document.body.style.overflow=o?'hidden':''}
+b.addEventListener('click',function(){setMenu(!site.classList.contains('open'))});
+menu.addEventListener('click',function(e){if(e.target.closest('a'))setMenu(false)});
+addEventListener('keydown',function(e){if(e.key==='Escape')setMenu(false)});
+matchMedia('(min-width:861px)').addEventListener('change',function(){setMenu(false)});
+
+/* vídeo de fundo: no iPhone só toca sozinho se estiver mudo, inline e na tela.
+   Se o sistema bloquear (ex.: modo economia de bateria), toca no primeiro toque ou clique. */
+var v=document.getElementById('vHero'),onScreen=true;
+v.muted=true;v.defaultMuted=true;v.playsInline=true;
+v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+function tryPlay(){if(!onScreen||!v.paused||v._asImg)return;var p=v.play();if(p&&p.catch)p.catch(function(){oproVidImg(v)})}
+setTimeout(function(){if(onScreen&&v.paused&&!v._asImg)oproVidImg(v)},2500);
+['loadedmetadata','loadeddata','canplay'].forEach(function(ev){v.addEventListener(ev,tryPlay)});
+/* toque, clique e tecla contam como gesto no iOS; os ouvintes ficam ativos até o vídeo tocar */
+['touchend','click','pointerup','keydown','scroll'].forEach(function(ev){addEventListener(ev,tryPlay,{passive:true})});
+addEventListener('pageshow',tryPlay);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tryPlay()});
+/* pausa fora da tela para poupar bateria */
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){onScreen=e[0].isIntersecting;if(onScreen)tryPlay();else if(!v._asImg)v.pause()},{threshold:.05}).observe(v);
+tryPlay();
+
+})();

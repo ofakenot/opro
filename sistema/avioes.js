@@ -1,6 +1,7 @@
 // Aviões ao vivo pela rede aberta adsb.lol (ODbL 1.0). A OpenSky foi descartada: ela não responde a outros sites
 // nem a servidores de nuvem, e só é livre para uso não comercial.
 // RELE é o endereço do servidor em servidor/avioes-worker.js. Vazio, a camada não aparece.
+// Ao preencher, inclua o mesmo endereço no connect-src da Content-Security-Policy em index.html, senão o navegador bloqueia.
 const RELE='';
 export const temAvioes=!!RELE;
 export function criarAvioes({area,mostrar,estado}){
