@@ -133,6 +133,11 @@ const MONTOS = {PYG:[['r1','Hasta 500.000 Gs.'],['r2','De 500.000 a 2.000.000 Gs
 const FRECUENCIA = [['unica','Una sola vez'],['mensual','Todos los meses'],['emergencia','Cuando haya una emergencia']];
 const METODO = [['transferencia','Transferencia'],['deposito','Depósito'],['efectivo','Efectivo'],['otro','Otro']];
 
+/* aliados: quien ya ayudó de verdad y quiso aparecer (fase 4) */
+/* Red de ayuda: tipos de lugar y temas de las organizaciones */
+const PUNTOS = [['hospital','Hospital o centro de salud'],['comisaria','Comisaría'],['bomberos','Bomberos'],['municipalidad','Municipalidad'],['oficina','Oficina de atención'],['albergue','Albergue temporal'],['acopio','Punto de donaciones']];
+const TEMAS = [['desastres','Desastres'],['salud','Salud'],['alimentos','Alimentos'],['abrigo','Abrigo'],['mujer','Mujer'],['ninez','Niñez'],['mayores','Adultos mayores'],['discapacidad','Discapacidad'],['mental','Salud mental'],['animales','Animales']];
+const ALIADOS = [['farmacia','Farmacia'],['alimentos','Alimentos'],['transporte','Transporte'],['abrigo','Abrigo'],['salud','Salud'],['financiero','Apoyo con dinero'],['otro','Otro']];
 const RUBROS = [['alimentos','Alimentos'],['agua','Agua'],['abrigo','Abrigo'],['salud','Salud'],['transporte','Transporte'],['materiales','Materiales'],['otro','Otro']];
 const DENUNCIAS = {ayudante:[['dinero','Me pidió dinero'],['trato','Me trató mal o me hizo sentir inseguro'],['no_vino','Dijo que venía y no vino'],['datos','Usó mis datos para otra cosa'],['otro','Otro motivo']],
   pedido:[['falso','El pedido parece falso'],['datos','El número no es de esa persona'],['trato','Me trataron mal o hubo peligro'],['otro','Otro motivo']]};
@@ -253,6 +258,7 @@ const CONTACTS = [
   { g:'emerg', ab:'911',   n:'Sistema 911 · Policía Nacional',      d:'Emergencias de vida y seguridad',    tel:'911',        c:'#ff3b30', logo:'icons/org/policia.png' },
   { g:'emerg', ab:'132',   n:'Bomberos Voluntarios',                d:'Rescate, incendios, árboles caídos', tel:'132',        c:'#ff6a00', logo:'icons/org/bomberos.png' },
   { g:'salud', ab:'141',   n:'SEME · Ambulancias',                  d:'Emergencias médicas',                tel:'141',        c:'#34c759', logo:'icons/org/gobierno.png' },
+  { g:'salud', ab:'155',   n:'Línea 155 Te Escucha',                d:'Apoyo emocional, gratis y confidencial', tel:'155',    c:'#34c759', logo:'icons/org/gobierno.png' },
   { g:'emerg', ab:'SEN',   n:'SEN · Emergencia Nacional',   d:'Inundaciones, albergues, asistencia',tel:'0986111001', show:'0986 111 001', c:'#0071e3', logo:'icons/org/gobierno.png' },
   { g:'energia', ab:'ANDE',  n:'ANDE',                                d:'Cortes de luz y cables caídos',      tel:'160',        c:'#d9a400', logo:'icons/org/ande.png' },
   { g:'agua', ab:'ESSAP', n:'ESSAP',                               d:'Agua potable y desagüe',             tel:'162',        c:'#32ade6', logo:'icons/org/essap.png' },
@@ -298,11 +304,12 @@ const TERMS = [
   ['Tu responsabilidad', 'Al enviar declarás que la información es verdadera. Un pedido falso quita recursos a personas en peligro real y puede tener consecuencias legales.'],
   ['Cuánto tiempo se guardan', 'Cuando un pedido se cierra, guardamos tu contacto {dias} días más. Después el equipo borra tu nombre, teléfono, documento, dirección, ubicación e IP, y queda sólo una estadística sin datos tuyos, salvo que la ley obligue a conservarlos.'],
   ['Si querés ayudar', 'Guardamos tu cuenta de Google, nombre, documento, RUC si tenés, WhatsApp, ciudad y lo que ofrecés, para que el equipo revise tu registro. Tu documento y tu RUC los ve sólo el administrador. Si ofrecés dinero, sólo anotamos tu intención: la app no recibe pagos ni pide datos bancarios. Usá los contactos que veas únicamente para ayudar.'],
+  ['Aliados', 'Si ayudás y querés aparecer en la página Aliados, publicamos el nombre que elijas, el rubro, la ciudad y qué tipo de ayuda diste, durante un tiempo limitado. Nunca publicamos tu documento, tu RUC, tu teléfono ni el monto. Sólo aparece después de que el equipo confirma que la ayuda se entregó. Los aliados no reciben datos de quienes piden ayuda, no eligen a quién se atiende y no pueden usar el nombre, la foto ni la historia de nadie sin su permiso.'],
   ['Eliminar tu cuenta', 'Podés eliminar tu cuenta cuando quieras desde Mi perfil. Se borran tu nombre, número, documento, dirección, ubicación, IP y foto, tu registro de voluntario y tu lugar en el registro de personas. Si hiciste pedidos, el equipo recibe tu solicitud y hace el borrado; hasta entonces un pedido abierto sigue activo. De tus pedidos queda un registro sin datos tuyos (fecha, departamento y qué se necesitaba). Si como voluntario viste el teléfono de alguien, queda anotado que esa consulta existió, sin tu nombre.'],
   ['Tus derechos', 'Podés pedir ver, corregir o borrar tus datos al organismo que atendió tu pedido, conforme a la legislación paraguaya de protección de datos personales.'],
   ['En tu teléfono', 'En este teléfono queda guardado el código de acceso de tu último pedido, para que puedas verlo. Si no hay señal, tu pedido queda guardado en este teléfono hasta que se pueda enviar. Tu nombre y número quedan guardados para no tener que escribirlos de nuevo.']
 ];
 
 self.SOS = { CONTACTS, CGROUPS, DISCLAIMER, COUNTRIES, FOREIGN_DOCS, DOC_NAMES, TERMS, TERMS_DATE, KIT_IMG:null, slug, DEPS, DECREE, CITIES, SECTORS, SITS, VULN, DONDE, AGUA, DESDE, EDAD,
-  VISTO, NEEDS, RECURSOS, AYUDAS, DISPO, ORGS, ENTREGA, MONEDAS, MONTOS, FRECUENCIA, METODO, RUBROS, DENUNCIAS, BUSQUEDA, HAZARDS, LEVELS, GUIDE, KIT, AHORA, AHORA_F };
+  VISTO, NEEDS, RECURSOS, AYUDAS, DISPO, ORGS, ENTREGA, MONEDAS, MONTOS, FRECUENCIA, METODO, RUBROS, ALIADOS, PUNTOS, TEMAS, DENUNCIAS, BUSQUEDA, HAZARDS, LEVELS, GUIDE, KIT, AHORA, AHORA_F };
 })();

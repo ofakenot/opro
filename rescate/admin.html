@@ -105,7 +105,8 @@ select option{background:#0f131a} .btn,.tabs button{border-radius:10px} .btn,.ta
 .warn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#c9d0da} code{background:rgba(255,255,255,.1)}
 .det input,.det select,.frm input,.frm select{width:100%;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-size:16px;color:var(--ink)}
 .det label,.frm label{display:grid;gap:5px;font-size:13.5px;color:var(--ink2)} .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.frm .chk{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)} .frm .chk input{width:22px;height:22px;box-shadow:none}
+.frm [hidden]{display:none!important}
+.frm input[type=checkbox]{flex:none;width:20px;height:20px;min-width:20px} .frm .chk{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)} .frm .chk input{width:22px;height:22px;box-shadow:none}
 .card .lead{font-weight:600;font-size:17px;margin-bottom:6px;overflow-wrap:anywhere} .card .top2{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .warn+.warn{margin-top:8px} .warn b{color:var(--ink)} .per .pill{white-space:normal} .marcas{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px} .cuota{margin-top:26px}
 button:disabled{opacity:.5;cursor:default}

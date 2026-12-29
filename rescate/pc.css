@@ -44,6 +44,7 @@ main{padding:calc(var(--top) + 28px) var(--lado) 40px}
 .act b{font-size:20px;color:var(--ink)}
 
 /* mapa */
+.vred{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:48px}
 .vmapa{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr)}
 #map{height:clamp(460px,calc(100vh - 220px),820px)}
 .vmapa .fl.pick{margin-top:0}
@@ -65,7 +66,7 @@ main{padding:calc(var(--top) + 28px) var(--lado) 40px}
 
 /* 911, seguridad, donar, guía, ayudar */
 .v911{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:48px}
-.v911 .e911,.vguia>div:first-child,.vvol>div:first-child,.vseg>div:first-child{position:sticky;top:calc(var(--top) + 28px)}
+.v911 .e911,.vred>div:first-child,.vguia>div:first-child,.vvol>div:first-child,.vseg>div:first-child{position:sticky;top:calc(var(--top) + 28px)}
 .v911 .e911{padding-top:0}
 .big911{width:250px}
 .v911 .grp:first-of-type .cg{padding-top:4px}
