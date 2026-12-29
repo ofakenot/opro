@@ -121,3 +121,6 @@ tr.crit td{background:rgba(220,60,61,.2);color:#ffd9d8}tr.crit td{padding-top:7p
 .cor-t{display:flex;gap:4px;font-size:13px;color:var(--mudo);margin-top:10px}.cor-t span{flex:1;border-top:5px solid var(--c);padding-top:4px}
 @media(max-width:980px){#camadas{top:auto;bottom:10px;left:10px;transform:none;gap:4px}#camadas button{padding:0 9px;font-size:13px;gap:6px}.maplibregl-ctrl-bottom-left{left:0;bottom:54px}#palco::after{background:none}.rot.no i{display:none}.busca input,.chave input{font-size:16px}}
 .na-plat .maplibregl-control-container{display:none}
+
+/* a cena atual mantém o texto escuro também com o mouse em cima */
+#cenas button[aria-current=true]:hover{color:#05141f}

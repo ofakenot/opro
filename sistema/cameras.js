@@ -16,5 +16,6 @@ export async function buscarWindy({lon,lat,zoom}){ // só pede o que está à vi
   for(const w of d.webcams||[])if(w.location)v.set('w'+w.webcamId,{id:'w'+w.webcamId,rede:'windy',nome:w.title,lat:w.location.latitude,lon:w.location.longitude,img:w.images?.current?.preview,pagina:w.urls?.detail||`https://www.windy.com/webcams/${w.webcamId}`,fixa:true});
   windy=[...v.values()].slice(-1500);return true}
 export async function imagem(c){ // Singapura troca o endereço a cada foto
-  if(c.rede==='sg'){const d=await fetch('https://api.data.gov.sg/v1/transport/traffic-images').then(r=>r.json());return d.items[0].cameras.find(x=>'sg'+x.camera_id===c.id)?.image}
+  if(c.rede==='sg')for(let i=0;i<5;i++){const q=i?'?date_time='+new Date(Date.now()+8*36e5-i*6e4).toISOString().slice(0,19):'',d=await fetch('https://api.data.gov.sg/v1/transport/traffic-images'+q).then(r=>r.json()),a=d.items[0]?.cameras?.find(x=>'sg'+x.camera_id===c.id);if(a)return a.image}
+  if(c.rede==='sg')return null;
   if(c.fixa)return c.img;return c.img+(c.img.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/1000)}
