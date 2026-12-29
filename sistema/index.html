@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Segurança: só roda o que é do próprio site. Serviço externo novo precisa entrar nesta lista. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' data: blob: https://overturemaps-extras-us-west-2.s3.amazonaws.com https://s3.amazonaws.com/elevation-tiles-prod/ https://api.tomtom.com https://api.windy.com https://api.data.gov.sg; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="moldura.js"></script>
 <title>OPRO Centro de Comando</title>
 <meta name="claude:search" content="Dark 3D command screen for OPRO. People zoom one continuous real-world map from the globe down to 3D city buildings, open official public road cameras, switch on live traffic, review simulated incidents, authorise dispatches and read the audit log. Also known as a command centre, control room or data visualisation wall.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
