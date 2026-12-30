@@ -8,167 +8,632 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OPRO</title>
 <meta name="description" content="OPRO builds the operating layer for a more intelligent, secure and efficient world.">
-<meta name="theme-color" content="#0b0c0d">
+<meta name="theme-color" content="#05070B">
 <link rel="icon" href="favicon.ico?v=20261119" sizes="any">
 <link rel="icon" href="favicon.svg?v=20261119" type="image/svg+xml">
 <link rel="apple-touch-icon" href="media/apple-touch-icon.png?v=20261119">
 <script src="js/inicio.js?v=20261229"></script>
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=20261230">
+<style>
+:root{
+  --ink:#05070B;--panel:#0B0F15;--text:#F2F4F7;--mute:#98A2AE;--line:rgba(242,244,247,.26);
+  --gut:clamp(24px,6vw,110px);--nav:84px;--ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;hyphens:none}
+html{background:var(--ink);scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+
+/* animação de entrada */
+.js .rv{opacity:0;transform:translateY(14px)}
+.js.ready .rv{opacity:1;transform:none;transition:opacity 1s var(--ease) var(--d,0s),transform 1s var(--ease) var(--d,0s)}
+
+/* header e nav */
+.site{position:absolute;inset:0 0 auto 0;z-index:50;height:var(--nav);display:flex;align-items:center;justify-content:flex-end;padding:0 var(--gut);transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+.site.scrolled{background:rgba(5,7,11,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:rgba(242,244,247,.08)}
+.brand{position:relative;display:flex;align-items:center;--lh:34px}
+.brand svg{width:auto;height:var(--lh);overflow:visible;flex:none}
+/* brilho atrás do símbolo: só opacidade. Não animar filter no símbolo: o Safari do iPhone pode deixar o blur preso e a logo borrada */
+.brand::before{content:"";position:absolute;z-index:-1;left:calc(var(--lh)*.572);top:50%;width:calc(var(--lh)*2.2);height:calc(var(--lh)*2.2);margin:calc(var(--lh)*-1.1) 0 0 calc(var(--lh)*-1.1);background:radial-gradient(closest-side,rgba(159,208,255,.34),rgba(159,208,255,.14) 50%,rgba(159,208,255,0));pointer-events:none;opacity:.45;animation:logoGlow 4.5s ease-in-out infinite}
+.brand b{font-weight:400;font-size:19px;letter-spacing:.3em;margin-right:-.3em;white-space:nowrap;display:inline-flex;align-items:center;margin-left:14px;text-shadow:0 0 16px rgba(242,244,247,.5),0 0 34px rgba(159,208,255,.3);animation:logoTextGlow 4.5s ease-in-out infinite}
+@keyframes logoGlow{0%,100%{opacity:.45}50%{opacity:1}}
+/* logo do menu: entra girando, pisca como um olho e recebe um brilho que atravessa */
+.brand svg.lg{animation:logoIn 1.1s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 50%}
+.brand .lg-eye{transform-box:fill-box;transform-origin:50% 50%;animation:logoBlink 5s ease-in-out 1.6s infinite}
+.brand .lg-shine{pointer-events:none}
+.brand:hover svg.lg{animation:logoSpin .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes logoIn{0%{opacity:0;transform:perspective(300px) rotateY(-180deg) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes logoBlink{0%,40%,50%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
+@keyframes logoSpin{from{transform:perspective(300px) rotateY(0)}to{transform:perspective(300px) rotateY(360deg)}}
+@keyframes logoTextGlow{0%,100%{text-shadow:0 0 12px rgba(242,244,247,.4),0 0 26px rgba(159,208,255,.22)}50%{text-shadow:0 0 20px rgba(242,244,247,.7),0 0 42px rgba(159,208,255,.45)}}
+
+/* pílula de navegação flutuante, logo no meio, estilo vidro */
+.navpill{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;padding:13px 20px;border-radius:999px;background:rgba(15,19,26,.42);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(242,244,247,.13);box-shadow:0 10px 36px rgba(0,0,0,.38),inset 0 1px 0 rgba(242,244,247,.06);transition:background .4s var(--ease),border-color .4s var(--ease),box-shadow .4s}
+.navpill:hover,.navpill:focus-within{background:rgba(15,19,26,.62);border-color:rgba(242,244,247,.22)}
+.pl{display:flex;align-items:center;gap:clamp(18px,2.2vw,32px);max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .55s var(--ease),opacity .4s var(--ease),margin .55s var(--ease)}
+.pl-left{margin-right:0}
+.pl-right{margin-left:0}
+.navpill:hover .pl,.navpill:focus-within .pl{max-width:480px;opacity:1}
+/* nome OPRO digitado letra por letra, só com CSS (funciona mesmo sem JavaScript) */
+.brand .ch{display:inline-block;max-width:0;opacity:0;animation:typeA 0s linear var(--t) forwards}
+.brand .caret{display:inline-block;width:2px;height:.95em;margin-left:2px;background:currentColor;opacity:0;box-shadow:0 0 10px rgba(159,208,255,.6);animation:blinkA .9s steps(1) .6s 6}
+@keyframes typeA{to{max-width:2em;opacity:1}}
+@keyframes typeB{to{max-width:2em;opacity:1}}
+@keyframes blinkA{0%{opacity:1}50%{opacity:0}}
+@keyframes blinkB{0%{opacity:1}50%{opacity:0}}
+/* ao passar o mouse na logo, digita de novo */
+.brand.re .ch{animation-name:typeB;animation-delay:var(--r)}
+.brand.re .caret{animation-name:blinkB;animation-delay:0s;animation-iteration-count:4}
+.navpill:hover .pl-left,.navpill:focus-within .pl-left{margin-right:30px}
+.navpill:hover .pl-right,.navpill:focus-within .pl-right{margin-left:30px}
+.pl a.l{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);padding:10px 0;position:relative;transition:color .25s}
+.pl a.l::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:var(--text);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.pl a.l:hover{color:var(--text)}
+.pl a.l:hover::after{transform:scaleX(1)}
+.pl .btn{font-size:12px;letter-spacing:.22em;text-transform:uppercase;border:1px solid var(--line);padding:11px 20px;border-radius:999px;transition:background .3s,color .3s,border-color .3s}
+.pl .btn:hover{background:var(--text);border-color:var(--text);color:var(--ink)}
+
+.lang{display:flex;align-items:center;gap:10px;margin-right:16px}
+.lang button{font:inherit;font-size:10px;letter-spacing:.14em;color:var(--mute);padding:4px 1px;transition:color .25s}
+.lang button:hover{color:var(--text)}
+.lang button[aria-pressed="true"]{color:var(--text)}
+.burger{display:none;width:44px;height:44px;position:relative;margin-right:-10px}
+.burger i{position:absolute;left:11px;right:11px;height:1.5px;background:var(--text);transition:transform .35s var(--ease),opacity .2s}
+.burger i:nth-child(1){top:16px}.burger i:nth-child(2){top:22px}.burger i:nth-child(3){top:28px}
+.open .burger i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.open .burger i:nth-child(2){opacity:0}
+.open .burger i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+/* nav de tela cheia no celular, acionada pelo burger */
+.nav{display:none}
+
+/* hero */
+.hero{background:radial-gradient(120% 90% at 78% 30%,#0f1a28 0%,#070a10 55%,#05070B 100%);position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:calc(var(--nav) + 40px) var(--gut) clamp(48px,9vh,96px);overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,rgba(5,7,11,.9) 0%,rgba(5,7,11,.55) 38%,rgba(5,7,11,0) 70%),
+  linear-gradient(0deg,#05070B 0%,rgba(5,7,11,.9) 16%,rgba(5,7,11,0) 56%),
+  linear-gradient(180deg,rgba(5,7,11,.7) 0%,rgba(5,7,11,0) 24%)}
+.eyebrow{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);line-height:1.9;max-width:24ch;margin-bottom:28px}
+h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-spacing:-.02em}
+.sub{margin-top:24px;color:var(--mute);font-size:clamp(1.02rem,1.5vw,1.3rem);line-height:1.5;max-width:34ch}
+
+.htext{position:relative;z-index:1}
+.hero video,.hero .vid-img{position:absolute;top:0;right:0;width:min(76%,1320px);height:calc(100% + var(--nav));object-fit:cover;object-position:60% 35%;z-index:-2;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 30%),linear-gradient(0deg,transparent 0%,#000 18%,#000 86%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 30%),linear-gradient(0deg,transparent 0%,#000 18%,#000 86%,transparent 100%);mask-composite:intersect}
+
+/* celular */
+@media(max-width:860px){
+  .burger{display:block}
+  .site #lang{display:none}
+  .hero video,.hero .vid-img{top:0;width:100%;height:calc(58svh + var(--nav));object-position:58% 50%;-webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 26%,#000 84%,transparent 100%);mask-image:linear-gradient(0deg,transparent 0%,#000 26%,#000 84%,transparent 100%)}
+  .navpill{top:14px;padding:10px 14px}
+  .navpill .pl{display:none}
+  .navpill .brand{--lh:28px}
+  .navpill .brand b{font-size:16px}
+  /* no celular o nome aparece com o menu aberto */
+  .nav{display:flex;position:fixed;inset:0;z-index:45;background:var(--ink);flex-direction:column;justify-content:center;align-items:flex-start;gap:36px;padding:var(--nav) var(--gut) 40px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,visibility .35s}
+  .nav ul{list-style:none;padding:0;flex-direction:column;gap:6px}
+  .nav a.l{font-size:clamp(1.8rem,8vw,2.6rem);letter-spacing:-.01em;text-transform:none;color:var(--text);padding:8px 0}
+  .nav a.l::after{display:none}
+  .nav .btn{border-radius:0}
+  .nav #langM{margin-top:8px;align-self:flex-start;gap:16px}
+  .nav #langM button{padding:4px 1px;font-size:13px}
+  .menu-open .nav{opacity:1;visibility:visible;pointer-events:auto}
+}
+/* seção database + IA: texto centralizado */
+.core{position:relative;background:var(--ink);padding:clamp(40px,6vh,70px) var(--gut) clamp(100px,16vh,170px);text-align:center;overflow:hidden}
+.core-copy{max-width:760px;margin:clamp(60px,10vh,110px) auto 0}
+.core-copy .eyebrow{margin:0 auto 24px;max-width:none}
+.core h2{font-weight:400;font-size:clamp(2.2rem,4.4vw,3.9rem);line-height:1.08;letter-spacing:-.02em}
+.core-copy .sub{margin:26px auto 0;max-width:56ch}
+/* presença global: título com efeito e foto do planeta */
+.world{position:relative;background:var(--ink);padding:clamp(40px,8vh,90px) var(--gut) 0;text-align:center}
+.world-copy{max-width:820px;margin:0 auto}
+.world-copy .eyebrow{margin:0 auto 24px;max-width:none}
+.world h2{font-weight:400;font-size:clamp(2.2rem,4.4vw,3.9rem);line-height:1.08;letter-spacing:-.02em}
+.world-copy .sub{margin:26px auto 0;max-width:56ch}
+/* efeito de embaralhar: cada letra ocupa a largura final, então o título não treme */
+.scramble .w{display:inline-block;white-space:nowrap}
+.scramble .c{display:inline-block;text-align:center}
+.scramble .c.r{color:var(--mute)}
+/* foto de borda a borda, sem cartão, bordas fundidas no fundo */
+.cine{margin:clamp(56px,9vh,96px) calc(var(--gut) * -1) 0}   /* encosta nas laterais da página */
+.cine{position:relative}
+.cine img{display:block;width:100%;height:auto}
+/* a foto desce suavemente para a cor do rodapé */
+.cine::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;background:linear-gradient(180deg,rgba(10,22,38,0) 0%,rgba(10,22,38,.75) 65%,#0a1626 100%)}
+/* inscrição: formulário em vidro fosco, com luzes suaves atrás para o vidro aparecer */
+.join{position:relative;background:var(--ink);padding:clamp(110px,17vh,180px) var(--gut) 0;text-align:center;overflow:hidden;isolation:isolate}
+.join::before,.join::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);pointer-events:none}
+.join::before{width:min(560px,80vw);aspect-ratio:1;left:50%;top:48%;translate:-95% -20%;background:radial-gradient(circle,rgba(47,98,170,.55) 0%,rgba(47,98,170,0) 68%);animation:drift 18s ease-in-out infinite alternate}
+.join::after{width:min(460px,70vw);aspect-ratio:1;left:50%;top:58%;translate:5% -10%;background:radial-gradient(circle,rgba(159,208,255,.3) 0%,rgba(159,208,255,0) 68%);animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(40px,-30px) scale(1.1)}}
+.join-copy{max-width:640px;margin:0 auto}
+.join-copy .eyebrow{margin:0 auto 24px;max-width:none}
+.join h2{font-weight:400;font-size:clamp(2.2rem,4.4vw,3.9rem);line-height:1.08;letter-spacing:-.02em}
+.join-copy .sub{margin:22px auto 0;max-width:46ch}
+.glass{position:relative;max-width:560px;margin:clamp(48px,7vh,72px) auto 0;padding:clamp(26px,4vw,40px);text-align:left;border-radius:20px;
+  background:linear-gradient(160deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.03) 100%);
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
+.glass form{display:flex;flex-direction:column;gap:22px}
+.glass [hidden]{display:none!important}
+.glass .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fld{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fld label{font-size:14px;font-weight:700;color:var(--text)}
+.fld input,.sel select{width:100%;height:46px;padding:0 14px;border-radius:10px;font:15px Arial,Helvetica,sans-serif;color:var(--text);
+  background:rgba(5,7,11,.45);border:1px solid rgba(255,255,255,.14);outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.fld input::placeholder{color:rgba(242,244,247,.38)}
+.fld input:hover,.sel select:hover{border-color:rgba(255,255,255,.26)}
+.fld input:focus,.sel select:focus{border-color:#4f8ef7;box-shadow:0 0 0 3px rgba(79,142,247,.3);background:rgba(5,7,11,.6)}
+.fld.bad input,.fld.bad select{border-color:#f0707a}
+.fld .err{min-height:0;font-size:12.5px;color:#f59aa1}
+.fld .err:empty{display:none}
+.help{font-size:13px;color:var(--mute)}
+.sel{position:relative}
+.sel select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer}
+.sel select option{background:#0d1219;color:var(--text)}
+.sel::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.form-msg{font-size:13.5px;color:#f59aa1}
+.form-msg:empty{display:none}
+.btns{display:flex;gap:12px;margin-top:4px}
+.btns button,.done button{height:44px;padding:0 20px;border-radius:10px;font:700 14px Arial,Helvetica,sans-serif;transition:background .2s,border-color .2s,opacity .2s}
+.b-ghost{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.02)}
+.b-ghost:hover{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.06)}
+.b-main{background:#4f8ef7;color:#fff}
+.b-main:hover{background:#6aa0fa}
+.b-main[disabled]{opacity:.6;cursor:progress}
+.done{text-align:center;padding:24px 0 8px}
+.done svg{width:44px;height:44px;color:#9fd0ff}
+.done h3{margin-top:18px;font-weight:400;font-size:clamp(1.5rem,2.4vw,1.9rem)}
+.done p{margin:10px auto 26px;color:var(--mute);max-width:36ch}
+@media(max-width:560px){
+  .glass .row{grid-template-columns:1fr;gap:22px}
+  .btns button{flex:1}
+}
+/* ===== estrutura comum das novas seções ===== */
+.sec{position:relative;background:var(--ink);padding:clamp(110px,17vh,180px) var(--gut) 0;text-align:center}
+.sec-head .eyebrow{margin:0 auto 24px;max-width:none}
+.sec h2{font-weight:400;font-size:clamp(2.2rem,4.4vw,3.9rem);line-height:1.08;letter-spacing:-.02em}
+.sec h3{font-weight:400}
+/* revelar ao rolar (só esconde se o script estiver rodando) */
+.sr-ok .sr{opacity:0;transform:translateY(18px);transition:opacity 1s var(--ease) var(--d,0s),transform 1s var(--ease) var(--d,0s)}
+.sr-ok .sr.on{opacity:1;transform:none}
+/* manifesto */
+/* manifesto: a seção fica presa na tela e o texto acende palavra por palavra com a rolagem */
+.man{padding-top:0;height:260vh}
+.man-pin{position:sticky;top:0;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav) + 10px) 0 40px}
+.man .eyebrow{margin:0 auto 40px;max-width:none}
+.man-txt{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(18px,3vh,28px)}
+.man-txt p{font-size:clamp(1.45rem,2.8vw,2.5rem);line-height:1.25;letter-spacing:-.015em;color:var(--text)}
+.man-txt .man-end{margin-top:clamp(10px,2vh,20px)}
+.man-ok .man-txt .w{color:rgba(242,244,247,calc(.14 + .86 * var(--a,0)))}
+@media(max-width:860px){.man{height:240vh}}
+/* capacidades em verbos */
+.cap-grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,3vw,44px);max-width:1180px;margin:clamp(56px,9vh,90px) auto 0;text-align:left}
+.cap-grid li{position:relative;padding-top:26px}
+.cap-grid li::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(242,244,247,.16)}
+.cap-grid li::after{content:"";position:absolute;left:0;top:0;height:1px;width:100%;background:var(--text);transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ease) calc(var(--d,0s) + .3s)}
+.cap-grid li.on::after,.cap-grid li:not(.sr)::after{transform:scaleX(.35)}
+.cap-grid h3{font-size:clamp(1.9rem,2.8vw,2.6rem);letter-spacing:-.02em;line-height:1}
+.cap-grid p{margin-top:16px;color:var(--mute);font-size:clamp(.98rem,1.15vw,1.06rem);line-height:1.55;max-width:26ch}
+/* domínios: lista tipográfica, a linha no centro da tela se preenche */
+/* passagem da seção Tecnologia para Domínios */
+.doms{position:relative;margin-top:-2px;background:linear-gradient(180deg,#0a1626 0%,#08111c clamp(120px,18vh,200px),var(--ink) clamp(300px,45vh,480px))}
+.dom-list{list-style:none;padding:0;max-width:1280px;margin:clamp(48px,8vh,80px) auto 0;text-align:left;border-top:1px solid rgba(242,244,247,.1)}
+.dl{position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:clamp(18px,3vh,30px) 0;border-bottom:1px solid rgba(242,244,247,.1);cursor:default}
+.dl::before{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--text);transform:scaleX(0);transform-origin:left;transition:transform 1s var(--ease)}
+.dl-t{font-size:clamp(2.4rem,6.6vw,6.2rem);line-height:1.05;letter-spacing:-.035em;white-space:nowrap;color:var(--text);padding-bottom:.06em}
+.dl-d{flex:0 1 30ch;font-size:clamp(.95rem,1.2vw,1.08rem);line-height:1.5;color:var(--mute);text-align:right}
+/* com o script ativo: texto só em contorno até a linha chegar ao centro da tela */
+.dl-ok .dl-t{color:transparent;-webkit-text-stroke:1px rgba(242,244,247,.38);
+  background:linear-gradient(90deg,var(--text) 50%,rgba(242,244,247,0) 50%);background-size:200% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;transition:background-position 1s var(--ease),-webkit-text-stroke-color .6s}
+.dl-ok .dl-d{opacity:.25;transform:translateY(6px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.dl-ok .dl.on .dl-t{background-position:0 0;-webkit-text-stroke-color:rgba(242,244,247,.9)}
+.dl-ok .dl.on .dl-d{opacity:1;transform:none;color:var(--text)}
+.dl-ok .dl.on::before{transform:scaleX(1)}
+@media(max-width:860px){
+  .dl{flex-direction:column;align-items:flex-start;gap:10px}
+  .dl-t{white-space:normal;font-size:clamp(2.1rem,10.5vw,3.4rem)}
+  .dl-d{text-align:left;flex:none}
+}
+/* princípios */
+.pri-list{list-style:none;padding:0;max-width:980px;margin:clamp(56px,9vh,90px) auto 0}
+.pri-list li{padding:clamp(28px,5vh,44px) 0;border-top:1px solid rgba(242,244,247,.12)}
+.pri-list li:last-child{border-bottom:1px solid rgba(242,244,247,.12)}
+.pri-list h3{font-size:clamp(1.7rem,3.4vw,3rem);line-height:1.1;letter-spacing:-.02em}
+.pri-list p{margin:14px auto 0;color:var(--mute);max-width:46ch;font-size:clamp(1rem,1.25vw,1.12rem)}
+/* segurança e soberania */
+.sec-sub{margin:22px auto 0;max-width:46ch}
+/* carreiras */
+/* rodapé */
+.foot{position:relative;background:linear-gradient(180deg,#0a1626 0%,#08111e 30%,#06090f 70%,var(--ink) 100%);margin-top:0;padding:clamp(40px,6vh,64px) var(--gut) 32px;font-size:14px}
+.foot-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:40px clamp(56px,8vw,120px);max-width:1280px;margin:0 auto}
+.foot-logo{display:inline-flex;align-items:center;gap:14px}
+.foot-logo svg{height:30px;width:auto;fill:var(--text)}
+.foot-logo b{font-weight:400;font-size:17px;letter-spacing:.3em}
+.foot-brand p{margin-top:18px;color:var(--mute);max-width:28ch;line-height:1.55}
+.foot-col h4{font-weight:400;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(242,244,247,.55);margin:8px 0 14px}
+.foot-links{display:grid;grid-template-columns:auto;gap:12px;justify-items:start}
+.foot-nav .foot-links{grid-template-columns:auto auto;column-gap:clamp(32px,4vw,56px)}
+.foot-col a{color:var(--text);opacity:.85;transition:opacity .2s}
+.foot-col a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.foot .foot-lang{gap:20px;margin:0}
+.foot .foot-lang button{font-size:13px;letter-spacing:0;padding:0}
+.foot-bot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;max-width:1280px;margin:clamp(40px,6vh,56px) auto 0;padding-top:24px;border-top:1px solid rgba(242,244,247,.08);color:var(--mute);font-size:13px}
+.foot-bot>a{justify-self:end}
+.foot-bot a{color:var(--mute)}
+.foot-bot a:hover{color:var(--text)}
+@media(max-width:1000px){
+  .cap-grid{grid-template-columns:repeat(2,1fr);row-gap:44px}
+  .foot-top{grid-template-columns:auto auto;justify-content:space-between}
+  .foot-brand{grid-column:1 / -1}
+  .foot-bot{display:flex;flex-wrap:wrap;justify-content:space-between;white-space:nowrap}
+}
+@media(max-width:560px){
+  .cap-grid{grid-template-columns:1fr}
+}
+/* tecnologia: o vídeo se abre com a rolagem até ocupar a tela, a mira trava e o texto aparece */
+.tech{position:relative;height:250vh;background:var(--ink)}
+.tech-pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.tech-frame{--k:0;position:absolute;inset:0;overflow:hidden;background:radial-gradient(80% 70% at 50% 50%,#0f1a28,#06090e);
+  clip-path:inset(calc(var(--k) * 16%) calc(var(--k) * 22%) round calc(var(--k) * 28px));-webkit-clip-path:inset(calc(var(--k) * 16%) calc(var(--k) * 22%) round calc(var(--k) * 28px))}
+.tech-frame video,.tech-frame .vid-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1 + var(--k) * .12))}
+.tech-shade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg,#0a1626 0%,rgba(10,22,38,.85) 8%,rgba(10,22,38,0) 26%),linear-gradient(90deg,rgba(5,7,11,.88) 0%,rgba(5,7,11,.55) 38%,rgba(5,7,11,0) 68%),linear-gradient(0deg,rgba(5,7,11,.85) 0%,rgba(5,7,11,0) 45%),linear-gradient(180deg,rgba(5,7,11,.55) 0%,rgba(5,7,11,0) 22%);
+  opacity:calc(1 - var(--k) * .7)}
+.reticle{position:absolute;left:50%;top:50%;width:min(34vw,260px);height:auto;translate:-50% -50%;scale:calc(1 + var(--k) * 1.2);opacity:calc(.35 + (1 - var(--k)) * .6);pointer-events:none;
+  fill:none;stroke:rgba(242,244,247,.85);stroke-width:1;vector-effect:non-scaling-stroke}
+.reticle *{vector-effect:non-scaling-stroke}
+.rt-dash{stroke-dasharray:2 6;stroke:rgba(242,244,247,.45);transform-origin:100px 100px;animation:spin 40s linear infinite}
+.rt-dot{fill:#fff;stroke:none;animation:blink 1.4s steps(1) infinite}
+.tech-frame.lock .rt-br{stroke:#fff;stroke-width:1.6;animation:lock .9s var(--ease) both}
+@keyframes lock{0%{transform:scale(1.5);opacity:0}100%{transform:none;opacity:1}}
+.rt-br{transform-origin:100px 100px}
+.tech-copy{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(40px,9vh,90px);max-width:620px;text-align:left;
+  opacity:calc((.35 - var(--k)) * 3);transform:translateY(calc(var(--k) * 60px))}
+.tech-copy .eyebrow{margin:0 0 22px;max-width:none}
+.tech-copy h2{font-weight:400;font-size:clamp(2.2rem,4.6vw,4.2rem);line-height:1.04;letter-spacing:-.02em}
+.tech-sub{margin-top:20px;color:rgba(242,244,247,.78);font-size:clamp(1rem,1.3vw,1.15rem);line-height:1.55;max-width:46ch}
+.tech-pts{list-style:none;padding:0;margin-top:clamp(24px,4vh,36px);display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tech-pts li{padding-top:14px;border-top:1px solid rgba(242,244,247,.25)}
+.tech-pts b{display:block;font-weight:400;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.tech-pts span{display:block;margin-top:8px;font-size:14px;line-height:1.45;color:rgba(242,244,247,.7)}
+.tech-play{position:absolute;right:var(--gut);bottom:clamp(40px,9vh,90px);display:none;align-items:center;gap:10px;padding:10px 16px;border:1px solid rgba(242,244,247,.4);border-radius:999px;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:rgba(5,7,11,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tech-frame.blocked .tech-play{display:inline-flex}
+@media(max-width:860px){
+  .tech{height:220vh}
+  .tech-frame{clip-path:inset(calc(var(--k) * 20%) calc(var(--k) * 10%) round calc(var(--k) * 22px));-webkit-clip-path:inset(calc(var(--k) * 20%) calc(var(--k) * 10%) round calc(var(--k) * 22px))}
+  .tech-shade{background:linear-gradient(0deg,#0a1626 0%,rgba(10,22,38,0) 18%),linear-gradient(0deg,rgba(5,7,11,.96) 0%,rgba(5,7,11,.82) 55%,rgba(5,7,11,.45) 85%,rgba(5,7,11,.3) 100%)}
+  .reticle{top:30%;width:44vw;opacity:calc(var(--k) * 1.6 - .15)}   /* no celular a mira some quando o texto entra */
+  .tech-pts{grid-template-columns:1fr;gap:14px}
+  .tech-pts li{padding-top:10px}
+  .tech-play{right:auto;left:var(--gut);bottom:auto;top:calc(var(--nav) + 10px)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .brand::before,.brand svg.lg,.brand .lg-eye,.brand b{animation:none}
+  .brand .lg-shine{display:none}
+}
+/* ===================================================================== proteção de dados
+   O vídeo começa cifrado (desfocado, escuro, coberto de código). Ao rolar, uma linha de varredura desce
+   e decifra a imagem. No fim, o selo muda de "Cifrado" para "Acesso autorizado". */
+.vault{position:relative;height:240vh;background:var(--ink)}
+.vault-pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.vault-frame{--s:0;position:absolute;inset:0;overflow:hidden;background:#07101b}
+.vault-frame video,.vault-frame .vid-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.08 - var(--s) * .08))}
+.vault-lock,.vault-scan{display:none}
+.js .vault-lock{display:block;position:absolute;inset:0;z-index:1;
+  clip-path:inset(calc(var(--s) * 100%) 0 0 0);-webkit-clip-path:inset(calc(var(--s) * 100%) 0 0 0);
+  background:rgba(7,14,24,.55);-webkit-backdrop-filter:blur(26px) saturate(.4) brightness(.6);backdrop-filter:blur(26px) saturate(.4) brightness(.6)}
+.vault-ciph{position:absolute;inset:-40px 0;overflow:hidden;font:12px/22px "Courier New",monospace;letter-spacing:.24em;color:rgba(170,200,230,.16);white-space:nowrap;
+  -webkit-mask-image:radial-gradient(70% 80% at 60% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(70% 80% at 60% 50%,#000 30%,transparent 100%)}
+.vault-ciph div{will-change:transform;animation:vciph 22s linear infinite}
+@keyframes vciph{to{transform:translateY(-50%)}}
+.js .vault-scan{display:block;position:absolute;left:0;right:0;z-index:2;height:1px;top:calc(var(--s) * 100%);
+  background:rgba(220,236,255,.85);box-shadow:0 0 18px 2px rgba(159,208,255,.45);opacity:calc(min(1,var(--s) * 30) * min(1,(1 - var(--s)) * 30))}
+.js .vault-scan::after{content:"";position:absolute;left:0;right:0;bottom:1px;height:90px;background:linear-gradient(0deg,rgba(159,208,255,.12),transparent)}
+.vault-shade{position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,var(--ink) 0%,rgba(5,7,11,0) 16%),linear-gradient(0deg,var(--ink) 0%,rgba(5,7,11,.7) 18%,rgba(5,7,11,0) 42%),linear-gradient(90deg,rgba(5,7,11,.85) 0%,rgba(5,7,11,.45) 40%,rgba(5,7,11,0) 70%)}
+.vault-copy{position:absolute;z-index:4;left:var(--gut);top:50%;transform:translateY(-58%);max-width:600px;text-align:left}
+.vault-copy .eyebrow{margin:0 0 22px;max-width:none}
+.vault-copy h2{font-weight:400;font-size:clamp(2.2rem,4.6vw,4.2rem);line-height:1.04;letter-spacing:-.02em}
+.vault-sub{margin-top:20px;color:rgba(242,244,247,.78);font-size:clamp(1rem,1.3vw,1.15rem);line-height:1.55;max-width:44ch}
+.vault-state{display:none;align-items:center;gap:10px;margin-top:28px;padding:8px 14px 8px 12px;border:1px solid rgba(242,244,247,.22);border-radius:999px;font-size:13px;color:rgba(242,244,247,.8);background:rgba(5,7,11,.35)}
+.js .vault-state{display:inline-flex}
+.vault-state i{width:7px;height:7px;border-radius:50%;background:#e8b04a;box-shadow:0 0 0 0 rgba(232,176,74,.5);animation:vpulse 1.8s ease-out infinite}
+.vault-state .st-b{display:none}
+.vault-frame.open .vault-state i{background:#7fd1a8;box-shadow:0 0 0 0 rgba(127,209,168,.5)}
+.vault-frame.open .vault-state .st-a{display:none}
+.vault-frame.open .vault-state .st-b{display:inline;animation:vin .5s var(--ease) both}
+@keyframes vpulse{70%{box-shadow:0 0 0 8px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+@keyframes vin{from{opacity:0;transform:translateY(4px)}}
+.vault-pts{position:absolute;z-index:4;left:var(--gut);right:var(--gut);bottom:clamp(36px,8vh,80px);list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,40px)}
+.vault-pts li{padding-top:14px;border-top:1px solid rgba(242,244,247,.25)}
+.vault-pts b{display:block;font-weight:400;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.vault-pts span{display:block;margin-top:8px;font-size:14px;line-height:1.45;color:rgba(242,244,247,.7);max-width:34ch}
+.vault-play{position:absolute;z-index:5;right:var(--gut);top:calc(var(--nav) + 16px);display:none;align-items:center;gap:10px;padding:10px 16px;border:1px solid rgba(242,244,247,.4);border-radius:999px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:rgba(5,7,11,.4)}
+.vault-frame.blocked .vault-play{display:inline-flex}
+@media(max-width:860px){
+  .vault{height:220vh}
+  .vault-copy{top:calc(var(--nav) + 24px);transform:none;right:var(--gut)}
+  .vault-shade{background:linear-gradient(180deg,var(--ink) 0%,rgba(5,7,11,.75) 30%,rgba(5,7,11,.2) 55%,rgba(5,7,11,0) 62%),linear-gradient(0deg,var(--ink) 0%,rgba(5,7,11,.85) 30%,rgba(5,7,11,0) 55%)}
+  .vault-pts{grid-template-columns:1fr;gap:14px}
+  .vault-pts li{padding-top:10px}
+  .vault-pts span{margin-top:4px}
+  .vault-play{top:auto;bottom:calc(var(--nav) + 4px)}
+}
+@media(max-width:860px) and (max-height:700px){.vault-sub{display:none}}
+@media(prefers-reduced-motion:reduce){.vault-ciph div,.vault-state i{animation:none}}
+/* rodapé no celular: tudo centralizado, um item embaixo do outro */
+@media(max-width:560px){
+  .foot{padding:44px var(--gut) calc(24px + env(safe-area-inset-bottom));text-align:center}
+  .foot-top{display:block}
+  .foot-logo svg{height:26px}
+  .foot-logo b{margin-right:-.3em}
+  .foot-brand p{margin:14px auto 0}
+  .foot-col{margin-top:26px;padding-top:24px;border-top:1px solid rgba(242,244,247,.08)}
+  .foot-col h4{margin:0 -.24em 8px 0}
+  .foot-links,.foot-nav .foot-links{grid-template-columns:1fr;gap:0;justify-items:center}
+  .foot-links a{padding:10px 12px;font-size:15px;line-height:1.4}
+  .foot-bot{flex-direction:column;gap:2px;margin-top:26px;padding-top:14px}
+  .foot-bot p{order:1;margin-top:6px;font-size:12px}
+  .foot .foot-lang button,.foot-bot>a{padding:10px 0}
+}
+@keyframes blink{50%{opacity:.2}}
+/* mapa real em vídeo, no lugar do diagrama */
+.mapv{max-width:1280px;margin:clamp(48px,8vh,84px) auto 0;text-align:left}
+.mapv div{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0a0f16}
+.mapv video,.mapv .vid-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mapv figcaption{margin-top:12px;font-size:13px;line-height:1.5;color:var(--mute)}
+.layers{max-width:1280px;margin:clamp(36px,5vh,56px) auto 0;text-align:left}
+.layers ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px clamp(18px,2.2vw,36px)}
+.layers b{display:block;font-weight:400;font-size:21px;line-height:1.2;letter-spacing:-.01em}
+.layers p{margin-top:8px;font-size:15px;line-height:1.5;color:var(--mute)}
+/* segurança: foto limpa, texto embaixo */
+.secu-ph{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:52px 16px;max-width:1280px;margin:clamp(56px,9vh,90px) auto 0;text-align:left}
+.secu-ph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#0a0f16}
+.secu-ph h3{margin-top:18px;font-size:clamp(1.4rem,2vw,1.85rem);line-height:1.15;letter-spacing:-.015em}
+.secu-ph p{margin-top:8px;font-size:16px;line-height:1.5;color:var(--mute);max-width:44ch}
+/* serviços: abas de governos e empresas */
+.svc{padding-bottom:clamp(100px,15vh,160px);scroll-margin-top:-40px}
+.svc .sec-head h2{max-width:18ch;margin:0 auto}
+.svc>.sub{margin:24px auto 0;max-width:56ch}
+.tabs{display:flex;max-width:1280px;margin:clamp(44px,7vh,72px) auto 0;border-bottom:1px solid rgba(242,244,247,.2);scroll-margin-top:24px}
+.tabs button{padding:16px 0;margin:0 clamp(28px,3.4vw,52px) -1px 0;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.2;letter-spacing:-.01em;text-align:left;color:var(--mute);border-bottom:2px solid transparent;transition:color .2s}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected="true"]{color:var(--text);border-color:var(--text)}
+.panel{max-width:1280px;margin:0 auto;text-align:left}
+.panel[hidden]{display:none}
+.panel>p{padding:22px 0 26px;color:var(--mute)}
+.panel ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:44px 16px}
+.panel li{grid-column:span 2}
+.panel li:nth-child(-n+2){grid-column:span 3}
+.panel img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#0a0f16}
+.panel h3{margin-top:16px;font-size:clamp(1.3rem,1.8vw,1.65rem);line-height:1.2;letter-spacing:-.01em}
+.panel li p{margin-top:6px;font-size:16px;line-height:1.5;color:var(--mute);max-width:44ch}
+/* créditos das imagens */
+.cred{max-width:1280px;margin:32px auto 0;font-size:13px;color:var(--mute);text-align:left}
+.cred summary{cursor:pointer;width:fit-content;padding:8px 0}
+.cred ul{list-style:none;padding:8px 0 0}
+.cred li{padding:3px 0}
+.cred a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:860px){
+  .layers ol{grid-template-columns:minmax(0,1fr);gap:20px}
+  .mapv{margin-left:calc(var(--gut)*-1);margin-right:calc(var(--gut)*-1)}
+  .mapv div{aspect-ratio:1/1}
+  .mapv figcaption{padding:0 var(--gut)}
+  .secu-ph{grid-template-columns:minmax(0,1fr);gap:36px}
+  .tabs button{flex:1;margin-right:16px}
+  .tabs button:last-child{margin-right:0}
+  .panel ul{grid-template-columns:minmax(0,1fr);gap:34px}
+  .panel li:nth-child(n){grid-column:auto}
+}
+@media(max-width:560px){.cred summary{margin:0 auto}}
+</style>
 </head>
 <body>
-<a class="skip" href="#main" data-i18n="nav.skip">Skip to content</a>
+
 <header class="site" id="site">
-  <a class="brand" href="#top" aria-label="OPRO home" data-i18n-aria="aria.home"><svg viewBox="0 0 452 395" aria-hidden="true"><path fill-rule="evenodd" d="M214.1 395.3C213.7 395.3 210.9 395.2 207.9 395C204.8 394.8 201.2 394.6 199.8 394.5C198.3 394.3 195.4 394.1 193.4 393.9C188.8 393.4 183.6 392.8 180.5 392.3C179.2 392.1 177.4 391.9 176.5 391.8C175.6 391.6 174.4 391.4 173.8 391.3C173.3 391.1 172 390.9 170.9 390.7C169.1 390.5 160.7 388.8 156.5 387.9C153.7 387.3 147.5 385.7 144.8 385C143.3 384.5 141.3 384 140.4 383.7C136.2 382.6 135.8 382.5 127.1 379.6C121.8 377.9 120.7 377.5 120.1 377.3C119.6 377 118.2 376.5 114.2 375C110.4 373.6 106.6 372 103.2 370.5C101.7 369.8 100 369 99.5 368.9C99 368.7 97.8 368.1 96.8 367.6C95.8 367.2 94.9 366.8 94.9 366.8C94.8 366.8 90.4 364.6 89.8 364.3C89.5 364.1 87.5 363.1 85.2 362C81.3 360 71.9 354.8 68.1 352.5C61 348.1 59.7 347.3 54.7 343.9C48.2 339.5 47.3 338.9 39.2 332.7C34.4 329 33.1 328 28.9 324.4C26.9 322.6 23.8 319.9 22 318.5C17.4 314.6 1.3 298.1 1.3 297.3C1.3 297 1.7 296.3 2.4 295.5C3.1 294.7 4.4 293.3 5.4 292.3C6.3 291.2 8.2 289.2 9.6 287.8C14.5 282.7 21.1 275.6 23.1 273.5C24.2 272.3 26.5 270 28.1 268.2C29.8 266.5 31.9 264.3 33 263.2C34 262.1 34.9 261.3 35.1 261.4C35.2 261.5 36.8 263.1 38.5 265C45.4 272.6 59.8 286.5 65.1 290.5C65.6 290.8 66.3 291.5 66.7 291.9C67.6 292.7 72.9 296.7 77.4 300C79 301.2 80.8 302.5 81.4 302.9C81.9 303.3 83.4 304.3 84.6 305.1C85.9 305.9 88.3 307.5 90.1 308.7C94.5 311.5 96.9 312.9 101.6 315.5C103.8 316.8 105.8 317.9 106 318C107.4 318.8 118.9 324.4 121.4 325.5C123 326.2 124.7 327 125.1 327.1C125.5 327.3 126.7 327.8 127.8 328.2C128.8 328.7 129.8 329.1 130.1 329.3C130.4 329.5 131 329.7 131.4 329.8C131.8 329.9 133 330.3 134.1 330.7C135.2 331.2 136.6 331.7 137.1 331.9C137.7 332.1 138.7 332.4 139.5 332.7C140.3 333 141.8 333.6 143 334C144.2 334.4 145.5 334.9 145.9 335C146.3 335.2 147 335.4 147.4 335.5C147.8 335.6 149.5 336.1 151.1 336.6C152.8 337.1 154.7 337.7 155.5 337.9C156.3 338.1 159.5 338.9 162.8 339.7C166 340.6 169.5 341.4 170.6 341.6C171.7 341.8 173.9 342.3 175.5 342.6C178.5 343.3 185 344.4 188.3 344.8C189.4 344.9 190.4 345 190.5 345.1C191 345.5 206 346.8 214.4 347.3C224.1 347.8 242 347.3 252.5 346.1C257 345.6 264.7 344.6 266.2 344.3C266.9 344.1 268 344 268.8 343.9C269.5 343.8 270.7 343.6 271.5 343.4C272.3 343.2 273.4 343 274.1 342.9C275.4 342.7 280.3 341.7 282 341.2C282.5 341.1 284.3 340.7 286.1 340.2C290 339.3 290.2 339.3 294.8 338C296.7 337.4 298.8 336.9 299.2 336.8C300.6 336.5 303.5 335.5 309.8 333.3C311.5 332.7 313.9 331.9 315.3 331.4C318.9 330.1 325.6 327.4 330.1 325.4C330.5 325.2 332.3 324.4 334 323.7C337.7 322 347 317.3 350.6 315.3C352 314.5 353.3 313.8 353.5 313.7C354 313.5 358.8 310.6 361.6 308.9C362.3 308.4 363.4 307.8 364.1 307.4C366.4 305.9 373.1 301.4 374.1 300.6C374.7 300.2 375.9 299.3 376.8 298.7C379 297.2 385.7 292 386.5 291.3C386.9 290.9 387.5 290.4 387.8 290.1C389 289.3 389.5 288.8 389.5 288.4C389.5 288.3 387.4 286 384.9 283.4C382.4 280.7 378.1 276.1 375.4 273.1C368.5 265.6 363 259.8 362.7 259.8C362.6 259.8 362.1 260.1 361.6 260.6C361 261 359.3 262.4 357.8 263.6C356.2 264.8 354.6 266 354.2 266.4C353.8 266.7 353.4 267 353.3 267C353.2 267 351.8 267.9 350.2 269.1C339.3 276.9 323.2 285.8 310.2 291.3C308.3 292.1 306.4 292.9 306.1 293C305.1 293.5 297.3 296.5 297.1 296.5C297.1 296.5 295.8 296.9 294.4 297.5C293 298 290.9 298.8 289.6 299.1C287.6 299.7 283.2 301.1 280 302.1C279.4 302.3 278.5 302.5 278 302.6C277.5 302.7 276.8 302.9 276.5 303C276.2 303.1 274.9 303.5 273.8 303.7C272.6 304 270.1 304.5 268.2 304.9C259.1 307 253.3 307.9 240.2 309.2C236.4 309.6 233.5 309.6 222.4 309.6C210.7 309.6 208.5 309.5 203.5 309C200.4 308.7 197.4 308.4 196.9 308.3C196.3 308.1 195 308 194 307.9C193 307.8 191.3 307.6 190.2 307.4C189.2 307.2 187.5 306.9 186.5 306.8C184.3 306.4 180.2 305.6 178.4 305.1C177.7 304.9 175.8 304.5 174.1 304.1C170.3 303.2 169.1 302.9 164.9 301.6C163 301 161.3 300.5 161.2 300.5C160.8 300.5 155.3 298.8 154.4 298.4C154 298.2 152.5 297.6 151.1 297.2C149.8 296.7 148 296 147.3 295.8C146.6 295.5 145.5 295 144.8 294.8C144.2 294.5 142.7 293.9 141.6 293.4C140.5 293 138.5 292.1 137.1 291.5C135 290.6 123.1 284.7 122 284C121.8 283.9 120 282.9 118.1 281.8C109.2 276.8 98 269.1 90.9 263.2C78.9 253.1 74.1 248.3 62.9 235.2C62.3 234.4 61.7 233.6 61.8 233.4C61.8 232.9 63.2 231.2 68.7 225.3C70.7 223.1 73.6 220 75.1 218.4C76.6 216.7 78.6 214.6 79.5 213.6C80.4 212.7 81.7 211.2 82.5 210.4C83.2 209.6 84.8 207.9 85.9 206.7C91.5 200.8 93 199 92.8 198.6C92.7 198.3 91.7 197.3 90.6 196.2C89.5 195.1 87.8 193.5 86.9 192.5C84.6 189.9 83 188.2 77.5 182.4C74.8 179.7 71.9 176.6 71 175.6C70.1 174.7 67.8 172.2 65.8 170.1C62.1 166.3 60 164.2 56.9 160.8C56 159.7 53.9 157.5 52.3 155.9C50.7 154.2 47.8 151.2 46 149.3C44.1 147.3 41.7 144.6 40.5 143.4C39.3 142.2 38.3 141.1 38.1 140.9C36.2 138.8 29.8 132 27 129C23.2 125 13.2 114.4 7.8 108.5C1.6 101.8 -0 100.1 0 99.6C0 99.4 0.5 98.7 1.1 98C1.7 97.4 3.2 95.7 4.5 94.4C5.8 93 9.6 89.1 13 85.8C27 72.1 37 63.9 54.1 52C56.4 50.4 58.4 49 58.6 48.9C59.1 48.6 63.3 46.1 64.8 45.2C65.5 44.8 66.2 44.3 66.2 44.2C66.3 44.1 67.8 43.3 69.5 42.3C71.2 41.3 73.2 40.1 73.8 39.7C75.1 39 77.6 37.6 80.5 36.1C81.4 35.6 82.3 35.1 82.5 35C82.7 34.9 84.8 33.8 87.1 32.7C89.5 31.5 91.7 30.4 92.1 30.2C92.5 29.9 93.5 29.5 94.4 29.1C95.2 28.7 96.5 28.1 97.4 27.7C100 26.5 106.2 23.8 107.2 23.5C107.6 23.4 109 22.8 110.4 22.2C111.8 21.7 114.4 20.6 116.2 20C118.1 19.3 120.2 18.5 120.9 18.2C121.6 18 123.8 17.3 125.8 16.6C127.7 16 129.8 15.3 130.2 15.1C132.6 14.3 143.1 11.2 145.1 10.8C145.7 10.6 147.6 10.1 149.5 9.7C151.4 9.2 153.4 8.6 154 8.5C155.3 8.2 158.5 7.5 162.2 6.8C163.6 6.5 165.2 6.2 165.7 6C166.2 5.9 167.4 5.7 168.2 5.5C169.1 5.4 171.2 5 172.8 4.8C184.3 2.7 198.1 1.2 214.4 0.4C221.3 -0 223.5 -0 231.2 0.2C241.8 0.6 248.3 0.9 250.5 1.3C251.4 1.4 253.5 1.6 255.2 1.8C257 1.9 259.1 2.1 260 2.2C271.7 3.8 279.2 4.9 280.4 5.2C280.8 5.4 281.7 5.6 282.5 5.6C283.3 5.7 284.6 6 285.4 6.2C286.2 6.4 287.7 6.7 288.6 6.9C291.4 7.4 295.3 8.3 295.5 8.4C295.7 8.5 296.3 8.6 296.9 8.7C297.6 8.9 299.5 9.3 301.1 9.8C302.8 10.2 304.6 10.6 305.1 10.7C305.7 10.9 306.5 11.1 306.9 11.2C307.3 11.4 309 11.9 310.6 12.4C312.3 12.8 314 13.3 314.4 13.5C316.1 14 318.5 14.7 320.2 15.3C321.3 15.6 323.2 16.2 324.5 16.6C325.8 17.1 327.9 17.8 329.1 18.2C333.4 19.7 345.7 24.5 351 26.9C352.4 27.5 354 28.2 354.5 28.4C359.1 30.4 371 36.2 374.5 38.2C376 39 377.3 39.7 377.5 39.8C377.7 39.9 378.3 40.3 378.9 40.6C379.4 41 380.2 41.4 380.5 41.6C381.8 42.2 390.3 47.1 393.6 49.1C402.6 54.7 407.3 57.9 418.7 66.5C423.1 69.8 432.2 77.3 435.8 80.6C437 81.7 439.8 84.4 442.1 86.5C446.8 90.8 452 96.3 452 96.8C452 97 451.7 97.5 451.3 97.9C450.9 98.3 449.6 99.8 448.4 101.1C447.2 102.5 444.9 105 443.3 106.8C438.1 112.2 433.9 116.8 432.4 118.5C429.8 121.4 419.2 132.6 418.8 132.8C418.5 133 416.8 131.5 412.4 127.1C409.1 123.8 405.7 120.5 404.9 119.7C404.1 119 402.7 117.7 401.9 117C396.7 112.1 385.9 103.4 379.1 98.7C375.6 96.2 367.2 90.6 364 88.6C360.8 86.7 354.1 82.7 353.8 82.7C353.8 82.7 352.5 82.1 351.1 81.2C347.7 79.3 336 73.6 330.8 71.3C328.5 70.3 326 69.2 325.2 68.8C324.5 68.5 322.6 67.7 321.1 67.2C319.6 66.6 318 66 317.5 65.9C313.7 64.4 309.2 62.9 307.2 62.2C305.9 61.8 304.5 61.3 304 61.1C302.1 60.5 294 58.1 291.9 57.7C291.2 57.5 290.5 57.3 290.4 57.2C290.2 57.1 288.6 56.7 286.6 56.3C284.7 55.8 282.7 55.4 282.2 55.2C281.8 55.1 280 54.7 278.4 54.4C276.7 54 274.9 53.6 274.2 53.5C273.6 53.4 271 52.9 268.5 52.5C266 52.1 262.9 51.6 261.6 51.4C260.4 51.2 258.3 50.9 257 50.7C255.7 50.6 254 50.4 253.2 50.3C252.5 50.1 250.4 49.9 248.5 49.7C246.6 49.6 244.1 49.4 242.9 49.2C233.7 48.3 209.8 48.3 200.1 49.3C198.8 49.4 196.3 49.6 194.6 49.8C193 49.9 191.1 50.1 190.4 50.2C189.7 50.4 187.7 50.7 186 50.9C181 51.5 174.9 52.5 171.4 53.2C170.7 53.4 169.4 53.6 168.6 53.7C167.7 53.9 166.8 54.1 166.4 54.2C166.1 54.4 165.1 54.6 164.2 54.7C163.3 54.9 162.3 55.1 161.9 55.3C161.5 55.4 159.7 55.8 157.9 56.3C156.1 56.7 154.4 57.1 154.1 57.2C153.8 57.4 152.3 57.8 150.6 58.2C149 58.7 147.2 59.2 146.6 59.4C146.1 59.5 144.8 59.9 143.8 60.2C142.7 60.5 141.4 61 140.9 61.2C140.3 61.4 139.5 61.7 139.1 61.8C137.5 62.2 131.4 64.5 130.2 65.1C129.8 65.3 129.3 65.5 129.1 65.5C128.7 65.5 125.7 66.7 122.4 68.3C118.2 70.2 116.7 70.9 115.6 71.3C114.3 71.8 109.4 74.3 106.1 76C105 76.6 103.2 77.6 102.1 78.2C100.9 78.8 99.5 79.6 98.9 79.9C98.4 80.3 97.7 80.7 97.4 80.9C94.5 82.5 85.7 88 83.6 89.5C83.1 89.9 81.9 90.8 81 91.4C79 92.8 75.3 95.4 73.6 96.7C73 97.2 71.4 98.4 70.1 99.3C65.3 103 60 107.9 60 108.6C60 108.9 60.5 109.6 61.2 110.3C61.8 111.1 63.5 112.9 65 114.5C73.1 123.2 77.6 128.1 79.1 129.9C80.1 131 81.8 132.9 83 134.1C84.2 135.4 85.6 136.9 86.1 137.4C86.6 138 87.2 138.5 87.3 138.5C87.5 138.5 88.4 137.8 89.3 137.1C90.2 136.3 91.7 135 92.8 134.2C96.1 131.7 101.7 127.6 103 126.8C103.7 126.3 104.8 125.5 105.5 124.9C106.2 124.4 106.8 124 106.9 124C107 124 107.3 123.8 107.6 123.5C108.2 123 113.4 119.7 113.7 119.8C113.8 119.8 114.1 119.5 114.4 119.3C114.6 119 116.1 118.1 117.5 117.3C118.9 116.4 120.3 115.6 120.5 115.5C120.7 115.4 121.7 114.8 122.8 114.3C123.8 113.7 125.5 112.8 126.5 112.3C128.7 111.1 131.7 109.6 139.4 106C141.8 104.9 145.5 103.3 149.2 101.9C159 98.1 159 98.1 170.8 94.7C179.1 92.3 191.3 89.8 200.4 88.7C201.5 88.6 203.2 88.4 204.2 88.3C205.3 88.1 207.9 87.9 210 87.8C212.1 87.6 215.4 87.4 217.4 87.2C222.8 86.8 238.5 87.3 246 88.3C251 88.9 260.8 90.3 263.2 90.7C264.7 91 266.8 91.4 268 91.6C269.1 91.8 270.5 92.1 270.9 92.3C271.3 92.4 272.2 92.6 272.9 92.7C273.6 92.9 276 93.5 278.4 94.1C280.7 94.8 283.1 95.4 283.6 95.5C285 95.8 294.3 98.8 296.5 99.5C300.3 100.9 310 104.8 312.4 105.9C313.3 106.3 315.9 107.5 318 108.5C320.2 109.4 322.6 110.6 323.3 111C324.9 111.8 327.8 113.4 330.8 114.9C333.1 116.2 343.1 122.1 345.9 124C348.6 125.8 354.9 130.3 356.9 132C357.5 132.5 358.7 133.4 359.6 134.1C360.6 134.8 361.6 135.7 362 136C362.3 136.3 363.9 137.7 365.4 139C368.4 141.6 372.6 145.7 376.3 149.5C382.5 155.8 389 163.2 389 163.8C389 164.3 386.5 167.1 383.5 170C382.2 171.3 379.9 173.7 378.4 175.4C376.9 177 374.2 179.9 372.4 181.8C368.1 186.2 362.9 191.8 360.1 194.9C358.9 196.2 357.7 197.6 357.5 197.8C357.2 198.1 357 198.5 357 198.7C357 199 358.1 200.4 359.5 201.8C362.8 205.3 371.5 214.6 373.5 216.9C374.4 217.9 376.9 220.5 379 222.8C381.1 225 384.3 228.4 386.1 230.4C387.9 232.3 390.7 235.3 392.4 237C394 238.7 398 242.9 401.3 246.4C404.5 249.8 409.1 254.7 411.6 257.4C414.1 260 417.8 263.9 419.9 266.1C422 268.3 424.3 270.8 425 271.6C427.8 274.7 435.4 282.9 438.9 286.5C440.2 287.9 443.1 291 445.2 293.2C447.4 295.5 449.4 297.6 449.7 297.8C450 298.1 450.2 298.6 450.2 298.8C450.2 299.1 449.4 300.2 448.4 301.3C446.1 303.9 434.9 314.5 431.1 317.7C429.5 319 427.6 320.6 426.9 321.2C423.3 324.3 420 326.9 416.3 329.7C414 331.4 411.5 333.2 410.8 333.8C407.3 336.5 396.8 343.7 394.7 344.9C393.5 345.6 391 347.2 389.4 348.3C389.1 348.5 388.7 348.8 388.7 348.8C388.6 348.8 387.5 349.4 386.2 350.2C384.9 351 383.1 352.1 382.1 352.6C381.2 353.1 380.1 353.8 379.8 354C378.9 354.6 369.4 359.6 364.6 361.9C363.7 362.4 362.7 362.9 362.5 363C362.3 363.2 361.7 363.4 361.2 363.7C360.8 363.9 358.7 364.8 356.8 365.7C354.8 366.7 351.9 368 350.4 368.6C348.9 369.3 347.2 370 346.6 370.2C344.7 371.1 340.4 373 339.8 373.1C339.4 373.2 337.6 373.9 335.6 374.7C332.1 376.1 326.7 378 323.2 379.1C322.2 379.5 320.1 380.2 318.6 380.7C317.1 381.1 315.5 381.6 315.1 381.8C313.8 382.1 307.4 384 306.2 384.4C304.9 384.8 299.4 386.1 290.2 388.3C289 388.5 283.8 389.7 282.9 389.9C279.3 390.6 273.5 391.6 271.9 391.8C270.8 391.9 269.4 392.1 268.9 392.2C268.3 392.4 267.1 392.5 266.1 392.6C265.2 392.7 263.3 392.9 262 393.1C258.1 393.7 248.7 394.5 238.8 395.1C233.3 395.4 216.8 395.6 214.1 395.3ZM236.2 262.2C237.6 262.1 239.8 261.9 241.2 261.7C244 261.5 248.4 260.9 250.6 260.5C251.3 260.3 253.3 259.9 255 259.6C256.7 259.3 258.8 258.9 259.6 258.7C260.4 258.6 261.5 258.4 261.9 258.3C262.3 258.1 263.8 257.7 265.2 257.4C271.1 255.9 276.4 254.2 285.2 250.7C289.9 249 301 243.6 305.6 240.9C307.1 240.1 308.8 239.1 309.3 238.8C311.6 237.5 322.8 229.8 325.8 227.6C332.3 222.6 342 213.5 346.2 208.5C350 204 354 198.8 354 198.4C354 198.2 353.7 197.7 353.3 197.2C352.9 196.8 351.9 195.6 351.1 194.5C345.1 186.8 335.6 177.1 328.6 171.5C327.4 170.6 326 169.4 325.5 169C320.8 165.3 312.6 159.6 308.7 157.5C307.6 157 306.3 156.2 305.7 155.7C304.4 154.9 293.8 149.5 291.4 148.4C290.6 148.1 288.6 147.3 287.1 146.6C277.8 142.5 264.1 138.5 253.1 136.6C236.3 133.8 220.9 133.4 204.2 135.4C201.4 135.8 198.6 136.1 198.1 136.3C197.5 136.4 196.2 136.6 195.2 136.8C190.3 137.4 176.7 141 171.8 142.8C170.1 143.4 163.2 146 161.5 146.6C160.9 146.8 159.4 147.5 158.1 148.1C156.8 148.7 155.7 149.2 155.6 149.3C155.6 149.3 153.8 150.1 151.8 151.1C149.8 152.1 147.7 153.1 147.2 153.4C146.8 153.6 146.2 154 146 154.1C145.8 154.3 144.9 154.8 144 155.3C137.6 158.8 132 162.5 124.6 168.3C123.5 169.2 122.4 170.1 122.1 170.3C121.8 170.6 120.4 171.8 119 173C113.7 177.4 105.7 185.7 101 191.5C100.5 192.1 99.1 193.8 97.8 195.3C96.5 196.9 95.5 198.3 95.5 198.5C95.5 198.9 96.2 199.8 102.2 206.9C106.1 211.4 115.1 220.6 119 223.9C131.8 234.8 145 243 161.6 250.2C167.9 253 176.3 255.7 186.2 258.3C188 258.7 192.7 259.7 194.9 260.1C196.9 260.5 198.6 260.8 203.6 261.5C205.6 261.8 213.6 262.5 216.2 262.6C219.8 262.7 233.7 262.5 236.2 262.2Z"/></svg><b aria-hidden="true">OPRO</b></a>
-  <nav class="links" aria-label="Main">
-    <a href="#governments" data-i18n="nav.gov">Governments</a>
-    <a href="#companies" data-i18n="nav.ent">Companies</a>
-    <a href="#platform" data-i18n="nav.plat">Platform</a>
-    <a href="#security" data-i18n="nav.impact">Security</a>
-  </nav>
-  <div class="lang" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="pt" lang="pt">PT</button><button type="button" data-lang="es" lang="es">ES</button></div>
-  <a class="btn" href="#contact" data-i18n="nav.contact">Contact</a>
-  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  <div class="lang" id="lang" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="pt" lang="pt">PT</button><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button></div>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 </header>
-<nav class="menu" id="menu" aria-label="Mobile">
-  <a href="#governments" data-i18n="nav.gov">Governments</a>
-  <a href="#companies" data-i18n="nav.ent">Companies</a>
-  <a href="#platform" data-i18n="nav.plat">Platform</a>
-  <a href="#security" data-i18n="nav.impact">Security</a>
-  <a href="#principles" data-i18n="nav.ops">Principles</a>
-  <a class="btn" href="#contact" data-i18n="join.submit">Request a briefing</a>
-  <div class="lang" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="pt" lang="pt">Português</button><button type="button" data-lang="es" lang="es">Español</button></div>
+
+<nav class="navpill" id="navpill" aria-label="Main">
+  <div class="pl pl-left">
+    <a class="l" href="#capabilities" data-i18n="nav.data">Data</a>
+    <a class="l" href="#domains" data-i18n="nav.intel">Intelligence</a>
+    <a class="l" href="#services" data-i18n="nav.svc">Services</a>
+  </div>
+  <a class="brand" href="#top" aria-label="OPRO home" data-i18n-aria="aria.home">
+    <svg class="lg" viewBox="0 0 452 395" fill="currentColor" aria-hidden="true"><defs><linearGradient id="lgShine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="452" y2="120"><stop offset="0" stop-color="#9FD0FF" stop-opacity="0"/><stop offset=".42" stop-color="#9FD0FF" stop-opacity="0"/><stop offset=".5" stop-color="#7FC1FF" stop-opacity="1"/><stop offset=".58" stop-color="#9FD0FF" stop-opacity="0"/><stop offset="1" stop-color="#9FD0FF" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-560 0;-560 0;560 0;560 0" keyTimes="0;.55;.8;1" dur="5s" repeatCount="indefinite"/></linearGradient></defs><g class="lg-eye"><path id="lgP" fill-rule="evenodd" d="M214.1 395.3C213.7 395.3 210.9 395.2 207.9 395C204.8 394.8 201.2 394.6 199.8 394.5C198.3 394.3 195.4 394.1 193.4 393.9C188.8 393.4 183.6 392.8 180.5 392.3C179.2 392.1 177.4 391.9 176.5 391.8C175.6 391.6 174.4 391.4 173.8 391.3C173.3 391.1 172 390.9 170.9 390.7C169.1 390.5 160.7 388.8 156.5 387.9C153.7 387.3 147.5 385.7 144.8 385C143.3 384.5 141.3 384 140.4 383.7C136.2 382.6 135.8 382.5 127.1 379.6C121.8 377.9 120.7 377.5 120.1 377.3C119.6 377 118.2 376.5 114.2 375C110.4 373.6 106.6 372 103.2 370.5C101.7 369.8 100 369 99.5 368.9C99 368.7 97.8 368.1 96.8 367.6C95.8 367.2 94.9 366.8 94.9 366.8C94.8 366.8 90.4 364.6 89.8 364.3C89.5 364.1 87.5 363.1 85.2 362C81.3 360 71.9 354.8 68.1 352.5C61 348.1 59.7 347.3 54.7 343.9C48.2 339.5 47.3 338.9 39.2 332.7C34.4 329 33.1 328 28.9 324.4C26.9 322.6 23.8 319.9 22 318.5C17.4 314.6 1.3 298.1 1.3 297.3C1.3 297 1.7 296.3 2.4 295.5C3.1 294.7 4.4 293.3 5.4 292.3C6.3 291.2 8.2 289.2 9.6 287.8C14.5 282.7 21.1 275.6 23.1 273.5C24.2 272.3 26.5 270 28.1 268.2C29.8 266.5 31.9 264.3 33 263.2C34 262.1 34.9 261.3 35.1 261.4C35.2 261.5 36.8 263.1 38.5 265C45.4 272.6 59.8 286.5 65.1 290.5C65.6 290.8 66.3 291.5 66.7 291.9C67.6 292.7 72.9 296.7 77.4 300C79 301.2 80.8 302.5 81.4 302.9C81.9 303.3 83.4 304.3 84.6 305.1C85.9 305.9 88.3 307.5 90.1 308.7C94.5 311.5 96.9 312.9 101.6 315.5C103.8 316.8 105.8 317.9 106 318C107.4 318.8 118.9 324.4 121.4 325.5C123 326.2 124.7 327 125.1 327.1C125.5 327.3 126.7 327.8 127.8 328.2C128.8 328.7 129.8 329.1 130.1 329.3C130.4 329.5 131 329.7 131.4 329.8C131.8 329.9 133 330.3 134.1 330.7C135.2 331.2 136.6 331.7 137.1 331.9C137.7 332.1 138.7 332.4 139.5 332.7C140.3 333 141.8 333.6 143 334C144.2 334.4 145.5 334.9 145.9 335C146.3 335.2 147 335.4 147.4 335.5C147.8 335.6 149.5 336.1 151.1 336.6C152.8 337.1 154.7 337.7 155.5 337.9C156.3 338.1 159.5 338.9 162.8 339.7C166 340.6 169.5 341.4 170.6 341.6C171.7 341.8 173.9 342.3 175.5 342.6C178.5 343.3 185 344.4 188.3 344.8C189.4 344.9 190.4 345 190.5 345.1C191 345.5 206 346.8 214.4 347.3C224.1 347.8 242 347.3 252.5 346.1C257 345.6 264.7 344.6 266.2 344.3C266.9 344.1 268 344 268.8 343.9C269.5 343.8 270.7 343.6 271.5 343.4C272.3 343.2 273.4 343 274.1 342.9C275.4 342.7 280.3 341.7 282 341.2C282.5 341.1 284.3 340.7 286.1 340.2C290 339.3 290.2 339.3 294.8 338C296.7 337.4 298.8 336.9 299.2 336.8C300.6 336.5 303.5 335.5 309.8 333.3C311.5 332.7 313.9 331.9 315.3 331.4C318.9 330.1 325.6 327.4 330.1 325.4C330.5 325.2 332.3 324.4 334 323.7C337.7 322 347 317.3 350.6 315.3C352 314.5 353.3 313.8 353.5 313.7C354 313.5 358.8 310.6 361.6 308.9C362.3 308.4 363.4 307.8 364.1 307.4C366.4 305.9 373.1 301.4 374.1 300.6C374.7 300.2 375.9 299.3 376.8 298.7C379 297.2 385.7 292 386.5 291.3C386.9 290.9 387.5 290.4 387.8 290.1C389 289.3 389.5 288.8 389.5 288.4C389.5 288.3 387.4 286 384.9 283.4C382.4 280.7 378.1 276.1 375.4 273.1C368.5 265.6 363 259.8 362.7 259.8C362.6 259.8 362.1 260.1 361.6 260.6C361 261 359.3 262.4 357.8 263.6C356.2 264.8 354.6 266 354.2 266.4C353.8 266.7 353.4 267 353.3 267C353.2 267 351.8 267.9 350.2 269.1C339.3 276.9 323.2 285.8 310.2 291.3C308.3 292.1 306.4 292.9 306.1 293C305.1 293.5 297.3 296.5 297.1 296.5C297.1 296.5 295.8 296.9 294.4 297.5C293 298 290.9 298.8 289.6 299.1C287.6 299.7 283.2 301.1 280 302.1C279.4 302.3 278.5 302.5 278 302.6C277.5 302.7 276.8 302.9 276.5 303C276.2 303.1 274.9 303.5 273.8 303.7C272.6 304 270.1 304.5 268.2 304.9C259.1 307 253.3 307.9 240.2 309.2C236.4 309.6 233.5 309.6 222.4 309.6C210.7 309.6 208.5 309.5 203.5 309C200.4 308.7 197.4 308.4 196.9 308.3C196.3 308.1 195 308 194 307.9C193 307.8 191.3 307.6 190.2 307.4C189.2 307.2 187.5 306.9 186.5 306.8C184.3 306.4 180.2 305.6 178.4 305.1C177.7 304.9 175.8 304.5 174.1 304.1C170.3 303.2 169.1 302.9 164.9 301.6C163 301 161.3 300.5 161.2 300.5C160.8 300.5 155.3 298.8 154.4 298.4C154 298.2 152.5 297.6 151.1 297.2C149.8 296.7 148 296 147.3 295.8C146.6 295.5 145.5 295 144.8 294.8C144.2 294.5 142.7 293.9 141.6 293.4C140.5 293 138.5 292.1 137.1 291.5C135 290.6 123.1 284.7 122 284C121.8 283.9 120 282.9 118.1 281.8C109.2 276.8 98 269.1 90.9 263.2C78.9 253.1 74.1 248.3 62.9 235.2C62.3 234.4 61.7 233.6 61.8 233.4C61.8 232.9 63.2 231.2 68.7 225.3C70.7 223.1 73.6 220 75.1 218.4C76.6 216.7 78.6 214.6 79.5 213.6C80.4 212.7 81.7 211.2 82.5 210.4C83.2 209.6 84.8 207.9 85.9 206.7C91.5 200.8 93 199 92.8 198.6C92.7 198.3 91.7 197.3 90.6 196.2C89.5 195.1 87.8 193.5 86.9 192.5C84.6 189.9 83 188.2 77.5 182.4C74.8 179.7 71.9 176.6 71 175.6C70.1 174.7 67.8 172.2 65.8 170.1C62.1 166.3 60 164.2 56.9 160.8C56 159.7 53.9 157.5 52.3 155.9C50.7 154.2 47.8 151.2 46 149.3C44.1 147.3 41.7 144.6 40.5 143.4C39.3 142.2 38.3 141.1 38.1 140.9C36.2 138.8 29.8 132 27 129C23.2 125 13.2 114.4 7.8 108.5C1.6 101.8 -0 100.1 0 99.6C0 99.4 0.5 98.7 1.1 98C1.7 97.4 3.2 95.7 4.5 94.4C5.8 93 9.6 89.1 13 85.8C27 72.1 37 63.9 54.1 52C56.4 50.4 58.4 49 58.6 48.9C59.1 48.6 63.3 46.1 64.8 45.2C65.5 44.8 66.2 44.3 66.2 44.2C66.3 44.1 67.8 43.3 69.5 42.3C71.2 41.3 73.2 40.1 73.8 39.7C75.1 39 77.6 37.6 80.5 36.1C81.4 35.6 82.3 35.1 82.5 35C82.7 34.9 84.8 33.8 87.1 32.7C89.5 31.5 91.7 30.4 92.1 30.2C92.5 29.9 93.5 29.5 94.4 29.1C95.2 28.7 96.5 28.1 97.4 27.7C100 26.5 106.2 23.8 107.2 23.5C107.6 23.4 109 22.8 110.4 22.2C111.8 21.7 114.4 20.6 116.2 20C118.1 19.3 120.2 18.5 120.9 18.2C121.6 18 123.8 17.3 125.8 16.6C127.7 16 129.8 15.3 130.2 15.1C132.6 14.3 143.1 11.2 145.1 10.8C145.7 10.6 147.6 10.1 149.5 9.7C151.4 9.2 153.4 8.6 154 8.5C155.3 8.2 158.5 7.5 162.2 6.8C163.6 6.5 165.2 6.2 165.7 6C166.2 5.9 167.4 5.7 168.2 5.5C169.1 5.4 171.2 5 172.8 4.8C184.3 2.7 198.1 1.2 214.4 0.4C221.3 -0 223.5 -0 231.2 0.2C241.8 0.6 248.3 0.9 250.5 1.3C251.4 1.4 253.5 1.6 255.2 1.8C257 1.9 259.1 2.1 260 2.2C271.7 3.8 279.2 4.9 280.4 5.2C280.8 5.4 281.7 5.6 282.5 5.6C283.3 5.7 284.6 6 285.4 6.2C286.2 6.4 287.7 6.7 288.6 6.9C291.4 7.4 295.3 8.3 295.5 8.4C295.7 8.5 296.3 8.6 296.9 8.7C297.6 8.9 299.5 9.3 301.1 9.8C302.8 10.2 304.6 10.6 305.1 10.7C305.7 10.9 306.5 11.1 306.9 11.2C307.3 11.4 309 11.9 310.6 12.4C312.3 12.8 314 13.3 314.4 13.5C316.1 14 318.5 14.7 320.2 15.3C321.3 15.6 323.2 16.2 324.5 16.6C325.8 17.1 327.9 17.8 329.1 18.2C333.4 19.7 345.7 24.5 351 26.9C352.4 27.5 354 28.2 354.5 28.4C359.1 30.4 371 36.2 374.5 38.2C376 39 377.3 39.7 377.5 39.8C377.7 39.9 378.3 40.3 378.9 40.6C379.4 41 380.2 41.4 380.5 41.6C381.8 42.2 390.3 47.1 393.6 49.1C402.6 54.7 407.3 57.9 418.7 66.5C423.1 69.8 432.2 77.3 435.8 80.6C437 81.7 439.8 84.4 442.1 86.5C446.8 90.8 452 96.3 452 96.8C452 97 451.7 97.5 451.3 97.9C450.9 98.3 449.6 99.8 448.4 101.1C447.2 102.5 444.9 105 443.3 106.8C438.1 112.2 433.9 116.8 432.4 118.5C429.8 121.4 419.2 132.6 418.8 132.8C418.5 133 416.8 131.5 412.4 127.1C409.1 123.8 405.7 120.5 404.9 119.7C404.1 119 402.7 117.7 401.9 117C396.7 112.1 385.9 103.4 379.1 98.7C375.6 96.2 367.2 90.6 364 88.6C360.8 86.7 354.1 82.7 353.8 82.7C353.8 82.7 352.5 82.1 351.1 81.2C347.7 79.3 336 73.6 330.8 71.3C328.5 70.3 326 69.2 325.2 68.8C324.5 68.5 322.6 67.7 321.1 67.2C319.6 66.6 318 66 317.5 65.9C313.7 64.4 309.2 62.9 307.2 62.2C305.9 61.8 304.5 61.3 304 61.1C302.1 60.5 294 58.1 291.9 57.7C291.2 57.5 290.5 57.3 290.4 57.2C290.2 57.1 288.6 56.7 286.6 56.3C284.7 55.8 282.7 55.4 282.2 55.2C281.8 55.1 280 54.7 278.4 54.4C276.7 54 274.9 53.6 274.2 53.5C273.6 53.4 271 52.9 268.5 52.5C266 52.1 262.9 51.6 261.6 51.4C260.4 51.2 258.3 50.9 257 50.7C255.7 50.6 254 50.4 253.2 50.3C252.5 50.1 250.4 49.9 248.5 49.7C246.6 49.6 244.1 49.4 242.9 49.2C233.7 48.3 209.8 48.3 200.1 49.3C198.8 49.4 196.3 49.6 194.6 49.8C193 49.9 191.1 50.1 190.4 50.2C189.7 50.4 187.7 50.7 186 50.9C181 51.5 174.9 52.5 171.4 53.2C170.7 53.4 169.4 53.6 168.6 53.7C167.7 53.9 166.8 54.1 166.4 54.2C166.1 54.4 165.1 54.6 164.2 54.7C163.3 54.9 162.3 55.1 161.9 55.3C161.5 55.4 159.7 55.8 157.9 56.3C156.1 56.7 154.4 57.1 154.1 57.2C153.8 57.4 152.3 57.8 150.6 58.2C149 58.7 147.2 59.2 146.6 59.4C146.1 59.5 144.8 59.9 143.8 60.2C142.7 60.5 141.4 61 140.9 61.2C140.3 61.4 139.5 61.7 139.1 61.8C137.5 62.2 131.4 64.5 130.2 65.1C129.8 65.3 129.3 65.5 129.1 65.5C128.7 65.5 125.7 66.7 122.4 68.3C118.2 70.2 116.7 70.9 115.6 71.3C114.3 71.8 109.4 74.3 106.1 76C105 76.6 103.2 77.6 102.1 78.2C100.9 78.8 99.5 79.6 98.9 79.9C98.4 80.3 97.7 80.7 97.4 80.9C94.5 82.5 85.7 88 83.6 89.5C83.1 89.9 81.9 90.8 81 91.4C79 92.8 75.3 95.4 73.6 96.7C73 97.2 71.4 98.4 70.1 99.3C65.3 103 60 107.9 60 108.6C60 108.9 60.5 109.6 61.2 110.3C61.8 111.1 63.5 112.9 65 114.5C73.1 123.2 77.6 128.1 79.1 129.9C80.1 131 81.8 132.9 83 134.1C84.2 135.4 85.6 136.9 86.1 137.4C86.6 138 87.2 138.5 87.3 138.5C87.5 138.5 88.4 137.8 89.3 137.1C90.2 136.3 91.7 135 92.8 134.2C96.1 131.7 101.7 127.6 103 126.8C103.7 126.3 104.8 125.5 105.5 124.9C106.2 124.4 106.8 124 106.9 124C107 124 107.3 123.8 107.6 123.5C108.2 123 113.4 119.7 113.7 119.8C113.8 119.8 114.1 119.5 114.4 119.3C114.6 119 116.1 118.1 117.5 117.3C118.9 116.4 120.3 115.6 120.5 115.5C120.7 115.4 121.7 114.8 122.8 114.3C123.8 113.7 125.5 112.8 126.5 112.3C128.7 111.1 131.7 109.6 139.4 106C141.8 104.9 145.5 103.3 149.2 101.9C159 98.1 159 98.1 170.8 94.7C179.1 92.3 191.3 89.8 200.4 88.7C201.5 88.6 203.2 88.4 204.2 88.3C205.3 88.1 207.9 87.9 210 87.8C212.1 87.6 215.4 87.4 217.4 87.2C222.8 86.8 238.5 87.3 246 88.3C251 88.9 260.8 90.3 263.2 90.7C264.7 91 266.8 91.4 268 91.6C269.1 91.8 270.5 92.1 270.9 92.3C271.3 92.4 272.2 92.6 272.9 92.7C273.6 92.9 276 93.5 278.4 94.1C280.7 94.8 283.1 95.4 283.6 95.5C285 95.8 294.3 98.8 296.5 99.5C300.3 100.9 310 104.8 312.4 105.9C313.3 106.3 315.9 107.5 318 108.5C320.2 109.4 322.6 110.6 323.3 111C324.9 111.8 327.8 113.4 330.8 114.9C333.1 116.2 343.1 122.1 345.9 124C348.6 125.8 354.9 130.3 356.9 132C357.5 132.5 358.7 133.4 359.6 134.1C360.6 134.8 361.6 135.7 362 136C362.3 136.3 363.9 137.7 365.4 139C368.4 141.6 372.6 145.7 376.3 149.5C382.5 155.8 389 163.2 389 163.8C389 164.3 386.5 167.1 383.5 170C382.2 171.3 379.9 173.7 378.4 175.4C376.9 177 374.2 179.9 372.4 181.8C368.1 186.2 362.9 191.8 360.1 194.9C358.9 196.2 357.7 197.6 357.5 197.8C357.2 198.1 357 198.5 357 198.7C357 199 358.1 200.4 359.5 201.8C362.8 205.3 371.5 214.6 373.5 216.9C374.4 217.9 376.9 220.5 379 222.8C381.1 225 384.3 228.4 386.1 230.4C387.9 232.3 390.7 235.3 392.4 237C394 238.7 398 242.9 401.3 246.4C404.5 249.8 409.1 254.7 411.6 257.4C414.1 260 417.8 263.9 419.9 266.1C422 268.3 424.3 270.8 425 271.6C427.8 274.7 435.4 282.9 438.9 286.5C440.2 287.9 443.1 291 445.2 293.2C447.4 295.5 449.4 297.6 449.7 297.8C450 298.1 450.2 298.6 450.2 298.8C450.2 299.1 449.4 300.2 448.4 301.3C446.1 303.9 434.9 314.5 431.1 317.7C429.5 319 427.6 320.6 426.9 321.2C423.3 324.3 420 326.9 416.3 329.7C414 331.4 411.5 333.2 410.8 333.8C407.3 336.5 396.8 343.7 394.7 344.9C393.5 345.6 391 347.2 389.4 348.3C389.1 348.5 388.7 348.8 388.7 348.8C388.6 348.8 387.5 349.4 386.2 350.2C384.9 351 383.1 352.1 382.1 352.6C381.2 353.1 380.1 353.8 379.8 354C378.9 354.6 369.4 359.6 364.6 361.9C363.7 362.4 362.7 362.9 362.5 363C362.3 363.2 361.7 363.4 361.2 363.7C360.8 363.9 358.7 364.8 356.8 365.7C354.8 366.7 351.9 368 350.4 368.6C348.9 369.3 347.2 370 346.6 370.2C344.7 371.1 340.4 373 339.8 373.1C339.4 373.2 337.6 373.9 335.6 374.7C332.1 376.1 326.7 378 323.2 379.1C322.2 379.5 320.1 380.2 318.6 380.7C317.1 381.1 315.5 381.6 315.1 381.8C313.8 382.1 307.4 384 306.2 384.4C304.9 384.8 299.4 386.1 290.2 388.3C289 388.5 283.8 389.7 282.9 389.9C279.3 390.6 273.5 391.6 271.9 391.8C270.8 391.9 269.4 392.1 268.9 392.2C268.3 392.4 267.1 392.5 266.1 392.6C265.2 392.7 263.3 392.9 262 393.1C258.1 393.7 248.7 394.5 238.8 395.1C233.3 395.4 216.8 395.6 214.1 395.3ZM236.2 262.2C237.6 262.1 239.8 261.9 241.2 261.7C244 261.5 248.4 260.9 250.6 260.5C251.3 260.3 253.3 259.9 255 259.6C256.7 259.3 258.8 258.9 259.6 258.7C260.4 258.6 261.5 258.4 261.9 258.3C262.3 258.1 263.8 257.7 265.2 257.4C271.1 255.9 276.4 254.2 285.2 250.7C289.9 249 301 243.6 305.6 240.9C307.1 240.1 308.8 239.1 309.3 238.8C311.6 237.5 322.8 229.8 325.8 227.6C332.3 222.6 342 213.5 346.2 208.5C350 204 354 198.8 354 198.4C354 198.2 353.7 197.7 353.3 197.2C352.9 196.8 351.9 195.6 351.1 194.5C345.1 186.8 335.6 177.1 328.6 171.5C327.4 170.6 326 169.4 325.5 169C320.8 165.3 312.6 159.6 308.7 157.5C307.6 157 306.3 156.2 305.7 155.7C304.4 154.9 293.8 149.5 291.4 148.4C290.6 148.1 288.6 147.3 287.1 146.6C277.8 142.5 264.1 138.5 253.1 136.6C236.3 133.8 220.9 133.4 204.2 135.4C201.4 135.8 198.6 136.1 198.1 136.3C197.5 136.4 196.2 136.6 195.2 136.8C190.3 137.4 176.7 141 171.8 142.8C170.1 143.4 163.2 146 161.5 146.6C160.9 146.8 159.4 147.5 158.1 148.1C156.8 148.7 155.7 149.2 155.6 149.3C155.6 149.3 153.8 150.1 151.8 151.1C149.8 152.1 147.7 153.1 147.2 153.4C146.8 153.6 146.2 154 146 154.1C145.8 154.3 144.9 154.8 144 155.3C137.6 158.8 132 162.5 124.6 168.3C123.5 169.2 122.4 170.1 122.1 170.3C121.8 170.6 120.4 171.8 119 173C113.7 177.4 105.7 185.7 101 191.5C100.5 192.1 99.1 193.8 97.8 195.3C96.5 196.9 95.5 198.3 95.5 198.5C95.5 198.9 96.2 199.8 102.2 206.9C106.1 211.4 115.1 220.6 119 223.9C131.8 234.8 145 243 161.6 250.2C167.9 253 176.3 255.7 186.2 258.3C188 258.7 192.7 259.7 194.9 260.1C196.9 260.5 198.6 260.8 203.6 261.5C205.6 261.8 213.6 262.5 216.2 262.6C219.8 262.7 233.7 262.5 236.2 262.2Z"/><use class="lg-shine" href="#lgP" fill="url(#lgShine)"/></g></svg>
+    <b aria-hidden="true"><span class="ch" style="--t:1.4s;--r:.15s">O</span><span class="ch" style="--t:1.75s;--r:.45s">P</span><span class="ch" style="--t:2.05s;--r:.72s">R</span><span class="ch" style="--t:2.4s;--r:1.02s">O</span><i class="caret"></i></b>
+  </a>
+  <div class="pl pl-right">
+    <a class="l" href="#principles" data-i18n="nav.ops">Operations</a>
+    <a class="l" href="#security" data-i18n="nav.impact">Security</a>
+    <a class="btn" href="#contact" data-i18n="nav.contact">Contact</a>
+  </div>
 </nav>
 
-<main id="main">
+<nav class="nav" id="menu" aria-label="Mobile">
+  <ul>
+    <li><a class="l" href="#capabilities" data-i18n="nav.data">Data</a></li>
+    <li><a class="l" href="#services" data-i18n="nav.svc">Services</a></li>
+    <li><a class="l" href="#domains" data-i18n="nav.intel">Intelligence</a></li>
+    <li><a class="l" href="#principles" data-i18n="nav.ops">Operations</a></li>
+    <li><a class="l" href="#security" data-i18n="nav.impact">Security</a></li>
+  </ul>
+  <a class="btn" href="#contact" data-i18n="nav.contact">Contact</a>
+  <div class="lang" id="langM" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="pt" lang="pt">PT</button><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="es" lang="es">ES</button></div>
+</nav>
+
+<main>
   <section class="hero" id="top">
-    <!-- VÍDEO DE ABERTURA: media/abertura.mp4 e a foto de espera media/abertura.jpg -->
-    <video class="bg" data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/abertura.jpg?v=20261230" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/abertura.mp4?v=20261230" type="video/mp4"></video>
-    <div class="hero-in">
-      <h1 data-i18n-html="hero.title">From data<br>to real outcomes.</h1>
-      <div>
-        <p class="lead" data-i18n="hero.sub">OPRO builds the operating layer for a more intelligent, secure and efficient world.</p>
-        <div class="acts"><a class="btn" href="#contact" data-i18n="join.submit">Request a briefing</a><a class="btn line" href="#services" data-i18n="hero.cta">See our services</a></div>
-      </div>
+    <!-- VÍDEO DO HERO: coloque o seu arquivo em  media/herovideo.mp4  (mesma pasta do index.html).
+         Sem o arquivo, o hero fica com o fundo escuro e o resto da página funciona normal. -->
+    <video id="vHero" muted loop playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
+      <source src="media/heromapa.mp4" type="video/mp4">
+    </video>
+    <div class="htext">
+      <p class="eyebrow rv" style="--d:.5s" data-i18n="hero.eyebrow">Intelligence infrastructure for a more capable world.</p>
+      <h1 class="rv" style="--d:.7s" data-i18n-html="hero.title">From data<br>to real outcomes.</h1>
+      <p class="sub rv" style="--d:.95s" data-i18n="hero.sub">OPRO builds the operating layer for a more intelligent, secure and efficient world.</p>
     </div>
   </section>
-
-  <section class="band light say" aria-labelledby="say-h">
-    <h2 id="say-h" data-i18n="man.l1">We exist because critical decisions are still made in the dark.</h2>
-    <div><p class="lead" data-i18n="man.l2">Data arrives late, scattered and without context. And those who protect people and cities have to act now.</p><p class="lead" data-i18n="man.l3">OPRO brings together what is scattered, shows what matters and puts control back in the hands of whoever answers for the decision.</p></div>
+  <section class="sec man" id="manifesto" aria-labelledby="man-h">
+    <div class="man-pin">
+    <p class="eyebrow" id="man-h" data-i18n="man.eyebrow">Manifesto</p>
+    <div class="man-txt" id="manTxt">
+      <p data-i18n="man.l1">We exist because critical decisions are still made in the dark.</p>
+      <p data-i18n="man.l2">Data arrives late, scattered and without context. And those who protect people and cities have to act now.</p>
+      <p data-i18n="man.l3">OPRO brings together what is scattered, shows what matters and puts control back in the hands of whoever answers for the decision.</p>
+      <p class="man-end" data-i18n="man.l4">Technology in service of those who serve.</p>
+    </div>
+    </div>
+  </section>
+  <section class="sec caps" id="capabilities" aria-labelledby="cap-h">
+    <div class="sec-head"><p class="eyebrow" data-i18n="cap.eyebrow">Capabilities</p><h2 id="cap-h" data-i18n="cap.title">What OPRO does.</h2></div>
+    <ol class="cap-grid"><li class="sr" style="--d:0.00s"><h3 data-i18n="cap.1t">Detect</h3><p data-i18n="cap.1d">Sees what changes on the ground before it becomes a problem.</p></li><li class="sr" style="--d:0.12s"><h3 data-i18n="cap.2t">Connect</h3><p data-i18n="cap.2d">Joins sources that never talked into a single view.</p></li><li class="sr" style="--d:0.24s"><h3 data-i18n="cap.3t">Decide</h3><p data-i18n="cap.3d">Puts context and priority in the hands of decision makers.</p></li><li class="sr" style="--d:0.36s"><h3 data-i18n="cap.4t">Act</h3><p data-i18n="cap.4d">Takes the right response to the right place, at the right time.</p></li></ol>
   </section>
 
-  <section class="band light svc" id="services" aria-labelledby="svc-h">
-    <div class="svc-head"><h2 id="svc-h" data-i18n="svc.title">Software for public service and private industry.</h2><p class="lead" data-i18n="svc.sub">We design, deploy and support systems that bring an operation's information together in one place. Each project starts from what the client already has.</p></div>
+  <section class="core" id="data" aria-labelledby="core-h">
+    <div class="core-copy">
+      <p class="eyebrow" data-i18n="core.eyebrow">Database + AI</p>
+      <h2 id="core-h" data-i18n-html="core.title">A living database.<br>An intelligence that acts.</h2>
+      <p class="sub" data-i18n="core.sub">Every OPRO operation runs on a single database connected to artificial intelligence models. Each signal that arrives, from a radar, a satellite or a sensor, is stored, matched against history and turned into a decision in seconds.</p>
+    </div>
+    <figure class="mapv">
+      <!-- VÍDEO DO MAPA: media/mapa-fronteira.mp4 e a foto de espera media/mapa-fronteira.jpg -->
+      <div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/mapa-fronteira.jpg?v=20261230c" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
+        <source src="media/mapa-fronteira.mp4?v=20261230c" type="video/mp4">
+      </video></div>
+      <figcaption data-i18n="cap.v">OPRO map of Ciudad del Este and the Friendship Bridge, Paraguay. Map data © OpenStreetMap contributors, Overture Maps Foundation.</figcaption>
+    </figure>
+    <div class="layers">
+      <ol><li><b data-i18n="core.l1t">Decision</b><p data-i18n="core.l1d">Alerts, maps and actions for teams in the field.</p></li><li><b data-i18n="core.l2t">AI models</b><p data-i18n="core.l2d">Detect patterns, risks and change.</p></li><li><b data-i18n="core.l3t">Database</b><p data-i18n="core.l3d">Every reading stored, dated and verifiable.</p></li><li><b data-i18n="core.l4t">Ingestion</b><p data-i18n="core.l4d">Real time streams, cleaned and unified.</p></li><li><b data-i18n="core.l5t">Sources</b><p><span data-i18n="core.s1">Radars</span><span class="sep">, </span><span data-i18n="core.s2">Satellites</span><span class="sep">, </span><span data-i18n="core.s3">Sensors</span><span class="sep">, </span><span data-i18n="core.s4">Cameras</span><span class="sep">, </span><span data-i18n="core.s5">Drones</span></p></li></ol>
+    </div>
+  </section>
+  <section class="sec svc" id="services" aria-labelledby="svc-h">
+    <div class="sec-head"><p class="eyebrow" data-i18n="svc.eyebrow">Software services</p><h2 id="svc-h" data-i18n="svc.title">Software for public service and private industry.</h2></div>
+    <p class="sub" data-i18n="svc.sub">We design, deploy and support systems that bring an operation's information together in one place. Each project starts from what the client already has.</p>
     <div class="tabs" role="tablist" aria-labelledby="svc-h">
       <button type="button" role="tab" id="tab-gov" aria-controls="governments" aria-selected="true" data-i18n="svc.gov">Governments</button>
       <button type="button" role="tab" id="tab-ent" aria-controls="companies" aria-selected="false" tabindex="-1" data-i18n="svc.ent">Private companies</button>
     </div>
     <div class="panel" id="governments" role="tabpanel" aria-labelledby="tab-gov">
-      <p class="lead" data-i18n="svc.gsub">For ministries, police forces, municipalities and public agencies.</p>
-      <ul class="tiles">
-        <li>
-          <img src="media/instalacoes.jpg?v=20261230" alt="Operator in a control room with a video wall" data-i18n-alt="a.site" loading="lazy" decoding="async">
-          <h3 data-i18n="g1t">Public safety</h3>
-          <p data-i18n="g1d">Control rooms, incident management and field coordination on a single screen.</p>
-        </li>
-        <li>
-          <img src="media/rio.jpg?v=20261230" alt="Team in helmets and life vests surveying a river by boat" data-i18n-alt="a.ponte" loading="lazy" decoding="async">
-          <h3 data-i18n="g2t">Borders and territory</h3>
-          <p data-i18n="g2d">Monitoring of crossings, rivers and remote areas.</p>
-        </li>
-        <li>
-          <img src="media/transito.jpg?v=20261230" alt="Highway interchange at night, seen from above" data-i18n-alt="a.traf" loading="lazy" decoding="async">
-          <h3 data-i18n="g3t">Mobility</h3>
-          <p data-i18n="g3d">Traffic, roads and public transport followed in real time.</p>
-        </li>
-        <li>
-          <img src="media/cidade.jpg?v=20261230" alt="City skyline above the trees" data-i18n-alt="a.asu" loading="lazy" decoding="async">
-          <h3 data-i18n="g4t">City management</h3>
-          <p data-i18n="g4d">City departments working from the same information.</p>
-        </li>
-        <li>
-          <img src="media/represa.jpg?v=20261230" alt="Itaipu Dam" data-i18n-alt="a.sub" loading="lazy" decoding="async">
-          <h3 data-i18n="g5t">Public infrastructure</h3>
-          <p data-i18n="g5d">Supervision of energy, water and essential services.</p>
-        </li>
+      <p data-i18n="svc.gsub">For ministries, police forces, municipalities and public agencies.</p>
+      <ul>
+        <li><img src="media/mil-heli.jpg?v=20261230c" alt="Military helicopter on a runway" data-i18n-alt="a.site" loading="lazy" decoding="async"><h3 data-i18n="g1t">Public safety</h3><p data-i18n="g1d">Control rooms, incident management and field coordination on a single screen.</p></li>
+        <li><img src="media/mil-fronteira.jpg?v=20261230c" alt="Vehicle on a desert road, seen from above" data-i18n-alt="a.ponte" loading="lazy" decoding="async"><h3 data-i18n="g2t">Borders and territory</h3><p data-i18n="g2d">Monitoring of crossings, rivers and remote areas.</p></li>
+        <li><img src="media/mil-vias.jpg?v=20261230c" alt="Highway interchange at night, seen from above" data-i18n-alt="a.traf" loading="lazy" decoding="async"><h3 data-i18n="g3t">Mobility</h3><p data-i18n="g3d">Traffic, roads and public transport followed in real time.</p></li>
+        <li><img src="media/mil-cidade.jpg?v=20261230c" alt="City blocks, seen from above" data-i18n-alt="a.asu" loading="lazy" decoding="async"><h3 data-i18n="g4t">City management</h3><p data-i18n="g4d">City departments working from the same information.</p></li>
+        <li><img src="media/mil-represa.jpg?v=20261230c" alt="Dam gates on a river, seen from above" data-i18n-alt="a.sub" loading="lazy" decoding="async"><h3 data-i18n="g5t">Public infrastructure</h3><p data-i18n="g5d">Supervision of energy, water and essential services.</p></li>
       </ul>
     </div>
     <div class="panel" id="companies" role="tabpanel" aria-labelledby="tab-ent">
-      <p class="lead" data-i18n="svc.esub">For companies that run sites, fleets, networks and critical assets.</p>
-      <ul class="tiles">
-        <li>
-          <img src="media/porto.jpg?v=20261230" alt="Container terminal" data-i18n-alt="a.port" loading="lazy" decoding="async">
-          <h3 data-i18n="e1t">Logistics and ports</h3>
-          <p data-i18n="e1d">Fleets, cargo and terminals tracked from origin to delivery.</p>
-        </li>
-        <li>
-          <img src="media/energia.jpg?v=20261230" alt="Transmission towers at dusk" data-i18n-alt="a.trans" loading="lazy" decoding="async">
-          <h3 data-i18n="e2t">Energy and utilities</h3>
-          <p data-i18n="e2d">Networks and equipment monitored, with early warning of failures.</p>
-        </li>
-        <li>
-          <img src="media/servidores.jpg?v=20261230" alt="Server racks" data-i18n-alt="a.rack" loading="lazy" decoding="async">
-          <h3 data-i18n="e3t">Data integration</h3>
-          <p data-i18n="e3d">Separate systems connected into one reliable base.</p>
-        </li>
-        <li>
-          <img src="media/camera.jpg?v=20261230" alt="Operator in front of a wall of camera screens" data-i18n-alt="a.cctv" loading="lazy" decoding="async">
-          <h3 data-i18n="e4t">Site and asset protection</h3>
-          <p data-i18n="e4d">Cameras, access and alerts across every site.</p>
-        </li>
-        <li>
-          <img src="media/tecnica.jpg?v=20261230" alt="Engineer with a laptop beside server racks" data-i18n-alt="a.tech" loading="lazy" decoding="async">
-          <h3 data-i18n="e5t">Custom software</h3>
-          <p data-i18n="e5d">Dashboards, applications and AI models built for the operation.</p>
-        </li>
+      <p data-i18n="svc.esub">For companies that run sites, fleets, networks and critical assets.</p>
+      <ul>
+        <li><img src="media/mil-porto.jpg?v=20261230c" alt="Cargo ships at anchor, seen from the air" data-i18n-alt="a.port" loading="lazy" decoding="async"><h3 data-i18n="e1t">Logistics and ports</h3><p data-i18n="e1d">Fleets, cargo and terminals tracked from origin to delivery.</p></li>
+        <li><img src="media/mil-tanques.jpg?v=20261230c" alt="Storage tanks, seen from above" data-i18n-alt="a.trans" loading="lazy" decoding="async"><h3 data-i18n="e2t">Energy and utilities</h3><p data-i18n="e2d">Networks and equipment monitored, with early warning of failures.</p></li>
+        <li><img src="media/mil-orbita.jpg?v=20261230c" alt="Spacecraft in orbit above a storm" data-i18n-alt="a.rack" loading="lazy" decoding="async"><h3 data-i18n="e3t">Data integration</h3><p data-i18n="e3d">Separate systems connected into one reliable base.</p></li>
+        <li><img src="media/mil-patio.jpg?v=20261230c" alt="Aircraft on an airport apron, seen from the air" data-i18n-alt="a.cctv" loading="lazy" decoding="async"><h3 data-i18n="e4t">Site and asset protection</h3><p data-i18n="e4d">Cameras, access and alerts across every site.</p></li>
+        <li><img src="media/mil-sistema.jpg?v=20261230c" alt="OPRO Command Centre on screen, simulated data" data-i18n-alt="a.tech" loading="lazy" decoding="async"><h3 data-i18n="e5t">Custom software</h3><p data-i18n="e5d">Dashboards, applications and AI models built for the operation.</p></li>
       </ul>
     </div>
   </section>
-
-  <section class="band" id="platform" aria-labelledby="core-h">
-    <div class="plat-head"><h2 id="core-h" data-i18n-html="core.title">A living database.<br>An intelligence that acts.</h2><p class="lead" data-i18n="core.sub">Every OPRO operation runs on a single database connected to artificial intelligence models. Each signal that arrives, from a radar, a satellite or a sensor, is stored, matched against history and turned into a decision in seconds.</p></div>
-    <figure class="shot"><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/mapa-fronteira.jpg?v=20261230" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/mapa-fronteira.mp4?v=20261230" type="video/mp4"></video><figcaption data-i18n="cap.v">OPRO map of Ciudad del Este and the Friendship Bridge, Paraguay. Map data © OpenStreetMap contributors, Overture Maps Foundation.</figcaption></figure>
-    <ul class="verbs"><li><h3 data-i18n="cap.1t">Detect</h3><p data-i18n="cap.1d">Sees what changes on the ground before it becomes a problem.</p></li><li><h3 data-i18n="cap.2t">Connect</h3><p data-i18n="cap.2d">Joins sources that never talked into a single view.</p></li><li><h3 data-i18n="cap.3t">Decide</h3><p data-i18n="cap.3d">Puts context and priority in the hands of decision makers.</p></li><li><h3 data-i18n="cap.4t">Act</h3><p data-i18n="cap.4d">Takes the right response to the right place, at the right time.</p></li></ul>
-  </section>
-
-  <section class="band screen" aria-labelledby="tech-h">
-    <div><h2 id="tech-h" data-i18n="tech.title">Precision where it matters.</h2><p class="lead" data-i18n="tech.sub">Every signal arrives with a coordinate, a timestamp and a confidence level. OPRO cross checks different sources on the same point to confirm where something is, not just estimate it.</p>
-      <dl><dt data-i18n="tech.1t">Confirmed position</dt><dd data-i18n="tech.1d">Independent sources validate the same point.</dd><dt data-i18n="tech.2t">Real time</dt><dd data-i18n="tech.2d">Location follows the event as it unfolds.</dd><dt data-i18n="tech.3t">Confidence level</dt><dd data-i18n="tech.3d">Every point shows how far it can be trusted.</dd></dl>
+  <section class="tech" id="technology" aria-labelledby="tech-h">
+    <div class="tech-pin">
+      <div class="tech-frame">
+        <!-- VÍDEO DA SEÇÃO TECNOLOGIA: media/tecnologia.mp4 (sem som, de preferência H.264, até uns 8 MB) -->
+        <video id="vTech" muted loop playsinline webkit-playsinline autoplay preload="metadata" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
+          <source src="media/tecnologia.mp4" type="video/mp4">
+        </video>
+        <div class="tech-shade"></div>
+        <svg class="reticle" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="rt-ring" cx="100" cy="100" r="62"/>
+          <circle class="rt-dash" cx="100" cy="100" r="82"/>
+          <path class="rt-tk" d="M100 8V30M100 170V192M8 100H30M170 100H192"/>
+          <path class="rt-br" d="M84 74H74V84M116 74H126V84M126 116V126H116M84 126H74V116"/>
+          <circle class="rt-dot" cx="100" cy="100" r="2.4"/>
+        </svg>
+        <div class="tech-copy">
+          <p class="eyebrow" data-i18n="tech.eyebrow">Technology</p>
+          <h2 id="tech-h" data-i18n="tech.title">Precision where it matters.</h2>
+          <p class="tech-sub" data-i18n="tech.sub">Every signal arrives with a coordinate, a timestamp and a confidence level. OPRO cross checks different sources on the same point to confirm where something is, not just estimate it.</p>
+          <ul class="tech-pts"><li><b data-i18n="tech.1t">Confirmed position</b><span data-i18n="tech.1d">Independent sources validate the same point.</span></li><li><b data-i18n="tech.2t">Real time</b><span data-i18n="tech.2d">Location follows the event as it unfolds.</span></li><li><b data-i18n="tech.3t">Confidence level</b><span data-i18n="tech.3d">Every point shows how far it can be trusted.</span></li></ul>
+        </div>
+      </div>
     </div>
-    <figure><img src="media/centro-de-comando.jpg?v=20261230" alt="OPRO Command Centre screen with a 3D map of Ciudad del Este" data-i18n-alt="a.shot" width="1600" height="1000" loading="lazy" decoding="async"><figcaption data-i18n="cap.s">OPRO Command Centre. The map is real; the incidents and figures shown are simulated.</figcaption></figure>
   </section>
-
-  <section class="stone secu" id="security" aria-labelledby="sec-h">
-    <img src="media/seguranca.jpg?v=20261230" alt="Server racks" data-i18n-alt="a.rack" loading="lazy" decoding="async">
-    <div class="secu-tx">
-      <h2 id="sec-h" data-i18n="sec.title">Built for environments that cannot fail.</h2>
-      <p class="lead" data-i18n="sec.sub">Standards designed for government and critical operations.</p>
-      <dl class="facts"><div><dt data-i18n="sec.1t">In the client's environment</dt><dd data-i18n="sec.1d">Deployed on the client's own infrastructure or in a sovereign cloud.</dd></div><div><dt data-i18n="sec.2t">Encryption</dt><dd data-i18n="sec.2d">Data protected in transit and at rest.</dd></div><div><dt data-i18n="sec.3t">Tiered access</dt><dd data-i18n="sec.3d">Each person sees only what their role allows.</dd></div><div><dt data-i18n="sec.4t">Full audit trail</dt><dd data-i18n="sec.4d">A permanent record of every access and every action.</dd></div><div><dt data-i18n="sec.5t">Isolated per client</dt><dd data-i18n="sec.5d">Each operation runs on its own. No data is ever mixed.</dd></div><div><dt data-i18n="vault.3t">Never trains other models</dt><dd data-i18n="vault.3d">One client's data never feeds another client's AI.</dd></div></dl>
+  <section class="sec doms" id="domains" aria-labelledby="dom-h">
+    <div class="sec-head"><p class="eyebrow" data-i18n="dom.eyebrow">Domains</p><h2 id="dom-h" data-i18n="dom.title">Where we operate.</h2></div>
+    <ul class="dom-list" id="domList"><li class="dl"><span class="dl-t" data-i18n="dom.1">Public safety</span><span class="dl-d" data-i18n="dom.1d">Situational awareness for those who protect.</span></li><li class="dl"><span class="dl-t" data-i18n="dom.2">Mobility</span><span class="dl-d" data-i18n="dom.2d">Flow, risk and response in real time.</span></li><li class="dl"><span class="dl-t" data-i18n="dom.3">Borders</span><span class="dl-d" data-i18n="dom.3d">Continuous watch over vast territories.</span></li><li class="dl"><span class="dl-t" data-i18n="dom.4">Cities</span><span class="dl-d" data-i18n="dom.4d">A single view to run the city.</span></li><li class="dl"><span class="dl-t" data-i18n="dom.5">Critical infrastructure</span><span class="dl-d" data-i18n="dom.5d">Protecting what cannot stop.</span></li></ul>
+  </section>
+  <section class="sec pri" id="principles" aria-labelledby="pri-h">
+    <div class="sec-head"><p class="eyebrow" data-i18n="pri.eyebrow">Principles</p><h2 id="pri-h" data-i18n="pri.title">What we do not negotiate.</h2></div>
+    <ol class="pri-list"><li class="sr"><h3 data-i18n="pri.1t">Humans decide. AI supports.</h3><p data-i18n="pri.1d">No critical action happens without a person accountable for it.</p></li><li class="sr"><h3 data-i18n="pri.2t">Data belongs to the client.</h3><p data-i18n="pri.2d">It stays under the custody and rules of whoever produced it.</p></li><li class="sr"><h3 data-i18n="pri.3t">Every action is traceable.</h3><p data-i18n="pri.3d">Who saw it, who decided and when. Everything is recorded and can be audited.</p></li></ol>
+  </section>
+  <section class="sec secu" id="security" aria-labelledby="sec-h">
+    <div class="sec-head"><p class="eyebrow" data-i18n="sec.eyebrow">Security and sovereignty</p><h2 id="sec-h" data-i18n="sec.title">Built for environments that cannot fail.</h2></div>
+    <p class="sub sec-sub" data-i18n="sec.sub">Standards designed for government and critical operations.</p>
+    <ul class="secu-ph">
+      <li><img src="media/mil-base.jpg?v=20261230c" alt="Armoured vehicles lined up, seen from above" data-i18n-alt="a.s1" loading="lazy" decoding="async"><h3 data-i18n="sec.1t">In the client's environment</h3><p data-i18n="sec.1d">Deployed on the client's own infrastructure or in a sovereign cloud.</p></li>
+      <li><img src="media/mil-radar.jpg?v=20261230c" alt="Military radar antenna" data-i18n-alt="a.s2" loading="lazy" decoding="async"><h3 data-i18n="sec.2t">Encryption</h3><p data-i18n="sec.2d">Data protected in transit and at rest.</p></li>
+      <li><img src="media/mil-tropa.jpg?v=20261230c" alt="Soldiers walking towards a helicopter" data-i18n-alt="a.s3" loading="lazy" decoding="async"><h3 data-i18n="sec.3t">Tiered access</h3><p data-i18n="sec.3d">Each person sees only what their role allows.</p></li>
+      <li><img src="media/mil-navios.jpg?v=20261230c" alt="Three navy ships under way, seen from above" data-i18n-alt="a.s4" loading="lazy" decoding="async"><h3 data-i18n="sec.4t">Full audit trail</h3><p data-i18n="sec.4d">A permanent record of every access and every action.</p></li>
+    </ul>
+  </section>
+  <section class="vault" id="protection" aria-labelledby="vault-h">
+    <div class="vault-pin">
+      <div class="vault-frame">
+        <!-- VÍDEO DA SEÇÃO PROTEÇÃO DE DADOS: media/security.mp4 (sem som, H.264, até uns 8 MB) -->
+        <video id="vVault" muted loop playsinline webkit-playsinline autoplay preload="metadata" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
+          <source src="media/security.mp4" type="video/mp4">
+        </video>
+        <div class="vault-lock" aria-hidden="true"><div class="vault-ciph"></div></div>
+        <div class="vault-scan" aria-hidden="true"></div>
+        <div class="vault-shade"></div>
+        <div class="vault-copy">
+          <p class="eyebrow" data-i18n="vault.eyebrow">Data protection</p>
+          <h2 id="vault-h" data-i18n="vault.title">Protected before, during and after.</h2>
+          <p class="vault-sub" data-i18n="vault.sub">Every piece of data that enters OPRO is encrypted, isolated and logged. Only those with permission can see it, and only what they need to see.</p>
+          <p class="vault-state" aria-hidden="true"><i></i><span class="st-a" data-i18n="vault.stA">Encrypted</span><span class="st-b" data-i18n="vault.stB">Authorized access</span></p>
+        </div>
+        <ul class="vault-pts">
+          <li><b data-i18n="vault.1t">Encrypted end to end</b><span data-i18n="vault.1d">From sensor to screen, data never travels in the open.</span></li>
+          <li><b data-i18n="vault.2t">Isolated per client</b><span data-i18n="vault.2d">Each operation runs on its own. No data is ever mixed.</span></li>
+          <li><b data-i18n="vault.3t">Never trains other models</b><span data-i18n="vault.3d">One client's data never feeds another client's AI.</span></li>
+        </ul>
+      </div>
     </div>
   </section>
-
-  <section class="band light pri" id="principles" aria-labelledby="pri-h">
-    <h2 id="pri-h" data-i18n="pri.title">What we do not negotiate.</h2>
-    <ol><li><h3 data-i18n="pri.1t">Humans decide. AI supports.</h3><p data-i18n="pri.1d">No critical action happens without a person accountable for it.</p></li><li><h3 data-i18n="pri.2t">Data belongs to the client.</h3><p data-i18n="pri.2d">It stays under the custody and rules of whoever produced it.</p></li><li><h3 data-i18n="pri.3t">Every action is traceable.</h3><p data-i18n="pri.3d">Who saw it, who decided and when. Everything is recorded and can be audited.</p></li></ol>
-  </section>
-
-  <section class="band join" id="contact" aria-labelledby="join-h">
-    <div><h2 id="join-h" data-i18n="join.title">Request a briefing.</h2><p class="lead" data-i18n="join.sub">We present OPRO in a closed meeting. Leave your details and our team will get back to you to schedule it.</p></div>
-    <div>
+  <section class="join" id="contact" aria-labelledby="join-h">
+    <div class="join-copy">
+      <p class="eyebrow" data-i18n="join.eyebrow">Contact</p>
+      <h2 id="join-h" data-i18n="join.title">Request a briefing.</h2>
+      <p class="sub" data-i18n="join.sub">We present OPRO in a closed meeting. Leave your details and our team will get back to you to schedule it.</p>
+    </div>
+    <div class="glass">
       <form id="joinForm" novalidate>
-        <div class="fld w">
+        <div class="fld">
           <label for="jName" data-i18n="join.name">Name</label>
           <input id="jName" name="nome" type="text" autocomplete="name" required data-i18n-ph="join.phName" placeholder="Your name">
           <small class="err" aria-live="polite"></small>
         </div>
-        <div class="fld w">
+        <div class="fld">
           <label for="jEmail" data-i18n="join.email">Work email</label>
           <input id="jEmail" name="email" type="email" autocomplete="email" required aria-describedby="jEmailHelp" data-i18n-ph="join.phEmail" placeholder="name@agency.gov">
           <small class="err" aria-live="polite"></small>
           <p class="help" id="jEmailHelp" data-i18n="join.help">We use your email only to reply to this request.</p>
         </div>
-        <div class="row w">
+        <div class="row">
           <div class="fld">
             <label for="jOrg" data-i18n="join.org">Organization</label>
             <input id="jOrg" name="organizacao" type="text" autocomplete="organization" required data-i18n-ph="join.phOrg" placeholder="Organization name">
@@ -180,7 +645,7 @@
             <small class="err" aria-live="polite"></small>
           </div>
         </div>
-        <div class="row w">
+        <div class="row">
           <div class="fld">
             <label for="jPhone" data-i18n="join.phone">Phone</label>
             <input id="jPhone" name="telefone" type="tel" autocomplete="tel" data-i18n-ph="join.phPhone" placeholder="+1 555 123 4567">
@@ -188,7 +653,7 @@
           </div>
           <div class="fld">
             <label for="jCountry" data-i18n="join.country">Country</label>
-            <div><select id="jCountry" name="pais" autocomplete="country" required></select></div>
+            <div class="sel"><select id="jCountry" name="pais" autocomplete="country" required></select></div>
             <small class="err" aria-live="polite"></small>
           </div>
         </div>
@@ -196,56 +661,67 @@
         <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="form-msg" role="status" aria-live="polite"></p>
         <div class="btns">
-          <button type="reset" class="btn line b-ghost" data-i18n="join.cancel">Cancel</button>
-          <button type="submit" class="btn b-main" data-i18n="join.submit">Request a briefing</button>
+          <button type="reset" class="b-ghost" data-i18n="join.cancel">Cancel</button>
+          <button type="submit" class="b-main" data-i18n="join.submit">Request a briefing</button>
         </div>
       </form>
       <div class="done" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
         <h3 data-i18n="join.okT">Request received.</h3>
         <p data-i18n="join.okD">Thank you. Our team will contact you to schedule the briefing.</p>
-        <button class="btn line" type="button" id="joinAgain" data-i18n="join.again">Send another request</button>
+        <button type="button" class="b-ghost" id="joinAgain" data-i18n="join.again">Send another request</button>
       </div>
     </div>
   </section>
-
   <section class="world" id="world" aria-labelledby="world-h">
-    <div class="world-tx"><h2 id="world-h" data-i18n="world.title">Our technology is available worldwide.</h2><p class="lead" data-i18n="world.sub">Wherever there is data, OPRO operates. The same platform, the same intelligence and the same security in any country, in any time zone, at any hour.</p></div>
+    <div class="world-copy">
+      <p class="eyebrow" data-i18n="world.eyebrow">Global reach</p>
+      <h2 id="world-h" class="scramble" data-key="world.title">Our technology is available worldwide.</h2>
+      <p class="sub" data-i18n="world.sub">Wherever there is data, OPRO operates. The same platform, the same intelligence and the same security in any country, in any time zone, at any hour.</p>
+    </div>
     <figure class="cine">
       <!-- FOTOS DO PLANETA: desktop em media/opro-planeta.png e celular em media/opro-planeta-mobile.png -->
       <picture>
-        <source media="(max-width:820px)" srcset="media/opro-planeta-mobile.png?v=20261119">
-        <img src="media/opro-planeta.png?v=20261119" alt="Planet Earth seen from space" data-i18n-alt="world.alt" loading="lazy" decoding="async">
+        <source id="planetaM" media="(max-width:860px)" srcset="media/opro-planeta-mobile.png?v=20261119">
+        <img id="planeta" src="media/opro-planeta.png?v=20261119" alt="Planet Earth seen from space" data-i18n-alt="world.alt" decoding="async">
       </picture>
     </figure>
   </section>
 </main>
-
 <footer class="foot">
   <div class="foot-top">
-    <div class="foot-brand"><a class="brand" href="#top" aria-label="OPRO home" data-i18n-aria="aria.home"><svg viewBox="0 0 452 395" aria-hidden="true"><path fill-rule="evenodd" d="M214.1 395.3C213.7 395.3 210.9 395.2 207.9 395C204.8 394.8 201.2 394.6 199.8 394.5C198.3 394.3 195.4 394.1 193.4 393.9C188.8 393.4 183.6 392.8 180.5 392.3C179.2 392.1 177.4 391.9 176.5 391.8C175.6 391.6 174.4 391.4 173.8 391.3C173.3 391.1 172 390.9 170.9 390.7C169.1 390.5 160.7 388.8 156.5 387.9C153.7 387.3 147.5 385.7 144.8 385C143.3 384.5 141.3 384 140.4 383.7C136.2 382.6 135.8 382.5 127.1 379.6C121.8 377.9 120.7 377.5 120.1 377.3C119.6 377 118.2 376.5 114.2 375C110.4 373.6 106.6 372 103.2 370.5C101.7 369.8 100 369 99.5 368.9C99 368.7 97.8 368.1 96.8 367.6C95.8 367.2 94.9 366.8 94.9 366.8C94.8 366.8 90.4 364.6 89.8 364.3C89.5 364.1 87.5 363.1 85.2 362C81.3 360 71.9 354.8 68.1 352.5C61 348.1 59.7 347.3 54.7 343.9C48.2 339.5 47.3 338.9 39.2 332.7C34.4 329 33.1 328 28.9 324.4C26.9 322.6 23.8 319.9 22 318.5C17.4 314.6 1.3 298.1 1.3 297.3C1.3 297 1.7 296.3 2.4 295.5C3.1 294.7 4.4 293.3 5.4 292.3C6.3 291.2 8.2 289.2 9.6 287.8C14.5 282.7 21.1 275.6 23.1 273.5C24.2 272.3 26.5 270 28.1 268.2C29.8 266.5 31.9 264.3 33 263.2C34 262.1 34.9 261.3 35.1 261.4C35.2 261.5 36.8 263.1 38.5 265C45.4 272.6 59.8 286.5 65.1 290.5C65.6 290.8 66.3 291.5 66.7 291.9C67.6 292.7 72.9 296.7 77.4 300C79 301.2 80.8 302.5 81.4 302.9C81.9 303.3 83.4 304.3 84.6 305.1C85.9 305.9 88.3 307.5 90.1 308.7C94.5 311.5 96.9 312.9 101.6 315.5C103.8 316.8 105.8 317.9 106 318C107.4 318.8 118.9 324.4 121.4 325.5C123 326.2 124.7 327 125.1 327.1C125.5 327.3 126.7 327.8 127.8 328.2C128.8 328.7 129.8 329.1 130.1 329.3C130.4 329.5 131 329.7 131.4 329.8C131.8 329.9 133 330.3 134.1 330.7C135.2 331.2 136.6 331.7 137.1 331.9C137.7 332.1 138.7 332.4 139.5 332.7C140.3 333 141.8 333.6 143 334C144.2 334.4 145.5 334.9 145.9 335C146.3 335.2 147 335.4 147.4 335.5C147.8 335.6 149.5 336.1 151.1 336.6C152.8 337.1 154.7 337.7 155.5 337.9C156.3 338.1 159.5 338.9 162.8 339.7C166 340.6 169.5 341.4 170.6 341.6C171.7 341.8 173.9 342.3 175.5 342.6C178.5 343.3 185 344.4 188.3 344.8C189.4 344.9 190.4 345 190.5 345.1C191 345.5 206 346.8 214.4 347.3C224.1 347.8 242 347.3 252.5 346.1C257 345.6 264.7 344.6 266.2 344.3C266.9 344.1 268 344 268.8 343.9C269.5 343.8 270.7 343.6 271.5 343.4C272.3 343.2 273.4 343 274.1 342.9C275.4 342.7 280.3 341.7 282 341.2C282.5 341.1 284.3 340.7 286.1 340.2C290 339.3 290.2 339.3 294.8 338C296.7 337.4 298.8 336.9 299.2 336.8C300.6 336.5 303.5 335.5 309.8 333.3C311.5 332.7 313.9 331.9 315.3 331.4C318.9 330.1 325.6 327.4 330.1 325.4C330.5 325.2 332.3 324.4 334 323.7C337.7 322 347 317.3 350.6 315.3C352 314.5 353.3 313.8 353.5 313.7C354 313.5 358.8 310.6 361.6 308.9C362.3 308.4 363.4 307.8 364.1 307.4C366.4 305.9 373.1 301.4 374.1 300.6C374.7 300.2 375.9 299.3 376.8 298.7C379 297.2 385.7 292 386.5 291.3C386.9 290.9 387.5 290.4 387.8 290.1C389 289.3 389.5 288.8 389.5 288.4C389.5 288.3 387.4 286 384.9 283.4C382.4 280.7 378.1 276.1 375.4 273.1C368.5 265.6 363 259.8 362.7 259.8C362.6 259.8 362.1 260.1 361.6 260.6C361 261 359.3 262.4 357.8 263.6C356.2 264.8 354.6 266 354.2 266.4C353.8 266.7 353.4 267 353.3 267C353.2 267 351.8 267.9 350.2 269.1C339.3 276.9 323.2 285.8 310.2 291.3C308.3 292.1 306.4 292.9 306.1 293C305.1 293.5 297.3 296.5 297.1 296.5C297.1 296.5 295.8 296.9 294.4 297.5C293 298 290.9 298.8 289.6 299.1C287.6 299.7 283.2 301.1 280 302.1C279.4 302.3 278.5 302.5 278 302.6C277.5 302.7 276.8 302.9 276.5 303C276.2 303.1 274.9 303.5 273.8 303.7C272.6 304 270.1 304.5 268.2 304.9C259.1 307 253.3 307.9 240.2 309.2C236.4 309.6 233.5 309.6 222.4 309.6C210.7 309.6 208.5 309.5 203.5 309C200.4 308.7 197.4 308.4 196.9 308.3C196.3 308.1 195 308 194 307.9C193 307.8 191.3 307.6 190.2 307.4C189.2 307.2 187.5 306.9 186.5 306.8C184.3 306.4 180.2 305.6 178.4 305.1C177.7 304.9 175.8 304.5 174.1 304.1C170.3 303.2 169.1 302.9 164.9 301.6C163 301 161.3 300.5 161.2 300.5C160.8 300.5 155.3 298.8 154.4 298.4C154 298.2 152.5 297.6 151.1 297.2C149.8 296.7 148 296 147.3 295.8C146.6 295.5 145.5 295 144.8 294.8C144.2 294.5 142.7 293.9 141.6 293.4C140.5 293 138.5 292.1 137.1 291.5C135 290.6 123.1 284.7 122 284C121.8 283.9 120 282.9 118.1 281.8C109.2 276.8 98 269.1 90.9 263.2C78.9 253.1 74.1 248.3 62.9 235.2C62.3 234.4 61.7 233.6 61.8 233.4C61.8 232.9 63.2 231.2 68.7 225.3C70.7 223.1 73.6 220 75.1 218.4C76.6 216.7 78.6 214.6 79.5 213.6C80.4 212.7 81.7 211.2 82.5 210.4C83.2 209.6 84.8 207.9 85.9 206.7C91.5 200.8 93 199 92.8 198.6C92.7 198.3 91.7 197.3 90.6 196.2C89.5 195.1 87.8 193.5 86.9 192.5C84.6 189.9 83 188.2 77.5 182.4C74.8 179.7 71.9 176.6 71 175.6C70.1 174.7 67.8 172.2 65.8 170.1C62.1 166.3 60 164.2 56.9 160.8C56 159.7 53.9 157.5 52.3 155.9C50.7 154.2 47.8 151.2 46 149.3C44.1 147.3 41.7 144.6 40.5 143.4C39.3 142.2 38.3 141.1 38.1 140.9C36.2 138.8 29.8 132 27 129C23.2 125 13.2 114.4 7.8 108.5C1.6 101.8 -0 100.1 0 99.6C0 99.4 0.5 98.7 1.1 98C1.7 97.4 3.2 95.7 4.5 94.4C5.8 93 9.6 89.1 13 85.8C27 72.1 37 63.9 54.1 52C56.4 50.4 58.4 49 58.6 48.9C59.1 48.6 63.3 46.1 64.8 45.2C65.5 44.8 66.2 44.3 66.2 44.2C66.3 44.1 67.8 43.3 69.5 42.3C71.2 41.3 73.2 40.1 73.8 39.7C75.1 39 77.6 37.6 80.5 36.1C81.4 35.6 82.3 35.1 82.5 35C82.7 34.9 84.8 33.8 87.1 32.7C89.5 31.5 91.7 30.4 92.1 30.2C92.5 29.9 93.5 29.5 94.4 29.1C95.2 28.7 96.5 28.1 97.4 27.7C100 26.5 106.2 23.8 107.2 23.5C107.6 23.4 109 22.8 110.4 22.2C111.8 21.7 114.4 20.6 116.2 20C118.1 19.3 120.2 18.5 120.9 18.2C121.6 18 123.8 17.3 125.8 16.6C127.7 16 129.8 15.3 130.2 15.1C132.6 14.3 143.1 11.2 145.1 10.8C145.7 10.6 147.6 10.1 149.5 9.7C151.4 9.2 153.4 8.6 154 8.5C155.3 8.2 158.5 7.5 162.2 6.8C163.6 6.5 165.2 6.2 165.7 6C166.2 5.9 167.4 5.7 168.2 5.5C169.1 5.4 171.2 5 172.8 4.8C184.3 2.7 198.1 1.2 214.4 0.4C221.3 -0 223.5 -0 231.2 0.2C241.8 0.6 248.3 0.9 250.5 1.3C251.4 1.4 253.5 1.6 255.2 1.8C257 1.9 259.1 2.1 260 2.2C271.7 3.8 279.2 4.9 280.4 5.2C280.8 5.4 281.7 5.6 282.5 5.6C283.3 5.7 284.6 6 285.4 6.2C286.2 6.4 287.7 6.7 288.6 6.9C291.4 7.4 295.3 8.3 295.5 8.4C295.7 8.5 296.3 8.6 296.9 8.7C297.6 8.9 299.5 9.3 301.1 9.8C302.8 10.2 304.6 10.6 305.1 10.7C305.7 10.9 306.5 11.1 306.9 11.2C307.3 11.4 309 11.9 310.6 12.4C312.3 12.8 314 13.3 314.4 13.5C316.1 14 318.5 14.7 320.2 15.3C321.3 15.6 323.2 16.2 324.5 16.6C325.8 17.1 327.9 17.8 329.1 18.2C333.4 19.7 345.7 24.5 351 26.9C352.4 27.5 354 28.2 354.5 28.4C359.1 30.4 371 36.2 374.5 38.2C376 39 377.3 39.7 377.5 39.8C377.7 39.9 378.3 40.3 378.9 40.6C379.4 41 380.2 41.4 380.5 41.6C381.8 42.2 390.3 47.1 393.6 49.1C402.6 54.7 407.3 57.9 418.7 66.5C423.1 69.8 432.2 77.3 435.8 80.6C437 81.7 439.8 84.4 442.1 86.5C446.8 90.8 452 96.3 452 96.8C452 97 451.7 97.5 451.3 97.9C450.9 98.3 449.6 99.8 448.4 101.1C447.2 102.5 444.9 105 443.3 106.8C438.1 112.2 433.9 116.8 432.4 118.5C429.8 121.4 419.2 132.6 418.8 132.8C418.5 133 416.8 131.5 412.4 127.1C409.1 123.8 405.7 120.5 404.9 119.7C404.1 119 402.7 117.7 401.9 117C396.7 112.1 385.9 103.4 379.1 98.7C375.6 96.2 367.2 90.6 364 88.6C360.8 86.7 354.1 82.7 353.8 82.7C353.8 82.7 352.5 82.1 351.1 81.2C347.7 79.3 336 73.6 330.8 71.3C328.5 70.3 326 69.2 325.2 68.8C324.5 68.5 322.6 67.7 321.1 67.2C319.6 66.6 318 66 317.5 65.9C313.7 64.4 309.2 62.9 307.2 62.2C305.9 61.8 304.5 61.3 304 61.1C302.1 60.5 294 58.1 291.9 57.7C291.2 57.5 290.5 57.3 290.4 57.2C290.2 57.1 288.6 56.7 286.6 56.3C284.7 55.8 282.7 55.4 282.2 55.2C281.8 55.1 280 54.7 278.4 54.4C276.7 54 274.9 53.6 274.2 53.5C273.6 53.4 271 52.9 268.5 52.5C266 52.1 262.9 51.6 261.6 51.4C260.4 51.2 258.3 50.9 257 50.7C255.7 50.6 254 50.4 253.2 50.3C252.5 50.1 250.4 49.9 248.5 49.7C246.6 49.6 244.1 49.4 242.9 49.2C233.7 48.3 209.8 48.3 200.1 49.3C198.8 49.4 196.3 49.6 194.6 49.8C193 49.9 191.1 50.1 190.4 50.2C189.7 50.4 187.7 50.7 186 50.9C181 51.5 174.9 52.5 171.4 53.2C170.7 53.4 169.4 53.6 168.6 53.7C167.7 53.9 166.8 54.1 166.4 54.2C166.1 54.4 165.1 54.6 164.2 54.7C163.3 54.9 162.3 55.1 161.9 55.3C161.5 55.4 159.7 55.8 157.9 56.3C156.1 56.7 154.4 57.1 154.1 57.2C153.8 57.4 152.3 57.8 150.6 58.2C149 58.7 147.2 59.2 146.6 59.4C146.1 59.5 144.8 59.9 143.8 60.2C142.7 60.5 141.4 61 140.9 61.2C140.3 61.4 139.5 61.7 139.1 61.8C137.5 62.2 131.4 64.5 130.2 65.1C129.8 65.3 129.3 65.5 129.1 65.5C128.7 65.5 125.7 66.7 122.4 68.3C118.2 70.2 116.7 70.9 115.6 71.3C114.3 71.8 109.4 74.3 106.1 76C105 76.6 103.2 77.6 102.1 78.2C100.9 78.8 99.5 79.6 98.9 79.9C98.4 80.3 97.7 80.7 97.4 80.9C94.5 82.5 85.7 88 83.6 89.5C83.1 89.9 81.9 90.8 81 91.4C79 92.8 75.3 95.4 73.6 96.7C73 97.2 71.4 98.4 70.1 99.3C65.3 103 60 107.9 60 108.6C60 108.9 60.5 109.6 61.2 110.3C61.8 111.1 63.5 112.9 65 114.5C73.1 123.2 77.6 128.1 79.1 129.9C80.1 131 81.8 132.9 83 134.1C84.2 135.4 85.6 136.9 86.1 137.4C86.6 138 87.2 138.5 87.3 138.5C87.5 138.5 88.4 137.8 89.3 137.1C90.2 136.3 91.7 135 92.8 134.2C96.1 131.7 101.7 127.6 103 126.8C103.7 126.3 104.8 125.5 105.5 124.9C106.2 124.4 106.8 124 106.9 124C107 124 107.3 123.8 107.6 123.5C108.2 123 113.4 119.7 113.7 119.8C113.8 119.8 114.1 119.5 114.4 119.3C114.6 119 116.1 118.1 117.5 117.3C118.9 116.4 120.3 115.6 120.5 115.5C120.7 115.4 121.7 114.8 122.8 114.3C123.8 113.7 125.5 112.8 126.5 112.3C128.7 111.1 131.7 109.6 139.4 106C141.8 104.9 145.5 103.3 149.2 101.9C159 98.1 159 98.1 170.8 94.7C179.1 92.3 191.3 89.8 200.4 88.7C201.5 88.6 203.2 88.4 204.2 88.3C205.3 88.1 207.9 87.9 210 87.8C212.1 87.6 215.4 87.4 217.4 87.2C222.8 86.8 238.5 87.3 246 88.3C251 88.9 260.8 90.3 263.2 90.7C264.7 91 266.8 91.4 268 91.6C269.1 91.8 270.5 92.1 270.9 92.3C271.3 92.4 272.2 92.6 272.9 92.7C273.6 92.9 276 93.5 278.4 94.1C280.7 94.8 283.1 95.4 283.6 95.5C285 95.8 294.3 98.8 296.5 99.5C300.3 100.9 310 104.8 312.4 105.9C313.3 106.3 315.9 107.5 318 108.5C320.2 109.4 322.6 110.6 323.3 111C324.9 111.8 327.8 113.4 330.8 114.9C333.1 116.2 343.1 122.1 345.9 124C348.6 125.8 354.9 130.3 356.9 132C357.5 132.5 358.7 133.4 359.6 134.1C360.6 134.8 361.6 135.7 362 136C362.3 136.3 363.9 137.7 365.4 139C368.4 141.6 372.6 145.7 376.3 149.5C382.5 155.8 389 163.2 389 163.8C389 164.3 386.5 167.1 383.5 170C382.2 171.3 379.9 173.7 378.4 175.4C376.9 177 374.2 179.9 372.4 181.8C368.1 186.2 362.9 191.8 360.1 194.9C358.9 196.2 357.7 197.6 357.5 197.8C357.2 198.1 357 198.5 357 198.7C357 199 358.1 200.4 359.5 201.8C362.8 205.3 371.5 214.6 373.5 216.9C374.4 217.9 376.9 220.5 379 222.8C381.1 225 384.3 228.4 386.1 230.4C387.9 232.3 390.7 235.3 392.4 237C394 238.7 398 242.9 401.3 246.4C404.5 249.8 409.1 254.7 411.6 257.4C414.1 260 417.8 263.9 419.9 266.1C422 268.3 424.3 270.8 425 271.6C427.8 274.7 435.4 282.9 438.9 286.5C440.2 287.9 443.1 291 445.2 293.2C447.4 295.5 449.4 297.6 449.7 297.8C450 298.1 450.2 298.6 450.2 298.8C450.2 299.1 449.4 300.2 448.4 301.3C446.1 303.9 434.9 314.5 431.1 317.7C429.5 319 427.6 320.6 426.9 321.2C423.3 324.3 420 326.9 416.3 329.7C414 331.4 411.5 333.2 410.8 333.8C407.3 336.5 396.8 343.7 394.7 344.9C393.5 345.6 391 347.2 389.4 348.3C389.1 348.5 388.7 348.8 388.7 348.8C388.6 348.8 387.5 349.4 386.2 350.2C384.9 351 383.1 352.1 382.1 352.6C381.2 353.1 380.1 353.8 379.8 354C378.9 354.6 369.4 359.6 364.6 361.9C363.7 362.4 362.7 362.9 362.5 363C362.3 363.2 361.7 363.4 361.2 363.7C360.8 363.9 358.7 364.8 356.8 365.7C354.8 366.7 351.9 368 350.4 368.6C348.9 369.3 347.2 370 346.6 370.2C344.7 371.1 340.4 373 339.8 373.1C339.4 373.2 337.6 373.9 335.6 374.7C332.1 376.1 326.7 378 323.2 379.1C322.2 379.5 320.1 380.2 318.6 380.7C317.1 381.1 315.5 381.6 315.1 381.8C313.8 382.1 307.4 384 306.2 384.4C304.9 384.8 299.4 386.1 290.2 388.3C289 388.5 283.8 389.7 282.9 389.9C279.3 390.6 273.5 391.6 271.9 391.8C270.8 391.9 269.4 392.1 268.9 392.2C268.3 392.4 267.1 392.5 266.1 392.6C265.2 392.7 263.3 392.9 262 393.1C258.1 393.7 248.7 394.5 238.8 395.1C233.3 395.4 216.8 395.6 214.1 395.3ZM236.2 262.2C237.6 262.1 239.8 261.9 241.2 261.7C244 261.5 248.4 260.9 250.6 260.5C251.3 260.3 253.3 259.9 255 259.6C256.7 259.3 258.8 258.9 259.6 258.7C260.4 258.6 261.5 258.4 261.9 258.3C262.3 258.1 263.8 257.7 265.2 257.4C271.1 255.9 276.4 254.2 285.2 250.7C289.9 249 301 243.6 305.6 240.9C307.1 240.1 308.8 239.1 309.3 238.8C311.6 237.5 322.8 229.8 325.8 227.6C332.3 222.6 342 213.5 346.2 208.5C350 204 354 198.8 354 198.4C354 198.2 353.7 197.7 353.3 197.2C352.9 196.8 351.9 195.6 351.1 194.5C345.1 186.8 335.6 177.1 328.6 171.5C327.4 170.6 326 169.4 325.5 169C320.8 165.3 312.6 159.6 308.7 157.5C307.6 157 306.3 156.2 305.7 155.7C304.4 154.9 293.8 149.5 291.4 148.4C290.6 148.1 288.6 147.3 287.1 146.6C277.8 142.5 264.1 138.5 253.1 136.6C236.3 133.8 220.9 133.4 204.2 135.4C201.4 135.8 198.6 136.1 198.1 136.3C197.5 136.4 196.2 136.6 195.2 136.8C190.3 137.4 176.7 141 171.8 142.8C170.1 143.4 163.2 146 161.5 146.6C160.9 146.8 159.4 147.5 158.1 148.1C156.8 148.7 155.7 149.2 155.6 149.3C155.6 149.3 153.8 150.1 151.8 151.1C149.8 152.1 147.7 153.1 147.2 153.4C146.8 153.6 146.2 154 146 154.1C145.8 154.3 144.9 154.8 144 155.3C137.6 158.8 132 162.5 124.6 168.3C123.5 169.2 122.4 170.1 122.1 170.3C121.8 170.6 120.4 171.8 119 173C113.7 177.4 105.7 185.7 101 191.5C100.5 192.1 99.1 193.8 97.8 195.3C96.5 196.9 95.5 198.3 95.5 198.5C95.5 198.9 96.2 199.8 102.2 206.9C106.1 211.4 115.1 220.6 119 223.9C131.8 234.8 145 243 161.6 250.2C167.9 253 176.3 255.7 186.2 258.3C188 258.7 192.7 259.7 194.9 260.1C196.9 260.5 198.6 260.8 203.6 261.5C205.6 261.8 213.6 262.5 216.2 262.6C219.8 262.7 233.7 262.5 236.2 262.2Z"/></svg><b aria-hidden="true">OPRO</b></a><p data-i18n="hero.eyebrow">Intelligence infrastructure for a more capable world.</p></div>
-    <nav aria-labelledby="foot-nav-h">
+    <div class="foot-brand">
+      <a class="foot-logo" href="#top" aria-label="OPRO"><svg viewBox="0 0 452 395" aria-hidden="true"><path fill-rule="evenodd" d="M214.1 395.3C213.7 395.3 210.9 395.2 207.9 395C204.8 394.8 201.2 394.6 199.8 394.5C198.3 394.3 195.4 394.1 193.4 393.9C188.8 393.4 183.6 392.8 180.5 392.3C179.2 392.1 177.4 391.9 176.5 391.8C175.6 391.6 174.4 391.4 173.8 391.3C173.3 391.1 172 390.9 170.9 390.7C169.1 390.5 160.7 388.8 156.5 387.9C153.7 387.3 147.5 385.7 144.8 385C143.3 384.5 141.3 384 140.4 383.7C136.2 382.6 135.8 382.5 127.1 379.6C121.8 377.9 120.7 377.5 120.1 377.3C119.6 377 118.2 376.5 114.2 375C110.4 373.6 106.6 372 103.2 370.5C101.7 369.8 100 369 99.5 368.9C99 368.7 97.8 368.1 96.8 367.6C95.8 367.2 94.9 366.8 94.9 366.8C94.8 366.8 90.4 364.6 89.8 364.3C89.5 364.1 87.5 363.1 85.2 362C81.3 360 71.9 354.8 68.1 352.5C61 348.1 59.7 347.3 54.7 343.9C48.2 339.5 47.3 338.9 39.2 332.7C34.4 329 33.1 328 28.9 324.4C26.9 322.6 23.8 319.9 22 318.5C17.4 314.6 1.3 298.1 1.3 297.3C1.3 297 1.7 296.3 2.4 295.5C3.1 294.7 4.4 293.3 5.4 292.3C6.3 291.2 8.2 289.2 9.6 287.8C14.5 282.7 21.1 275.6 23.1 273.5C24.2 272.3 26.5 270 28.1 268.2C29.8 266.5 31.9 264.3 33 263.2C34 262.1 34.9 261.3 35.1 261.4C35.2 261.5 36.8 263.1 38.5 265C45.4 272.6 59.8 286.5 65.1 290.5C65.6 290.8 66.3 291.5 66.7 291.9C67.6 292.7 72.9 296.7 77.4 300C79 301.2 80.8 302.5 81.4 302.9C81.9 303.3 83.4 304.3 84.6 305.1C85.9 305.9 88.3 307.5 90.1 308.7C94.5 311.5 96.9 312.9 101.6 315.5C103.8 316.8 105.8 317.9 106 318C107.4 318.8 118.9 324.4 121.4 325.5C123 326.2 124.7 327 125.1 327.1C125.5 327.3 126.7 327.8 127.8 328.2C128.8 328.7 129.8 329.1 130.1 329.3C130.4 329.5 131 329.7 131.4 329.8C131.8 329.9 133 330.3 134.1 330.7C135.2 331.2 136.6 331.7 137.1 331.9C137.7 332.1 138.7 332.4 139.5 332.7C140.3 333 141.8 333.6 143 334C144.2 334.4 145.5 334.9 145.9 335C146.3 335.2 147 335.4 147.4 335.5C147.8 335.6 149.5 336.1 151.1 336.6C152.8 337.1 154.7 337.7 155.5 337.9C156.3 338.1 159.5 338.9 162.8 339.7C166 340.6 169.5 341.4 170.6 341.6C171.7 341.8 173.9 342.3 175.5 342.6C178.5 343.3 185 344.4 188.3 344.8C189.4 344.9 190.4 345 190.5 345.1C191 345.5 206 346.8 214.4 347.3C224.1 347.8 242 347.3 252.5 346.1C257 345.6 264.7 344.6 266.2 344.3C266.9 344.1 268 344 268.8 343.9C269.5 343.8 270.7 343.6 271.5 343.4C272.3 343.2 273.4 343 274.1 342.9C275.4 342.7 280.3 341.7 282 341.2C282.5 341.1 284.3 340.7 286.1 340.2C290 339.3 290.2 339.3 294.8 338C296.7 337.4 298.8 336.9 299.2 336.8C300.6 336.5 303.5 335.5 309.8 333.3C311.5 332.7 313.9 331.9 315.3 331.4C318.9 330.1 325.6 327.4 330.1 325.4C330.5 325.2 332.3 324.4 334 323.7C337.7 322 347 317.3 350.6 315.3C352 314.5 353.3 313.8 353.5 313.7C354 313.5 358.8 310.6 361.6 308.9C362.3 308.4 363.4 307.8 364.1 307.4C366.4 305.9 373.1 301.4 374.1 300.6C374.7 300.2 375.9 299.3 376.8 298.7C379 297.2 385.7 292 386.5 291.3C386.9 290.9 387.5 290.4 387.8 290.1C389 289.3 389.5 288.8 389.5 288.4C389.5 288.3 387.4 286 384.9 283.4C382.4 280.7 378.1 276.1 375.4 273.1C368.5 265.6 363 259.8 362.7 259.8C362.6 259.8 362.1 260.1 361.6 260.6C361 261 359.3 262.4 357.8 263.6C356.2 264.8 354.6 266 354.2 266.4C353.8 266.7 353.4 267 353.3 267C353.2 267 351.8 267.9 350.2 269.1C339.3 276.9 323.2 285.8 310.2 291.3C308.3 292.1 306.4 292.9 306.1 293C305.1 293.5 297.3 296.5 297.1 296.5C297.1 296.5 295.8 296.9 294.4 297.5C293 298 290.9 298.8 289.6 299.1C287.6 299.7 283.2 301.1 280 302.1C279.4 302.3 278.5 302.5 278 302.6C277.5 302.7 276.8 302.9 276.5 303C276.2 303.1 274.9 303.5 273.8 303.7C272.6 304 270.1 304.5 268.2 304.9C259.1 307 253.3 307.9 240.2 309.2C236.4 309.6 233.5 309.6 222.4 309.6C210.7 309.6 208.5 309.5 203.5 309C200.4 308.7 197.4 308.4 196.9 308.3C196.3 308.1 195 308 194 307.9C193 307.8 191.3 307.6 190.2 307.4C189.2 307.2 187.5 306.9 186.5 306.8C184.3 306.4 180.2 305.6 178.4 305.1C177.7 304.9 175.8 304.5 174.1 304.1C170.3 303.2 169.1 302.9 164.9 301.6C163 301 161.3 300.5 161.2 300.5C160.8 300.5 155.3 298.8 154.4 298.4C154 298.2 152.5 297.6 151.1 297.2C149.8 296.7 148 296 147.3 295.8C146.6 295.5 145.5 295 144.8 294.8C144.2 294.5 142.7 293.9 141.6 293.4C140.5 293 138.5 292.1 137.1 291.5C135 290.6 123.1 284.7 122 284C121.8 283.9 120 282.9 118.1 281.8C109.2 276.8 98 269.1 90.9 263.2C78.9 253.1 74.1 248.3 62.9 235.2C62.3 234.4 61.7 233.6 61.8 233.4C61.8 232.9 63.2 231.2 68.7 225.3C70.7 223.1 73.6 220 75.1 218.4C76.6 216.7 78.6 214.6 79.5 213.6C80.4 212.7 81.7 211.2 82.5 210.4C83.2 209.6 84.8 207.9 85.9 206.7C91.5 200.8 93 199 92.8 198.6C92.7 198.3 91.7 197.3 90.6 196.2C89.5 195.1 87.8 193.5 86.9 192.5C84.6 189.9 83 188.2 77.5 182.4C74.8 179.7 71.9 176.6 71 175.6C70.1 174.7 67.8 172.2 65.8 170.1C62.1 166.3 60 164.2 56.9 160.8C56 159.7 53.9 157.5 52.3 155.9C50.7 154.2 47.8 151.2 46 149.3C44.1 147.3 41.7 144.6 40.5 143.4C39.3 142.2 38.3 141.1 38.1 140.9C36.2 138.8 29.8 132 27 129C23.2 125 13.2 114.4 7.8 108.5C1.6 101.8 -0 100.1 0 99.6C0 99.4 0.5 98.7 1.1 98C1.7 97.4 3.2 95.7 4.5 94.4C5.8 93 9.6 89.1 13 85.8C27 72.1 37 63.9 54.1 52C56.4 50.4 58.4 49 58.6 48.9C59.1 48.6 63.3 46.1 64.8 45.2C65.5 44.8 66.2 44.3 66.2 44.2C66.3 44.1 67.8 43.3 69.5 42.3C71.2 41.3 73.2 40.1 73.8 39.7C75.1 39 77.6 37.6 80.5 36.1C81.4 35.6 82.3 35.1 82.5 35C82.7 34.9 84.8 33.8 87.1 32.7C89.5 31.5 91.7 30.4 92.1 30.2C92.5 29.9 93.5 29.5 94.4 29.1C95.2 28.7 96.5 28.1 97.4 27.7C100 26.5 106.2 23.8 107.2 23.5C107.6 23.4 109 22.8 110.4 22.2C111.8 21.7 114.4 20.6 116.2 20C118.1 19.3 120.2 18.5 120.9 18.2C121.6 18 123.8 17.3 125.8 16.6C127.7 16 129.8 15.3 130.2 15.1C132.6 14.3 143.1 11.2 145.1 10.8C145.7 10.6 147.6 10.1 149.5 9.7C151.4 9.2 153.4 8.6 154 8.5C155.3 8.2 158.5 7.5 162.2 6.8C163.6 6.5 165.2 6.2 165.7 6C166.2 5.9 167.4 5.7 168.2 5.5C169.1 5.4 171.2 5 172.8 4.8C184.3 2.7 198.1 1.2 214.4 0.4C221.3 -0 223.5 -0 231.2 0.2C241.8 0.6 248.3 0.9 250.5 1.3C251.4 1.4 253.5 1.6 255.2 1.8C257 1.9 259.1 2.1 260 2.2C271.7 3.8 279.2 4.9 280.4 5.2C280.8 5.4 281.7 5.6 282.5 5.6C283.3 5.7 284.6 6 285.4 6.2C286.2 6.4 287.7 6.7 288.6 6.9C291.4 7.4 295.3 8.3 295.5 8.4C295.7 8.5 296.3 8.6 296.9 8.7C297.6 8.9 299.5 9.3 301.1 9.8C302.8 10.2 304.6 10.6 305.1 10.7C305.7 10.9 306.5 11.1 306.9 11.2C307.3 11.4 309 11.9 310.6 12.4C312.3 12.8 314 13.3 314.4 13.5C316.1 14 318.5 14.7 320.2 15.3C321.3 15.6 323.2 16.2 324.5 16.6C325.8 17.1 327.9 17.8 329.1 18.2C333.4 19.7 345.7 24.5 351 26.9C352.4 27.5 354 28.2 354.5 28.4C359.1 30.4 371 36.2 374.5 38.2C376 39 377.3 39.7 377.5 39.8C377.7 39.9 378.3 40.3 378.9 40.6C379.4 41 380.2 41.4 380.5 41.6C381.8 42.2 390.3 47.1 393.6 49.1C402.6 54.7 407.3 57.9 418.7 66.5C423.1 69.8 432.2 77.3 435.8 80.6C437 81.7 439.8 84.4 442.1 86.5C446.8 90.8 452 96.3 452 96.8C452 97 451.7 97.5 451.3 97.9C450.9 98.3 449.6 99.8 448.4 101.1C447.2 102.5 444.9 105 443.3 106.8C438.1 112.2 433.9 116.8 432.4 118.5C429.8 121.4 419.2 132.6 418.8 132.8C418.5 133 416.8 131.5 412.4 127.1C409.1 123.8 405.7 120.5 404.9 119.7C404.1 119 402.7 117.7 401.9 117C396.7 112.1 385.9 103.4 379.1 98.7C375.6 96.2 367.2 90.6 364 88.6C360.8 86.7 354.1 82.7 353.8 82.7C353.8 82.7 352.5 82.1 351.1 81.2C347.7 79.3 336 73.6 330.8 71.3C328.5 70.3 326 69.2 325.2 68.8C324.5 68.5 322.6 67.7 321.1 67.2C319.6 66.6 318 66 317.5 65.9C313.7 64.4 309.2 62.9 307.2 62.2C305.9 61.8 304.5 61.3 304 61.1C302.1 60.5 294 58.1 291.9 57.7C291.2 57.5 290.5 57.3 290.4 57.2C290.2 57.1 288.6 56.7 286.6 56.3C284.7 55.8 282.7 55.4 282.2 55.2C281.8 55.1 280 54.7 278.4 54.4C276.7 54 274.9 53.6 274.2 53.5C273.6 53.4 271 52.9 268.5 52.5C266 52.1 262.9 51.6 261.6 51.4C260.4 51.2 258.3 50.9 257 50.7C255.7 50.6 254 50.4 253.2 50.3C252.5 50.1 250.4 49.9 248.5 49.7C246.6 49.6 244.1 49.4 242.9 49.2C233.7 48.3 209.8 48.3 200.1 49.3C198.8 49.4 196.3 49.6 194.6 49.8C193 49.9 191.1 50.1 190.4 50.2C189.7 50.4 187.7 50.7 186 50.9C181 51.5 174.9 52.5 171.4 53.2C170.7 53.4 169.4 53.6 168.6 53.7C167.7 53.9 166.8 54.1 166.4 54.2C166.1 54.4 165.1 54.6 164.2 54.7C163.3 54.9 162.3 55.1 161.9 55.3C161.5 55.4 159.7 55.8 157.9 56.3C156.1 56.7 154.4 57.1 154.1 57.2C153.8 57.4 152.3 57.8 150.6 58.2C149 58.7 147.2 59.2 146.6 59.4C146.1 59.5 144.8 59.9 143.8 60.2C142.7 60.5 141.4 61 140.9 61.2C140.3 61.4 139.5 61.7 139.1 61.8C137.5 62.2 131.4 64.5 130.2 65.1C129.8 65.3 129.3 65.5 129.1 65.5C128.7 65.5 125.7 66.7 122.4 68.3C118.2 70.2 116.7 70.9 115.6 71.3C114.3 71.8 109.4 74.3 106.1 76C105 76.6 103.2 77.6 102.1 78.2C100.9 78.8 99.5 79.6 98.9 79.9C98.4 80.3 97.7 80.7 97.4 80.9C94.5 82.5 85.7 88 83.6 89.5C83.1 89.9 81.9 90.8 81 91.4C79 92.8 75.3 95.4 73.6 96.7C73 97.2 71.4 98.4 70.1 99.3C65.3 103 60 107.9 60 108.6C60 108.9 60.5 109.6 61.2 110.3C61.8 111.1 63.5 112.9 65 114.5C73.1 123.2 77.6 128.1 79.1 129.9C80.1 131 81.8 132.9 83 134.1C84.2 135.4 85.6 136.9 86.1 137.4C86.6 138 87.2 138.5 87.3 138.5C87.5 138.5 88.4 137.8 89.3 137.1C90.2 136.3 91.7 135 92.8 134.2C96.1 131.7 101.7 127.6 103 126.8C103.7 126.3 104.8 125.5 105.5 124.9C106.2 124.4 106.8 124 106.9 124C107 124 107.3 123.8 107.6 123.5C108.2 123 113.4 119.7 113.7 119.8C113.8 119.8 114.1 119.5 114.4 119.3C114.6 119 116.1 118.1 117.5 117.3C118.9 116.4 120.3 115.6 120.5 115.5C120.7 115.4 121.7 114.8 122.8 114.3C123.8 113.7 125.5 112.8 126.5 112.3C128.7 111.1 131.7 109.6 139.4 106C141.8 104.9 145.5 103.3 149.2 101.9C159 98.1 159 98.1 170.8 94.7C179.1 92.3 191.3 89.8 200.4 88.7C201.5 88.6 203.2 88.4 204.2 88.3C205.3 88.1 207.9 87.9 210 87.8C212.1 87.6 215.4 87.4 217.4 87.2C222.8 86.8 238.5 87.3 246 88.3C251 88.9 260.8 90.3 263.2 90.7C264.7 91 266.8 91.4 268 91.6C269.1 91.8 270.5 92.1 270.9 92.3C271.3 92.4 272.2 92.6 272.9 92.7C273.6 92.9 276 93.5 278.4 94.1C280.7 94.8 283.1 95.4 283.6 95.5C285 95.8 294.3 98.8 296.5 99.5C300.3 100.9 310 104.8 312.4 105.9C313.3 106.3 315.9 107.5 318 108.5C320.2 109.4 322.6 110.6 323.3 111C324.9 111.8 327.8 113.4 330.8 114.9C333.1 116.2 343.1 122.1 345.9 124C348.6 125.8 354.9 130.3 356.9 132C357.5 132.5 358.7 133.4 359.6 134.1C360.6 134.8 361.6 135.7 362 136C362.3 136.3 363.9 137.7 365.4 139C368.4 141.6 372.6 145.7 376.3 149.5C382.5 155.8 389 163.2 389 163.8C389 164.3 386.5 167.1 383.5 170C382.2 171.3 379.9 173.7 378.4 175.4C376.9 177 374.2 179.9 372.4 181.8C368.1 186.2 362.9 191.8 360.1 194.9C358.9 196.2 357.7 197.6 357.5 197.8C357.2 198.1 357 198.5 357 198.7C357 199 358.1 200.4 359.5 201.8C362.8 205.3 371.5 214.6 373.5 216.9C374.4 217.9 376.9 220.5 379 222.8C381.1 225 384.3 228.4 386.1 230.4C387.9 232.3 390.7 235.3 392.4 237C394 238.7 398 242.9 401.3 246.4C404.5 249.8 409.1 254.7 411.6 257.4C414.1 260 417.8 263.9 419.9 266.1C422 268.3 424.3 270.8 425 271.6C427.8 274.7 435.4 282.9 438.9 286.5C440.2 287.9 443.1 291 445.2 293.2C447.4 295.5 449.4 297.6 449.7 297.8C450 298.1 450.2 298.6 450.2 298.8C450.2 299.1 449.4 300.2 448.4 301.3C446.1 303.9 434.9 314.5 431.1 317.7C429.5 319 427.6 320.6 426.9 321.2C423.3 324.3 420 326.9 416.3 329.7C414 331.4 411.5 333.2 410.8 333.8C407.3 336.5 396.8 343.7 394.7 344.9C393.5 345.6 391 347.2 389.4 348.3C389.1 348.5 388.7 348.8 388.7 348.8C388.6 348.8 387.5 349.4 386.2 350.2C384.9 351 383.1 352.1 382.1 352.6C381.2 353.1 380.1 353.8 379.8 354C378.9 354.6 369.4 359.6 364.6 361.9C363.7 362.4 362.7 362.9 362.5 363C362.3 363.2 361.7 363.4 361.2 363.7C360.8 363.9 358.7 364.8 356.8 365.7C354.8 366.7 351.9 368 350.4 368.6C348.9 369.3 347.2 370 346.6 370.2C344.7 371.1 340.4 373 339.8 373.1C339.4 373.2 337.6 373.9 335.6 374.7C332.1 376.1 326.7 378 323.2 379.1C322.2 379.5 320.1 380.2 318.6 380.7C317.1 381.1 315.5 381.6 315.1 381.8C313.8 382.1 307.4 384 306.2 384.4C304.9 384.8 299.4 386.1 290.2 388.3C289 388.5 283.8 389.7 282.9 389.9C279.3 390.6 273.5 391.6 271.9 391.8C270.8 391.9 269.4 392.1 268.9 392.2C268.3 392.4 267.1 392.5 266.1 392.6C265.2 392.7 263.3 392.9 262 393.1C258.1 393.7 248.7 394.5 238.8 395.1C233.3 395.4 216.8 395.6 214.1 395.3ZM236.2 262.2C237.6 262.1 239.8 261.9 241.2 261.7C244 261.5 248.4 260.9 250.6 260.5C251.3 260.3 253.3 259.9 255 259.6C256.7 259.3 258.8 258.9 259.6 258.7C260.4 258.6 261.5 258.4 261.9 258.3C262.3 258.1 263.8 257.7 265.2 257.4C271.1 255.9 276.4 254.2 285.2 250.7C289.9 249 301 243.6 305.6 240.9C307.1 240.1 308.8 239.1 309.3 238.8C311.6 237.5 322.8 229.8 325.8 227.6C332.3 222.6 342 213.5 346.2 208.5C350 204 354 198.8 354 198.4C354 198.2 353.7 197.7 353.3 197.2C352.9 196.8 351.9 195.6 351.1 194.5C345.1 186.8 335.6 177.1 328.6 171.5C327.4 170.6 326 169.4 325.5 169C320.8 165.3 312.6 159.6 308.7 157.5C307.6 157 306.3 156.2 305.7 155.7C304.4 154.9 293.8 149.5 291.4 148.4C290.6 148.1 288.6 147.3 287.1 146.6C277.8 142.5 264.1 138.5 253.1 136.6C236.3 133.8 220.9 133.4 204.2 135.4C201.4 135.8 198.6 136.1 198.1 136.3C197.5 136.4 196.2 136.6 195.2 136.8C190.3 137.4 176.7 141 171.8 142.8C170.1 143.4 163.2 146 161.5 146.6C160.9 146.8 159.4 147.5 158.1 148.1C156.8 148.7 155.7 149.2 155.6 149.3C155.6 149.3 153.8 150.1 151.8 151.1C149.8 152.1 147.7 153.1 147.2 153.4C146.8 153.6 146.2 154 146 154.1C145.8 154.3 144.9 154.8 144 155.3C137.6 158.8 132 162.5 124.6 168.3C123.5 169.2 122.4 170.1 122.1 170.3C121.8 170.6 120.4 171.8 119 173C113.7 177.4 105.7 185.7 101 191.5C100.5 192.1 99.1 193.8 97.8 195.3C96.5 196.9 95.5 198.3 95.5 198.5C95.5 198.9 96.2 199.8 102.2 206.9C106.1 211.4 115.1 220.6 119 223.9C131.8 234.8 145 243 161.6 250.2C167.9 253 176.3 255.7 186.2 258.3C188 258.7 192.7 259.7 194.9 260.1C196.9 260.5 198.6 260.8 203.6 261.5C205.6 261.8 213.6 262.5 216.2 262.6C219.8 262.7 233.7 262.5 236.2 262.2Z"/></svg><b>OPRO</b></a>
+      <p data-i18n="hero.eyebrow">Intelligence infrastructure for a more capable world.</p>
+    </div>
+    <nav class="foot-col foot-nav" aria-labelledby="foot-nav-h">
       <h4 id="foot-nav-h" data-i18n="foot.nav">Navigation</h4>
-      <a href="#governments" data-i18n="nav.gov">Governments</a>
-      <a href="#companies" data-i18n="nav.ent">Companies</a>
-      <a href="#platform" data-i18n="nav.plat">Platform</a>
-      <a href="#security" data-i18n="nav.impact">Security</a>
-      <a href="#principles" data-i18n="nav.ops">Principles</a>
+      <div class="foot-links">
+        <a href="#capabilities" data-i18n="nav.data">Capabilities</a>
+        <a href="#services" data-i18n="nav.svc">Services</a>
+        <a href="#domains" data-i18n="nav.intel">Domains</a>
+        <a href="#principles" data-i18n="nav.ops">Principles</a>
+        <a href="#security" data-i18n="nav.impact">Security</a>
+      </div>
     </nav>
-    <div>
+    <div class="foot-col">
       <h4 data-i18n="foot.contact">Contact</h4>
-      <a href="mailto:force@mail.com">force@mail.com</a>
-      <a href="#contact" data-i18n="join.submit">Request a briefing</a>
+      <div class="foot-links">
+        <a href="mailto:force@mail.com">force@mail.com</a>
+        <a href="#contact" data-i18n="join.submit">Request a briefing</a>
+      </div>
       <!-- ESCRITÓRIOS: inclua aqui só endereços reais, por exemplo <p>São Paulo, Brasil</p> -->
     </div>
   </div>
-  <details class="cred"><summary data-i18n="foot.cred">Image credits</summary><p data-i18n="foot.credn">Images were cropped and resized. They illustrate each field of work and do not show OPRO clients or facilities.</p><ul><li>Camera monitoring room: <a href="https://unsplash.com/s/photos/control-room" rel="noopener">Tasha Kostyuk, Unsplash</a>, <a href="https://unsplash.com/license" rel="license noopener">Unsplash License</a></li><li>River survey in Paraguay: <a href="https://www.pexels.com/photo/10491149/" rel="noopener">Rene Santacruz, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Highway interchange: <a href="https://www.pexels.com/photo/18048834/" rel="noopener">WangMing&#x27;Photo, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>City skyline: <a href="https://www.pexels.com/photo/34298766/" rel="noopener">Kevin Early, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Itaipu Dam: <a href="https://www.pexels.com/photo/19774988/" rel="noopener">Saplak, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Container port, Barcelona: <a href="https://www.pexels.com/photo/4570835/" rel="noopener">jamesheming, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Transmission towers: <a href="https://www.pexels.com/photo/29348617/" rel="noopener">Robert So, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Control room operator, Lima: <a href="https://www.pexels.com/photo/32529341/" rel="noopener">Fernando Narvaez, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Engineer in a server room: <a href="https://www.pexels.com/photo/1181354/" rel="noopener">Photo 1181354, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Server racks: <a href="https://www.pexels.com/photo/5480781/" rel="noopener">Brett Sayles, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Server room cabinets: <a href="https://www.pexels.com/photo/5203849/" rel="noopener">Brett Sayles, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Maps: <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors, Overture Maps Foundation</a>, <a href="https://opendatacommons.org/licenses/odbl/" rel="license noopener">ODbL</a></li></ul></details>
+  <details class="cred"><summary data-i18n="foot.cred">Image credits</summary><p data-i18n="foot.credn">Images were cropped, darkened and marked with coloured boxes. They are illustrative and do not show OPRO clients, operations or facilities.</p><ul><li>Armoured vehicles: <a href="https://www.pexels.com/photo/12748681/" rel="noopener">Lio Voo, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Radar antenna: <a href="https://www.pexels.com/photo/38038508/" rel="noopener">Magda Ehlers, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Soldiers and helicopter: <a href="https://www.pexels.com/photo/10843101/" rel="noopener">Art Guzman, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Navy ships: <a href="https://www.pexels.com/photo/18959222/" rel="noopener">Germannavyphotograph, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Helicopter: <a href="https://www.pexels.com/photo/914381/" rel="noopener">Messala Ciulla, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Desert road: <a href="https://www.pexels.com/photo/1552235/" rel="noopener">The Lazy Artist Gallery, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Highway interchange: <a href="https://www.pexels.com/photo/18048834/" rel="noopener">WangMing&#x27;Photo, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>City blocks: <a href="https://www.pexels.com/photo/8758672/" rel="noopener">Ser Aventurero, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Dam: <a href="https://www.pexels.com/photo/9893726/" rel="noopener">Tom Fisk, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Ships at anchor: <a href="https://www.pexels.com/photo/35421778/" rel="noopener">Jeffry Surianto, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Storage tanks: <a href="https://www.pexels.com/photo/6060191/" rel="noopener">Tom Fisk, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Spacecraft in orbit: <a href="https://www.pexels.com/photo/586072/" rel="noopener">SpaceX, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Airport apron: <a href="https://www.pexels.com/photo/4606723/" rel="noopener">Natã Romualdo, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Maps: <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors, Overture Maps Foundation</a>, <a href="https://opendatacommons.org/licenses/odbl/" rel="license noopener">ODbL</a></li></ul></details>
   <div class="foot-bot">
-    <p>© <span id="year">2026</span> OPRO. <span data-i18n="foot.rights">All rights reserved.</span></p>
-    <div class="lang" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="pt" lang="pt">Português</button><button type="button" data-lang="es" lang="es">Español</button></div>
+    <p>© <span id="year">2025</span> OPRO. <span data-i18n="foot.rights">All rights reserved.</span></p>
+    <div class="lang foot-lang" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="pt" lang="pt">Português</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="es" lang="es">Español</button></div>
     <a href="privacidade.html" data-i18n="foot.privacy">Privacy policy</a>
   </div>
 </footer>
 
-<script src="js/site.js?v=20261230"></script>
+
+<script src="js/site.js?v=20261230c"></script>
 </body>
 </html>
