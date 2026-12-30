@@ -92,7 +92,7 @@ export async function criarMapa({alvo,inicio,movel,idioma,aoCamera,aoAviao,aoMov
       'line-color':['case',['==',['get','road_closure'],true],'#8d99a8',['interpolate',['linear'],['get','traffic_level'],.15,'#DC3C3D',.45,'#E76624',.7,'#FBB315',.9,'#338CED']],
       'line-width':zx(6,1.2,12,2.6,18,12),'line-offset':z(12,0,18,6)}},'predios');
     relogio=setInterval(()=>m.getSource('transito')?.setTiles([urlT()]),12e4);erroT=erro}
-  let erroT=null;m.on('error',e=>{if(e.sourceId==='transito'&&erroT){const f=erroT;erroT=null;f(e.error?.status)}else if(e.sourceId!=='transito')e.error?.name!=='AbortError'&&console.warn('mapa',e.sourceId||'',e.error?.message||e.error)});
+  let erroT=null;m.on('error',e=>{if(e.sourceId==='transito'&&erroT){const n=e.error?.status;if(n===401||n===403){const f=erroT;erroT=null;f(n);setTimeout(()=>transito(''),0)}}else if(e.sourceId!=='transito')e.error?.name!=='AbortError'&&console.warn('mapa',e.sourceId||'',e.error?.message||e.error)});
 
   /* ocorrências e unidades simuladas */
   const marca=(el,c)=>new ML.Marker({element:el,anchor:'bottom',opacityWhenCovered:'0'}).setLngLat(c).addTo(m);
