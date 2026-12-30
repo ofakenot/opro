@@ -391,14 +391,6 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
 .mapv{margin:clamp(20px,4vh,50px) calc(var(--gut)*-1) 0}
 .mapv div{position:relative;height:min(88svh,56vw);min-height:520px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 72%,transparent)}
 .mapv video,.mapv .vid-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* as cinco etapas do dado: uma faixa contínua de fotos, com o texto de cada etapa embaixo */
-.etapas{list-style:none;padding:0;margin:0 calc(var(--gut)*-1);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:left}
-.etapas img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
-.etapas div{padding:26px clamp(16px,1.8vw,30px) 0}
-/* a foto da Terra se desfaz antes da seção de contato */
-.world::after{content:"";position:absolute;left:0;right:0;bottom:0;height:min(34%,360px);background:linear-gradient(0deg,var(--ink),rgba(5,7,11,0));pointer-events:none}
-.etapas h3{font-weight:400;font-size:clamp(1.3rem,1.8vw,1.7rem);line-height:1.15;letter-spacing:-.018em}
-.etapas p{margin-top:12px;font-size:16px;line-height:1.55;color:var(--mute)}
 /* segurança: página de revista, cada assunto do seu jeito */
 .doms{margin-top:0;background:var(--ink)}
 .mag{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;max-width:1280px;margin:clamp(60px,10vh,110px) auto 0;text-align:left}
@@ -408,7 +400,13 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
 .mag-env{grid-column:1/10;margin-left:calc((100vw - min(100vw - 2*var(--gut),1280px))/-2)}
 .mag-env img{aspect-ratio:16/9}
 .mag-env-t{grid-column:10/13;align-self:end}
-.mag-acc{grid-column:1/7;align-self:end;margin-top:clamp(90px,16vh,180px)}
+.mag-acc{grid-column:1/7;grid-row:2;align-self:end;margin-top:clamp(90px,16vh,180px)}
+.mag-acc img{aspect-ratio:3/2}
+.mag-acc .mag-t{margin-top:24px}
+.mag-aud{grid-column:1/13;margin-top:clamp(90px,16vh,180px)}
+.mag-aud .ph{margin:0 calc((100vw - min(100vw - 2*var(--gut),1280px))/-2)}
+.mag-aud img{aspect-ratio:2/1;object-position:50% 40%}
+.mag-aud .mag-t{margin-top:30px}
 .mag-cif{grid-column:8/13;grid-row:2;margin-top:clamp(70px,12vh,130px)}
 .mag-cif img{aspect-ratio:4/5;object-position:42% 50%}
 .mag-cif .mag-t{margin-top:24px}
@@ -418,24 +416,7 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
 .js .ph img{transform:scale(1.14);transition:transform 1.9s cubic-bezier(.16,.8,.2,1)}
 .js .ph.in{clip-path:inset(0)}
 .js .ph.in img{transform:none}
-/* acesso por nível: trocar a função libera ou encobre cada linha */
-.roles{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:26px}
-.roles button{padding:10px 0;font-size:18px;color:var(--mute);border-bottom:2px solid transparent;transition:color .2s}
-.roles button[aria-pressed="true"]{color:var(--text);border-color:var(--text)}
-.perm{list-style:none;padding:0;margin-top:20px}
-.perm li{padding:7px 0;font-size:clamp(1.15rem,1.9vw,1.55rem);line-height:1.3;letter-spacing:-.01em}
-.perm span{background:linear-gradient(#242B35,#242B35) 0 0/0% 100% no-repeat;transition:background-size .45s var(--ease),color .2s;padding:2px 0}
-.perm li.no span{background-size:100% 100%;color:transparent}
 /* auditoria: o próprio registro */
-.mag-log{grid-column:1/13;display:grid;grid-template-columns:subgrid;margin-top:clamp(90px,16vh,180px)}
-.mag-log>.mag-t{grid-column:1/5}
-.mag-log>.mag-t+div{grid-column:5/13}
-.mag-log ol{list-style:none;padding:0;border-top:1px solid rgba(242,244,247,.7)}
-.mag-log li{display:grid;grid-template-columns:7.5em 9em 1fr;gap:0 16px;padding:17px 0;border-bottom:1px solid rgba(242,244,247,.14);font-size:18px;line-height:1.35}
-.mag-log time{font-variant-numeric:tabular-nums;color:var(--mute)}
-.mag-log b{font-weight:400}
-.mag-log li span{color:#C3CAD3}
-.mag-note{margin-top:12px;font-size:13px;color:var(--mute)}
 /* serviços: a foto fica parada e muda conforme o texto passa */
 .svc{padding-left:0;padding-right:0;background:linear-gradient(180deg,#0a1626 0%,#08111c clamp(120px,18vh,200px),var(--ink) clamp(300px,45vh,480px))}
 .svc .sec-head,.svc>.sub{padding:0 var(--gut)}
@@ -460,7 +441,7 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
 .step p{margin-top:18px;font-size:18px;line-height:1.55;color:#B4BCC7;max-width:42ch}
 .step ul{list-style:none;padding:0;margin-top:26px;max-width:460px}
 .step li{padding:12px 0;border-top:1px solid rgba(242,244,247,.16);font-size:16px;line-height:1.4}
-@media(prefers-reduced-motion:reduce){.story-ph>*,.step,.ph,.ph img,.perm span{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.story-ph>*,.step,.ph,.ph img{transition:none!important}}
 /* créditos das imagens */
 .cred{max-width:1280px;margin:32px auto 0;font-size:13px;color:var(--mute);text-align:left}
 .cred summary{cursor:pointer;width:fit-content;padding:8px 0}
@@ -469,22 +450,16 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
 .cred a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:860px){
   .mapv div{height:78svh;min-height:0}
-  .etapas{display:block}
-  .etapas li{display:grid;grid-template-columns:38vw minmax(0,1fr)}
-  .etapas img{height:100%;min-height:58vw;aspect-ratio:auto}
-  .etapas li div{padding:22px var(--gut) 26px 20px;align-self:center}
-  .etapas p{margin-top:8px;font-size:15px;line-height:1.5}
   .mag{display:block}
   .mag-env{margin:0 calc(var(--gut)*-1)}
   .mag-env img{aspect-ratio:1/1;object-position:30% 50%}
   .mag-env-t{margin-top:24px}
   .mag-cif{margin-top:90px}
   .mag-cif .ph{width:calc(72% + var(--gut));margin-left:28%}
-  .mag-acc,.mag-log{margin-top:100px}
-  .mag-log{display:block}
-  .mag-log>.mag-t+div{margin-top:30px}
-  .mag-log li{grid-template-columns:5.4em 1fr;gap:3px 12px;font-size:17px}
-  .mag-log li span{grid-column:2}
+  .mag-acc,.mag-aud{margin-top:90px}
+  .mag-acc .ph{width:calc(86% + var(--gut));margin-left:calc(var(--gut)*-1)}
+  .mag-aud .ph{margin:0 calc(var(--gut)*-1)}
+  .mag-aud img{aspect-ratio:1/1;object-position:50% 50%}
   .svc .sec-head h2{max-width:none}
   .story{display:block}
   .story-ph{height:38vh;height:38svh;z-index:1}
@@ -572,11 +547,10 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
     </div>
     <figure class="mapv">
       <!-- VÍDEO DO MAPA: media/mapa-fronteira.mp4 e a foto de espera media/mapa-fronteira.jpg -->
-      <div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/mapa-fronteira.jpg?v=20261230g" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
-        <source src="media/mapa-fronteira.mp4?v=20261230g" type="video/mp4">
+      <div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/mapa-fronteira.jpg?v=20261230h" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
+        <source src="media/mapa-fronteira.mp4?v=20261230h" type="video/mp4">
       </video></div>
     </figure>
-    <ol class="etapas"><li><img src="media/et-fontes.jpg?v=20261230g" alt="Military radar antenna" data-i18n-alt="a.l5" loading="lazy" decoding="async" width="800" height="1000"><div><h3 data-i18n="core.l5t">Sources</h3><p data-i18n="core.l5x">The system starts from what the client already has: radars, cameras, sensors and records. Satellite images, drones and public data complete the view where the ground does not reach.</p></div></li><li><img src="media/et-ingestao.jpg?v=20261230g" alt="Fibre optic cables" data-i18n-alt="a.l4" loading="lazy" decoding="async" width="800" height="1000"><div><h3 data-i18n="core.l4t">Ingestion</h3><p data-i18n="core.l4x">Signals arrive in different formats and speeds. This layer receives them, removes errors and repetition and puts everything in the same language before storing it.</p></div></li><li><img src="media/et-base.jpg?v=20261230g" alt="Front panel of a server" data-i18n-alt="a.l3" loading="lazy" decoding="async" width="800" height="1000"><div><h3 data-i18n="core.l3t">Database</h3><p data-i18n="core.l3x">Everything is kept in a single base, with origin, date and place. That way a reading from today can be compared with last year's, and any piece of information can be checked.</p></div></li><li><img src="media/et-modelos.jpg?v=20261230g" alt="Ships marked with boxes in an aerial image" data-i18n-alt="a.l2" loading="lazy" decoding="async" width="800" height="1000"><div><h3 data-i18n="core.l2t">AI models</h3><p data-i18n="core.l2x">The models read images and signals at a volume no team could follow alone. They point out objects, compare them with history and highlight what deserves attention.</p></div></li><li><img src="media/et-decisao.jpg?v=20261230g" alt="Soldiers walking towards a helicopter" data-i18n-alt="a.l1" loading="lazy" decoding="async" width="800" height="1000"><div><h3 data-i18n="core.l1t">Decision</h3><p data-i18n="core.l1x">The result reaches people as an alert, a point on the map or a suggested action. The final decision is always made by a person, and what happened in the field returns to the base.</p></div></li></ol>
   </section>
   <section class="tech" id="technology" aria-labelledby="tech-h">
     <div class="tech-pin">
@@ -610,7 +584,7 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
       <button type="button" role="tab" id="tab-ent" aria-controls="companies" aria-selected="false" tabindex="-1" data-i18n="svc.ent">Private companies</button>
     </div>
     <div class="panel" id="governments" role="tabpanel" aria-labelledby="tab-gov">
-      <div class="story"><div class="story-ph"><div class="on"><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-policia.jpg?v=20261230g" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-policia.mp4?v=20261230g" type="video/mp4"></video></div><div><img src="media/mil-rio.jpg?v=20261230g" alt="Vessel on a river between forests, seen from the air" data-i18n-alt="a.g2" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-transito.jpg?v=20261230g" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-transito.mp4?v=20261230g" type="video/mp4"></video></div><div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/mapa-cidade.jpg?v=20261230g" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/mapa-cidade.mp4?v=20261230g" type="video/mp4"></video></div><div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-represa.jpg?v=20261230g" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-represa.mp4?v=20261230g" type="video/mp4"></video></div></div>
+      <div class="story"><div class="story-ph"><div class="on"><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-policia.jpg?v=20261230h" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-policia.mp4?v=20261230h" type="video/mp4"></video></div><div><img src="media/mil-rio.jpg?v=20261230h" alt="Vessel on a river between forests, seen from the air" data-i18n-alt="a.g2" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-transito.jpg?v=20261230h" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-transito.mp4?v=20261230h" type="video/mp4"></video></div><div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/mapa-cidade.jpg?v=20261230h" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/mapa-cidade.mp4?v=20261230h" type="video/mp4"></video></div><div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-represa.jpg?v=20261230h" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-represa.mp4?v=20261230h" type="video/mp4"></video></div></div>
         <div class="story-tx">
           <div class="step on"><h3 data-i18n="g1t">Public safety</h3><p data-i18n="g1x">Calls, cameras, patrols and incidents come together on one map. The control room sees what is happening, sets priorities and guides the nearest team.</p><ul><li data-i18n="g1b1">Incidents ordered by priority</li><li data-i18n="g1b2">Location of teams in the field</li><li data-i18n="g1b3">History to plan patrols</li></ul></div>
           <div class="step"><h3 data-i18n="g2t">Borders and territory</h3><p data-i18n="g2x">Rivers, bridges, roads and remote areas are followed with images, sensors and field reports. When something leaves the pattern, the system warns the people responsible for that stretch.</p><ul><li data-i18n="g2b1">Watch over rivers, crossings and trails</li><li data-i18n="g2b2">Alerts for unusual movement</li><li data-i18n="g2b3">A shared view for different agencies</li></ul></div>
@@ -620,7 +594,7 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
         </div></div>
     </div>
     <div class="panel" id="companies" role="tabpanel" aria-labelledby="tab-ent">
-      <div class="story"><div class="story-ph"><div class="on"><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-porto.jpg?v=20261230g" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-porto.mp4?v=20261230g" type="video/mp4"></video></div><div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-energia.jpg?v=20261230g" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-energia.mp4?v=20261230g" type="video/mp4"></video></div><div><img src="media/mil-conexao.jpg?v=20261230g" alt="Server with drives and connected cables" data-i18n-alt="a.e3" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div><img src="media/mil-camera.jpg?v=20261230g" alt="Two security cameras on a wall" data-i18n-alt="a.e4" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div><img src="media/mil-sistema.jpg?v=20261230g" alt="OPRO Command Centre on screen, simulated data" data-i18n-alt="a.e5" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div></div>
+      <div class="story"><div class="story-ph"><div class="on"><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-porto.jpg?v=20261230h" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-porto.mp4?v=20261230h" type="video/mp4"></video></div><div><video data-auto muted loop playsinline webkit-playsinline preload="metadata" poster="media/vid-energia.jpg?v=20261230h" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"><source src="media/vid-energia.mp4?v=20261230h" type="video/mp4"></video></div><div><img src="media/mil-conexao.jpg?v=20261230h" alt="Server with drives and connected cables" data-i18n-alt="a.e3" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div><img src="media/mil-camera.jpg?v=20261230h" alt="Two security cameras on a wall" data-i18n-alt="a.e4" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div><img src="media/mil-sistema.jpg?v=20261230h" alt="OPRO Command Centre on screen, simulated data" data-i18n-alt="a.e5" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div></div>
         <div class="story-tx">
           <div class="step on"><h3 data-i18n="e1t">Logistics and ports</h3><p data-i18n="e1x">Ships, trucks, containers and yards appear on the same map, with position and estimated arrival. Delays and detours are noticed while there is still time to act.</p><ul><li data-i18n="e1b1">Position of vehicles and cargo</li><li data-i18n="e1b2">Alerts for delay and route deviation</li><li data-i18n="e1b3">History of each delivery</li></ul></div>
           <div class="step"><h3 data-i18n="e2t">Energy and utilities</h3><p data-i18n="e2x">Readings from lines, substations and equipment are compared with their normal behaviour. Signs of wear or overload appear before the interruption reaches the customer.</p><ul><li data-i18n="e2b1">Condition of the network in real time</li><li data-i18n="e2b2">Early signs of failure</li><li data-i18n="e2b3">Field teams sent to the right point</li></ul></div>
@@ -634,16 +608,11 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
     <div class="sec-head"><p class="eyebrow" data-i18n="sec.eyebrow">Security and sovereignty</p><h2 id="sec-h" data-i18n="sec.title">Built for environments that cannot fail.</h2></div>
     <p class="sub sec-sub" data-i18n="sec.sub">Standards designed for government and critical operations.</p>
     <div class="mag">
-      <figure class="mag-env ph"><img src="media/mil-servidores.jpg?v=20261230g" alt="Aisle of server cabinets" data-i18n-alt="a.sec.1" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></figure>
+      <figure class="mag-env ph"><img src="media/mil-servidores.jpg?v=20261230h" alt="Aisle of server cabinets" data-i18n-alt="a.sec.1" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></figure>
       <div class="mag-t mag-env-t"><h3 data-i18n="sec.1t">In the client's environment</h3><p data-i18n="sec.1x">The system can be installed inside the client's own data centre, with no need to send information outside. Where a cloud makes more sense, it runs in a sovereign cloud, under the laws of the client's country.</p></div>
-      <div class="mag-cif"><div class="ph"><img src="media/mil-cifra.jpg?v=20261230g" alt="Keyboard of an Enigma cipher machine" data-i18n-alt="a.sec.2" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div class="mag-t"><h3 data-i18n="sec.2t">Encryption</h3><p data-i18n="sec.2x">Information is encrypted while it travels between sensors, servers and screens, and stays encrypted when stored. Anyone who intercepts the connection or takes a disk cannot read the content.</p></div></div>
-      <div class="mag-t mag-acc"><h3 data-i18n="sec.3t">Tiered access</h3><p data-i18n="sec.3x">Each profile opens only the maps, cameras, records and actions needed for that role. An operator, a supervisor and a commander work in the same system and see different things.</p>
-        <div class="roles" role="group" data-i18n-aria="sec.3t" aria-label="Tiered access"><button type="button" data-role="1" aria-pressed="true" data-i18n="role.1">Operator</button><button type="button" data-role="2" aria-pressed="false" data-i18n="role.2">Supervisor</button><button type="button" data-role="3" aria-pressed="false" data-i18n="role.3">Commander</button></div>
-        <ul class="perm" data-role="1"><li data-min="1"><span data-i18n="perm.1">Open incidents in the sector</span></li><li data-min="1"><span data-i18n="perm.2">Cameras in the sector</span></li><li data-min="2"><span data-i18n="perm.3">Position of every team</span></li><li data-min="2"><span data-i18n="perm.4">Incident history</span></li><li data-min="3"><span data-i18n="perm.5">Approval of critical actions</span></li><li data-min="3"><span data-i18n="perm.6">Record of who accessed what</span></li></ul>
-      </div>
-      <div class="mag-log"><div class="mag-t"><h3 data-i18n="sec.4t">Full audit trail</h3><p data-i18n="sec.4x">Every login, search, alert and decision is recorded with date, time and author. The history makes it possible to rebuild an incident step by step and answer to oversight bodies.</p></div>
-        <div><ol><li><time>21:17:04</time><b data-i18n="role.1">Operator</b><span data-i18n="log.1">Opened the incident at the bridge</span></li><li><time>21:17:31</time><b data-i18n="role.2">Supervisor</b><span data-i18n="log.2">Asked for a second camera angle</span></li><li><time>21:18:40</time><b data-i18n="role.3">Commander</b><span data-i18n="log.3">Approved sending a team</span></li><li><time>21:19:02</time><b data-i18n="role.1">Operator</b><span data-i18n="log.4">Confirmed the team on site</span></li><li><time>21:42:55</time><b data-i18n="role.2">Supervisor</b><span data-i18n="log.5">Closed the incident with a report</span></li></ol><p class="mag-note" data-i18n="log.note">Example with simulated data.</p></div>
-      </div>
+      <div class="mag-cif"><div class="ph"><img src="media/mil-cifra.jpg?v=20261230h" alt="Keyboard of an Enigma cipher machine" data-i18n-alt="a.sec.2" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div class="mag-t"><h3 data-i18n="sec.2t">Encryption</h3><p data-i18n="sec.2x">Information is encrypted while it travels between sensors, servers and screens, and stays encrypted when stored. Anyone who intercepts the connection or takes a disk cannot read the content.</p></div></div>
+      <div class="mag-acc"><div class="ph"><img src="media/mil-acesso.jpg?v=20261230h" alt="Hand holding an access card to a door reader" data-i18n-alt="a.sec.3" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div class="mag-t"><h3 data-i18n="sec.3t">Tiered access</h3><p data-i18n="sec.3x">Each profile opens only the maps, cameras, records and actions needed for that role. An operator, a supervisor and a commander work in the same system and see different things.</p></div></div>
+      <div class="mag-aud"><div class="ph"><img src="media/mil-controle.jpg?v=20261230h" alt="Operator in front of a wall of monitoring screens" data-i18n-alt="a.sec.4" loading="lazy" decoding="async" draggable="false" width="1500" height="1000"></div><div class="mag-t"><h3 data-i18n="sec.4t">Full audit trail</h3><p data-i18n="sec.4x">Every login, search, alert and decision is recorded with date, time and author. The history makes it possible to rebuild an incident step by step and answer to oversight bodies.</p></div></div>
     </div>
   </section>
   <section class="vault" id="protection" aria-labelledby="vault-h">
@@ -673,20 +642,6 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
   <section class="sec pri" id="principles" aria-labelledby="pri-h">
     <div class="sec-head"><p class="eyebrow" data-i18n="pri.eyebrow">Principles</p><h2 id="pri-h" data-i18n="pri.title">What we do not negotiate.</h2></div>
     <ol class="pri-list"><li class="sr"><h3 data-i18n="pri.1t">Humans decide. AI supports.</h3><p data-i18n="pri.1d">No critical action happens without a person accountable for it.</p></li><li class="sr"><h3 data-i18n="pri.2t">Data belongs to the client.</h3><p data-i18n="pri.2d">It stays under the custody and rules of whoever produced it.</p></li><li class="sr"><h3 data-i18n="pri.3t">Every action is traceable.</h3><p data-i18n="pri.3d">Who saw it, who decided and when. Everything is recorded and can be audited.</p></li></ol>
-  </section>
-  <section class="world" id="world" aria-labelledby="world-h">
-    <div class="world-copy">
-      <p class="eyebrow" data-i18n="world.eyebrow">Global reach</p>
-      <h2 id="world-h" class="scramble" data-key="world.title">Our technology is available worldwide.</h2>
-      <p class="sub" data-i18n="world.sub">Wherever there is data, OPRO operates. The same platform, the same intelligence and the same security in any country, in any time zone, at any hour.</p>
-    </div>
-    <figure class="cine">
-      <!-- FOTOS DO PLANETA: desktop em media/opro-planeta.png e celular em media/opro-planeta-mobile.png -->
-      <picture>
-        <source id="planetaM" media="(max-width:860px)" srcset="media/opro-planeta-mobile.png?v=20261119">
-        <img id="planeta" src="media/opro-planeta.png?v=20261119" alt="Planet Earth seen from space" data-i18n-alt="world.alt" decoding="async">
-      </picture>
-    </figure>
   </section>
   <section class="join" id="contact" aria-labelledby="join-h">
     <div class="join-copy">
@@ -747,6 +702,20 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
       </div>
     </div>
   </section>
+  <section class="world" id="world" aria-labelledby="world-h">
+    <div class="world-copy">
+      <p class="eyebrow" data-i18n="world.eyebrow">Global reach</p>
+      <h2 id="world-h" class="scramble" data-key="world.title">Our technology is available worldwide.</h2>
+      <p class="sub" data-i18n="world.sub">Wherever there is data, OPRO operates. The same platform, the same intelligence and the same security in any country, in any time zone, at any hour.</p>
+    </div>
+    <figure class="cine">
+      <!-- FOTOS DO PLANETA: desktop em media/opro-planeta.png e celular em media/opro-planeta-mobile.png -->
+      <picture>
+        <source id="planetaM" media="(max-width:860px)" srcset="media/opro-planeta-mobile.png?v=20261119">
+        <img id="planeta" src="media/opro-planeta.png?v=20261119" alt="Planet Earth seen from space" data-i18n-alt="world.alt" decoding="async">
+      </picture>
+    </figure>
+  </section>
 </main>
 <footer class="foot">
   <div class="foot-top">
@@ -773,7 +742,7 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
       <!-- ESCRITÓRIOS: inclua aqui só endereços reais, por exemplo <p>São Paulo, Brasil</p> -->
     </div>
   </div>
-  <details class="cred"><summary data-i18n="foot.cred">Image credits</summary><p data-i18n="foot.credn">Images were cropped, darkened and marked with coloured boxes. They are illustrative and do not show OPRO clients, operations or facilities.</p><ul><li>Server aisle: <a href="https://www.pexels.com/photo/4508751/" rel="noopener">Brett Sayles, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Servers: <a href="https://www.pexels.com/photo/17489156/" rel="noopener">panumas nikhomkhai, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Server drives: <a href="https://www.pexels.com/photo/17489150/" rel="noopener">panumas nikhomkhai, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>River: <a href="https://www.pexels.com/photo/2519390/" rel="noopener">Kelly, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Ships at anchor: <a href="https://www.pexels.com/photo/35421778/" rel="noopener">Jeffry Surianto, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Fibre optic cables: <a href="https://www.pexels.com/photo/4373998/" rel="noopener">Brett Sayles, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Security cameras: <a href="https://www.pexels.com/photo/430208/" rel="noopener">Scott Webb, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Radar antenna: <a href="https://www.pexels.com/photo/38038508/" rel="noopener">Magda Ehlers, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Soldiers and helicopter: <a href="https://www.pexels.com/photo/10843101/" rel="noopener">Art Guzman, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Police lights, video: <a href="https://www.pexels.com/video/7714372/" rel="noopener">Kindel Media, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Traffic at night, video: <a href="https://www.pexels.com/video/3063475/" rel="noopener">Tom Fisk, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Dam, video: <a href="https://www.pexels.com/video/5053182/" rel="noopener">Pavel Danilyuk, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Container port, video: <a href="https://www.pexels.com/video/6595356/" rel="noopener">Kelly, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Substation, video: <a href="https://www.pexels.com/video/10416553/" rel="noopener">Thanh Văn, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Enigma machine: <a href="https://unsplash.com/photos/close-up-of-an-old-enigma-machine-keyboard-YHICQTbKSzc" rel="noopener">Markus Kammermann, Unsplash</a>, <a href="https://unsplash.com/license" rel="license noopener">Unsplash License</a></li><li>Maps: <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors, Overture Maps Foundation</a>, <a href="https://opendatacommons.org/licenses/odbl/" rel="license noopener">ODbL</a></li></ul></details>
+  <details class="cred"><summary data-i18n="foot.cred">Image credits</summary><p data-i18n="foot.credn">Images were cropped, darkened and marked with coloured boxes. They are illustrative and do not show OPRO clients, operations or facilities.</p><ul><li>Server aisle: <a href="https://www.pexels.com/photo/4508751/" rel="noopener">Brett Sayles, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Servers: <a href="https://www.pexels.com/photo/17489156/" rel="noopener">panumas nikhomkhai, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Server drives: <a href="https://www.pexels.com/photo/17489150/" rel="noopener">panumas nikhomkhai, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>River: <a href="https://www.pexels.com/photo/2519390/" rel="noopener">Kelly, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Security cameras: <a href="https://www.pexels.com/photo/430208/" rel="noopener">Scott Webb, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Access card reader: <a href="https://www.pexels.com/photo/13657444/" rel="noopener">Photo 13657444, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Police lights, video: <a href="https://www.pexels.com/video/7714372/" rel="noopener">Kindel Media, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Traffic at night, video: <a href="https://www.pexels.com/video/3063475/" rel="noopener">Tom Fisk, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Dam, video: <a href="https://www.pexels.com/video/5053182/" rel="noopener">Pavel Danilyuk, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Container port, video: <a href="https://www.pexels.com/video/6595356/" rel="noopener">Kelly, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Substation, video: <a href="https://www.pexels.com/video/10416553/" rel="noopener">Thanh Văn, Pexels</a>, <a href="https://www.pexels.com/license/" rel="license noopener">Pexels License</a></li><li>Enigma machine: <a href="https://unsplash.com/photos/close-up-of-an-old-enigma-machine-keyboard-YHICQTbKSzc" rel="noopener">Markus Kammermann, Unsplash</a>, <a href="https://unsplash.com/license" rel="license noopener">Unsplash License</a></li><li>Camera monitoring room: <a href="https://unsplash.com/s/photos/control-room" rel="noopener">Tasha Kostyuk, Unsplash</a>, <a href="https://unsplash.com/license" rel="license noopener">Unsplash License</a></li><li>Maps: <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors, Overture Maps Foundation</a>, <a href="https://opendatacommons.org/licenses/odbl/" rel="license noopener">ODbL</a></li></ul></details>
   <div class="foot-bot">
     <p>© <span id="year">2025</span> OPRO. <span data-i18n="foot.rights">All rights reserved.</span></p>
     <div class="lang foot-lang" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="pt" lang="pt">Português</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="es" lang="es">Español</button></div>
@@ -782,6 +751,6 @@ h1{font-weight:400;font-size:clamp(2.7rem,6vw,5.4rem);line-height:1.04;letter-sp
 </footer>
 
 
-<script src="js/site.js?v=20261230g"></script>
+<script src="js/site.js?v=20261230h"></script>
 </body>
 </html>
