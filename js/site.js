@@ -348,6 +348,7 @@ window.oproVidImg=function(v,done){
     st.forEach(function(e,i){if(e.getBoundingClientRect().top<=line)k=i});
     if(k===on)return;
     im[on].classList.remove('on');st[on].classList.remove('on');on=k;im[on].classList.add('on');st[on].classList.add('on');
+    try{dispatchEvent(new Event('opro:show'))}catch(e){}
   }
   function ask(){if(!q)q=requestAnimationFrame(calc)}
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
@@ -381,7 +382,7 @@ window.oproVidImg=function(v,done){
   function q(s){return sh.querySelector(s)}
   function open(b){
     var k=b.getAttribute('data-k');from=b;
-    im.src='media/mil-'+b.getAttribute('data-img')+'.jpg?v=20261230e';im.alt=T('a.'+k);
+    im.src='media/mil-'+b.getAttribute('data-img')+'.jpg?v=20261230f';im.alt=T('a.'+k);
     q('h2').textContent=T(k+'t');q('.sheet-d').textContent=T(k+'d');q('.sheet-x1').textContent=T(k+'x');
     var ul=q('ul');ul.textContent='';
     [1,2,3].forEach(function(i){var l=document.createElement('li');l.textContent=T(k+'b'+i);ul.appendChild(l)});
@@ -399,7 +400,9 @@ window.oproVidImg=function(v,done){
   if(reduce)return;
   var seen=false;
   v.muted=true;v.defaultMuted=true;v.playsInline=true;
-  function play(){if(!seen||!v.paused||v._asImg||document.hidden)return;var p=v.play();if(p&&p.catch)p.catch(function(e){if(seen&&e.name==='NotAllowedError')oproVidImg(v)})}
+  function idle(){var d=v.parentNode;return d&&d.parentNode.className==='story-ph'&&!d.classList.contains('on')}   /* em serviços, só toca o vídeo que está à vista */
+  addEventListener('opro:show',function(){if(idle())v.pause();else play()});
+  function play(){if(!seen||!v.paused||v._asImg||document.hidden||idle())return;var p=v.play();if(p&&p.catch)p.catch(function(e){if(seen&&e.name==='NotAllowedError')oproVidImg(v)})}
   if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;if(seen)play();else v.pause()},{rootMargin:'200px 0px'}).observe(v);
   else{seen=true;play()}
   ['loadeddata','canplay'].forEach(function(n){v.addEventListener(n,play)});
